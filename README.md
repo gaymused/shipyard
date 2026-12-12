@@ -73,9 +73,13 @@ between schema acceptance and verified behavior.
   through the bounded Studio verification endpoint. See [registered handoff](docs/REGISTERED_HANDOFF.md)
   and [versioned schemas](docs/MACHINE_SCHEMAS.md).
 
-The application platform is deployed at [genshipyard.com](https://genshipyard.com).
-The [12 December release record](docs/RELEASE_2026_12_12.md) identifies the merged
-code, staging and production checks, and remaining acceptance. The approved
+The application redesign and platform changes remain in development and under
+review. Their premature production publication was withdrawn at the owner's
+direction, and the previous production version is restored. All implementation
+changes remain available in this repository and the local preview. The
+[12 December withdrawal record](docs/RELEASE_2026_12_12.md) retains the verification
+history and remaining acceptance. Further publication requires explicit approval.
+The approved
 landing page, shared application shell, and light/dark/system controls are
 implemented. The registry is not a complete index of GenLayer. Production mobile,
 complete agent signing, live cross-environment deployment, sustained operational

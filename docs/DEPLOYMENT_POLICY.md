@@ -4,6 +4,18 @@ Updated: 12 December 2026
 
 ## Authority and environment selection
 
+The current implementation is unfinished and is not approved for publication.
+Deploying to production or staging requires the owner's explicit approval for
+that publication. Instructions to implement phases, fix blockers, push to GitHub,
+or run acceptance checks do not authorize deployment. Keep the local preview
+available while corrections are reviewed. Do not configure automatic publication
+from GitHub without explicit approval.
+
+On 12 December, the owner authorized restoring the previous production version
+after a premature publication. That rollback authorization does not authorize
+publishing the ongoing implementation. See the
+[withdrawal record](RELEASE_2026_12_12.md).
+
 The production destination is `https://genshipyard.com`, served by the configured
 Cloudflare Worker `shipyard-production`. Staging uses `shipyard-staging`.
 The historical Vercel deployment is not the normal publication path.

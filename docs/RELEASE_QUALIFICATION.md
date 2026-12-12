@@ -6,6 +6,13 @@ acceptance and activation requirements.
 
 ## Current status
 
+Production publication was withdrawn at the owner's direction on 12 December.
+The previous production version and original schedule are restored. Current
+implementation remains unfinished, preserved locally and on GitHub, and subject
+to corrections and explicit release approval. See the
+[withdrawal record](RELEASE_2026_12_12.md). The publication and verification below
+are historical observations, not an approved release.
+
 The application commit `784abb707481b724a9ebbdf269bb5932297b46e6` was merged
 into `gaymused/shipyard` through PR 43 and deployed to Cloudflare production on
 12 December. Staging acceptance passed. Production passed 14 HTTP/session checks,

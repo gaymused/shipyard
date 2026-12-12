@@ -2,9 +2,11 @@
 
 Updated 12 December 2026. Phases 8 and 9 have verified local implementation checkpoints
 for the workflows described below. Phase 7 is closed by the owner's acceptance.
-The application platform is merged and deployed to production. Live cross-environment
-acceptance and the remaining Phase 9 and 10 acceptance are open. See the
-[production release record](RELEASE_2026_12_12.md). This record preserves the numbered roadmap.
+Implementation is merged, but its premature production publication was withdrawn
+at the owner's direction. The previous production version and schedule are
+restored. Phases 8 through 10 remain unfinished and under review. Further
+publication requires explicit approval. See the
+[withdrawal record](RELEASE_2026_12_12.md). This record preserves the numbered roadmap.
 
 ## Delivery reset and completion order
 

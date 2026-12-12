@@ -4,6 +4,12 @@ Updated: 12 December 2026. This is the repository backlog, not a claim that host
 
 ## Assignment and acceptance rules
 
+The owner withdrew the premature production publication on 12 December. The
+previous production version and schedule are restored. Phases 8 through 10 remain
+unfinished and under review; implementation and historical verification statuses
+below do not grant release approval. Further staging or production publication
+requires explicit approval. See [the withdrawal record](RELEASE_2026_12_12.md).
+
 Owner role: repository maintainer for Phases 1, 3, and 4; product, security, design, and operations ownership must be assigned before dependent releases. No individual assignment is inferred. Dependencies and phase-level exit criteria are in the implementation plan. Every item requires review of its stated behavior and the relevant automated, integration, or manual evidence before closure.
 
 For code changes, rollback restores the preceding coherent commit and dependency lock; pending transaction records must remain readable. Public blockchain transactions cannot be rolled back by reverting application code. Schema work requires expand/backfill/validate steps and a separate data recovery procedure. UI migration preserves public URLs. Unimplemented items have no data migration performed.
