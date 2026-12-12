@@ -7,6 +7,13 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## Production deployment: 12 December 2026
+
+Application commit `784abb707481b724a9ebbdf269bb5932297b46e6` is deployed to
+Cloudflare production. See the [release record](docs/RELEASE_2026_12_12.md) for
+verification, immutable version identities, and outstanding acceptance. This
+deployment does not declare all roadmap requirements complete.
+
 ### Changed
 
 - Added private publisher workspaces, immutable source-bound releases, reviewed

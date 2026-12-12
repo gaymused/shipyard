@@ -2,8 +2,9 @@
 
 Updated 12 December 2026. Phases 8 and 9 have verified local implementation checkpoints
 for the workflows described below. Phase 7 is closed by the owner's acceptance.
-Live cross-environment acceptance and the remaining Phase 9 and 10 scope are open. This record does
-not replace the numbered roadmap or reduce its scope.
+The application platform is merged and deployed to production. Live cross-environment
+acceptance and the remaining Phase 9 and 10 acceptance are open. See the
+[production release record](RELEASE_2026_12_12.md). This record preserves the numbered roadmap.
 
 ## Delivery reset and completion order
 
@@ -23,7 +24,7 @@ rebuilding unchanged application code.
 | Phase 8, requirement 9 | Resumed actual signed-session journey passed pinned publication, contract read, recorded failure, incident resolution and next pinned release in its existing workspace | Qualified Studio-net journey passed; live cross-environment limitation remains under requirement 4 |
 | Phase 9 | Durable environment-bound handoff; bounded known-address indexing and visible coverage; product schemas; independent Studio write verification; private reports, publisher replies, category/maintenance filters and observed-write counts; combined implementation checkpoint passed | Complete agent wallet-signing acceptance and genuine task/return-use evidence; decide moderator identity without assuming a wallet assignment |
 | Phase 9 conditional work | Read-only contract-NFT inspection implemented; unsupported deployment returned unavailable; billing and Clarke Quest remain disabled after evidence review | Qualify reward amounts only on a supporting deployment; establish actual demand or authoritative campaign terms before activation |
-| Phase 10 | Later snapshot passed 387 tests, both builds, packaging, ten Worker HTTP checks and local artifact rollback/restore; 92 route cases, 28 failures, ten loading budgets, 35-table restore and client-secret scan passed | Clean-checkout byte identity, staging, remote scheduler/alert recovery, provider rollback, authorized production rollout and real observation |
+| Phase 10 | Later snapshot passed 387 tests, both builds, packaging, ten Worker HTTP checks and local artifact rollback/restore; 92 route cases, 28 failures, ten loading budgets, 35-table restore and client-secret scan passed | Production deployment, 14 HTTP/session checks, four discovery layouts, owner-confirmed Zerion read/reload, two minute-schedule invocations and daily-handler recovery completed. MetaMask Mobile, daily scheduled execution, alert delivery, provider rollback compatibility and genuine use remain open |
 
 Release-pinned actions and examples have passed hosted publication and browser
 acceptance. The resumed publisher journey passed without creating another
@@ -463,12 +464,12 @@ violations, or uncaught page errors. The temporary local receiver configuration
 is disabled again after qualification; production delivery remains disabled until
 its operator configuration and release gates are satisfied.
 
-The complete release still needs current dual-build evidence, full route accessibility
-and appearance acceptance, measured performance budgets, migration and restoration
-rehearsals covering the new records, scheduler and monitoring verification, accurate
-public disclosures and documentation, staging acceptance, an authorized bounded
-production rollout, and a completed observation report. Every numbered Phase 10
-requirement remains part of the release scope.
+The later checkpoint completed both builds, selected route accessibility and
+appearance acceptance, initial loading budgets, restoration rehearsal, public
+documentation, staging acceptance, and production deployment. The
+[production release record](RELEASE_2026_12_12.md) retains the outstanding
+physical-device, scheduler, recovery, and real-use acceptance. Every numbered
+Phase 10 requirement remains part of the release scope.
 
 ## Evidence locations
 
