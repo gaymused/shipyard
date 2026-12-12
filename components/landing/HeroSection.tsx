@@ -112,7 +112,7 @@ export default function HeroSection() {
             className="max-w-2xl text-4xl font-semibold leading-[1.04] tracking-[-0.045em] text-white sm:text-5xl lg:text-[62px]"
           >
             Deploy Intelligent Contracts{' '}
-            <span className="text-emerald-400">in 60 seconds.</span>
+            <span className="text-emerald-400">with fee review.</span>
           </motion.h1>
 
           <motion.p

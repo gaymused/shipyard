@@ -1,12 +1,7 @@
-// Public activity feed, derived from analytics_events.
-//
-// Privacy contract, and the reason this module exists separately from the query:
-// analytics_events stores a SALTED HASH of the wallet, never the address, so it can
-// never identify anyone on its own. Attribution here comes only from
-// contracts.deployer_wallet — which /api/verify sets after proving ownership and
-// which /builders already displays publicly. An event is shown ONLY when its
-// contract is already in the registry, so the feed can never surface a contract
-// that was not already discoverable.
+// Legacy analytics formatter retained for compatibility tests. Analytics events
+// are untrusted observations and cannot establish execution or ownership. Live
+// public activity is supplied by lib/records/activity-route.ts from confirmed
+// deployment evidence. Arbitrary analytics metadata is not anonymized.
 
 export type ActivityKind = 'deployed' | 'verified' | 'forked'
 
@@ -32,6 +27,9 @@ export type ActivityItem = {
   at: string
   /** Proven deployer, or null. Never derived from analytics data. */
   builder: string | null
+  environmentId?: string
+  deploymentId?: string
+  timeScope?: 'recorded'
 }
 
 const EVENT_KIND: Record<string, ActivityKind> = {
@@ -45,7 +43,7 @@ const key = (address: string, network: string) => `${address.toLowerCase()}|${ne
 /**
  * Splits values into batches. PostgREST encodes `.in()` into the query string, and
  * a few hundred addresses produce a URL long enough that the request fails outright
- * — so every bulk lookup has to be chunked rather than sent as one filter.
+ *: so every bulk lookup has to be chunked rather than sent as one filter.
  */
 export function chunk<T>(values: T[], size: number): T[][] {
   if (size < 1) throw new Error('chunk size must be >= 1')
@@ -75,7 +73,7 @@ export function indexRegistry(contracts: RegistryContract[]) {
  * a contract can appear once as deployed and again as verified, but a repeat of
  * the same kind collapses to its most recent occurrence.
  *
- * "Project" means address OR contract name — see the dedupe block below for why
+ * "Project" means address OR contract name: see the dedupe block below for why
  * address alone produced a feed of one project repeated 25 times.
  */
 export function buildActivityFeed(
@@ -118,7 +116,7 @@ export function buildActivityFeed(
     // against production data: 25 rows, 2 distinct projects).
     //
     // Name alone is too strong in one direction and too weak in the other: events
-    // that record no name — contract_verified is one — would all collapse into a
+    // that record no name: contract_verified is one: would all collapse into a
     // single entry, while a redeploy that renamed the contract would slip through
     // as a duplicate.
     //

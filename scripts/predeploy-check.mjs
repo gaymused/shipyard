@@ -1,17 +1,5 @@
 #!/usr/bin/env node
-/**
- * Guard for `npm run deploy`.
- *
- * `vercel --prod` uploads the working directory, not the committed tree, so it
- * will happily ship code that exists nowhere in git. That has already happened
- * on this project once. Auto-deploy on main is off (vercel.json
- * git.deploymentEnabled), which makes the CLI the normal path to production —
- * so the check that used to be "remember to look at git status" lives here
- * instead.
- *
- * Refuses to deploy unless the working tree is clean and HEAD matches
- * origin/main. Override with ALLOW_DIRTY_DEPLOY=1 when you genuinely mean it.
- */
+/** Verify a traceable production commit before building the Cloudflare artifact. */
 import { execFileSync } from 'node:child_process'
 
 const BRANCH = 'main'
@@ -40,12 +28,12 @@ function fail(title, detail, remedy) {
 }
 
 if (process.env.ALLOW_DIRTY_DEPLOY === '1') {
-  console.error('\n  ! ALLOW_DIRTY_DEPLOY=1 — skipping pre-deploy checks.')
+  console.error('\n  ! ALLOW_DIRTY_DEPLOY=1: skipping pre-deploy checks.')
   console.error('    Production may not match any commit.\n')
   process.exit(0)
 }
 
-// 1. Clean tree. Untracked files count: vercel uploads them too.
+// 1. Clean tree. Untracked files count: the build includes the working directory.
 const dirty = git('status', '--porcelain')
 if (dirty) {
   fail(
@@ -54,7 +42,7 @@ if (dirty) {
       .split('\n')
       .map((l) => `      ${l}`)
       .join('\n'),
-    'Commit, stash, or ignore these before deploying — otherwise production ships code that is not in git.',
+    'Commit, stash, or ignore these before deploying: otherwise production ships code that is not in git.',
   )
 }
 
@@ -69,7 +57,7 @@ if (branch !== BRANCH) {
 try {
   execFileSync('git', ['fetch', 'origin', BRANCH, '--quiet'], { stdio: 'inherit' })
 } catch {
-  console.error('  ! Could not reach origin — comparing against the last known remote ref.')
+  console.error('  ! Could not reach origin: comparing against the last known remote ref.')
 }
 
 const head = git('rev-parse', 'HEAD')
@@ -79,7 +67,7 @@ if (!remote) {
     `Cannot resolve origin/${BRANCH}.`,
     '      The remote-tracking ref is missing or corrupt, so there is nothing\n' +
       '      to compare the deploy against.',
-    `Repair it with: rm -f .git/refs/remotes/origin/${BRANCH} && git fetch origin --prune`,
+    'Repair the remote-tracking ref using native Git commands, then fetch origin/main again.',
   )
 }
 if (head !== remote) {
@@ -92,4 +80,4 @@ if (head !== remote) {
   )
 }
 
-console.log(`\n  ✓ clean tree, ${BRANCH} @ ${head.slice(0, 7)} in sync with origin — deploying to ${CANONICAL_PRODUCTION_URL}.\n`)
+console.log(`\n  ✓ clean tree, ${BRANCH} @ ${head.slice(0, 7)} in sync with origin: deploying to ${CANONICAL_PRODUCTION_URL}.\n`)

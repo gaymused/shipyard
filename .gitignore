@@ -1,5 +1,6 @@
 # dependencies
 node_modules/
+.qualification/
 .pnp
 .pnp.js
 
@@ -47,3 +48,7 @@ brag-output-*/
 .cloudflare/
 .wrangler/
 .dev.vars*
+
+# Python qualification bytecode
+__pycache__/
+*.pyc

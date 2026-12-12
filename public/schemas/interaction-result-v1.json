@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://genshipyard.com/schemas/interaction-result-v1.json",
+  "title": "Shipyard public handoff interaction result version 1",
+  "description": "Transport result only; never proof of independent execution. Runtime validation adds action-specific and semantic constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "state",
+    "action",
+    "ok"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "state": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 512
+    },
+    "action": {
+      "enum": [
+        "deploy",
+        "write",
+        "verify"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "result": {
+      "type": "object"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "user_rejected",
+            "wrong_network",
+            "insufficient_funds",
+            "validation",
+            "tx_failed",
+            "not_authenticated",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 3000
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "result"
+        ]
+      },
+      "else": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "write"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "txHash",
+              "network"
+            ],
+            "properties": {
+              "txHash": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{64}$"
+              },
+              "network": {
+                "enum": [
+                  "testnet-bradbury",
+                  "testnet-asimov",
+                  "testnet-clarke",
+                  "studionet",
+                  "studio-dev",
+                  "localnet"
+                ]
+              },
+              "outcome": {
+                "enum": [
+                  "finalized",
+                  "pending",
+                  "failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "deploy"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "txHash",
+              "network"
+            ],
+            "properties": {
+              "txHash": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{64}$"
+              },
+              "network": {
+                "enum": [
+                  "testnet-bradbury",
+                  "testnet-asimov",
+                  "testnet-clarke",
+                  "studionet",
+                  "studio-dev",
+                  "localnet"
+                ]
+              },
+              "contractAddress": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "contractName": {
+                "type": "string",
+                "pattern": "^[A-Za-z_]\\w{0,99}$"
+              },
+              "pending": {
+                "type": "boolean"
+              },
+              "outcome": {
+                "enum": [
+                  "finalized",
+                  "pending"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "verify"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "verified",
+              "attributed"
+            ],
+            "properties": {
+              "verified": {
+                "type": "boolean"
+              },
+              "attributed": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

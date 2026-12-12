@@ -1,126 +1,29 @@
 'use client'
 
-import { getAllNetworks, NETWORK_COLOR_CLASSES, UPCOMING_NETWORKS } from '@/lib/genlayer/networks'
+import { getAllNetworks } from '@/lib/genlayer/networks'
 import { useDeployStore } from '@/hooks/useDeployStore'
 import { useNetworkHealth } from '@/hooks/useNetworkHealth'
-import type { HealthStatus } from '@/hooks/useNetworkHealth'
-import { Signal, SignalMedium, SignalZero } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { track } from '@/lib/analytics'
-import type { NetworkId } from '@/types'
-import clsx from 'clsx'
-
-function HealthIcon({ status, networkId }: { status: HealthStatus; networkId: NetworkId }) {
-  const props = { size: 11, strokeWidth: 2 }
-  const titles: Record<HealthStatus, string> = {
-    up: 'Online', slow: 'Responding slowly', down: networkId === 'localnet' ? 'Not running' : 'Offline', loading: 'Checking…',
-  }
-  const icon = status === 'down'
-    ? <SignalZero   {...props} className="text-red-500" />
-    : status === 'slow'
-    ? <SignalMedium {...props} className="text-yellow-400" />
-    : status === 'up'
-    ? <Signal       {...props} className="text-green-400" />
-    : <Signal       {...props} className="text-neutral-600" />
-  return <span className="ml-auto" title={titles[status]}>{icon}</span>
-}
 
 export default function NetworkSelector() {
   const { selectedNetwork, setSelectedNetwork } = useDeployStore()
-  // Four selectable targets, including Localnet, plus Clarke as a non-selectable
-  // teaser until GenLayer publishes its RPC and chain details.
-  const networks = getAllNetworks()
   const health = useNetworkHealth()
-
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <span className="step-badge">02</span>
-        <span className="text-sm font-semibold text-neutral-100">
-          Network
-        </span>
-      </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {networks.map((network) => {
-          const colors = NETWORK_COLOR_CLASSES[network.id as NetworkId]
-          const isSelected = selectedNetwork === network.id
-
-          return (
-            <button
-              key={network.id}
-              type="button"
-              onClick={() => {
-                if (network.id !== selectedNetwork) {
-                  toast.success(`Now targeting ${network.name}`)
-                }
-                setSelectedNetwork(network.id as NetworkId)
-                track('network_selected', {
-                  network: network.id,
-                  network_id: network.id,
-                  network_name: network.name,
-                })
-              }}
-              className={clsx(
-                'relative min-h-24 flex flex-col items-start gap-1.5 rounded-lg border px-3 py-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/50',
-                isSelected
-                  ? [colors.border, colors.bg, 'ring-1', colors.border]
-                  : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.1] hover:bg-white/[0.04]'
-              )}
-              aria-pressed={isSelected}
-              aria-label={`Select ${network.name}`}
-            >
-              {/* Status dot + name + health indicator */}
-              <span className="flex items-center gap-1.5">
-                <span
-                  className={clsx(
-                    'inline-block h-2 w-2 rounded-full',
-                    colors.dot,
-                    network.isLive && isSelected ? 'animate-pulse' : ''
-                  )}
-                />
-                <span
-                  className={clsx(
-                    'text-sm font-medium',
-                    isSelected ? colors.text : 'text-neutral-400'
-                  )}
-                >
-                  {network.name}
-                </span>
-                <HealthIcon status={health[network.id as NetworkId]} networkId={network.id as NetworkId} />
-              </span>
-
-              <p className="pr-8 text-xs leading-5 text-neutral-500 line-clamp-2">
-                {network.description}
-              </p>
-
-              {!network.isLive && (
-                <span className="absolute right-2 top-2 rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-[10px] text-neutral-500">
-                  local
-                </span>
-              )}
-            </button>
-          )
-        })}
-
-        {UPCOMING_NETWORKS.map((network) => (
-          <div
-            key={network.id}
-            className="relative flex min-h-24 cursor-default flex-col items-start gap-1.5 rounded-lg border border-sky-500/20 bg-sky-500/[0.04] px-3 py-3 text-left opacity-70"
-            aria-disabled="true"
-          >
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-full bg-sky-400 opacity-40" />
-              <span className="text-sm font-medium text-sky-400">{network.name}</span>
+    <fieldset className="sy-network-fieldset">
+      <legend>02 / Environment</legend>
+      <div className="sy-stack">
+        {getAllNetworks().filter(network => network.status !== 'retired').map(network => (
+          <label key={network.id} className="sy-environment-option">
+            <span className="sy-inline-actions">
+              <input type="radio" name="deployment-environment" value={network.id} checked={selectedNetwork === network.id} disabled={!network.writeEnabled} onChange={() => { setSelectedNetwork(network.id); track('network_selected', { network: network.id }) }} />
+              <span>{network.name}</span>
+              <span className="sy-caption">{!network.writeEnabled ? 'Configuration required' : health[network.id] === 'loading' ? 'Checking compatibility' : health[network.id] === 'down' ? 'Unavailable or incompatible' : health[network.id] === 'slow' ? 'Verified, responding slowly' : 'Verified'}</span>
             </span>
-            <p className="pr-8 text-xs leading-5 text-neutral-500 line-clamp-2">
-              {network.description}
-            </p>
-            <span className="absolute right-2 top-2 rounded bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-400">
-              Soon
-            </span>
-          </div>
+            <span className="sy-caption">{network.writeEnabled ? network.description : network.unavailableReason}</span>
+          </label>
         ))}
       </div>
-    </div>
+      <p className="sy-caption">Shared chain IDs do not identify consensus deployments. Identity and fees are checked again before signing.</p>
+    </fieldset>
   )
 }

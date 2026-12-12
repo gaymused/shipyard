@@ -1,59 +1,57 @@
-# API surface — headless vs. browser-only
+# Shipyard API Surface
 
-What a CLI agent can do with no wallet and no browser, vs. what needs the wallet popup
-([wallet-handoff.md](./wallet-handoff.md)). All findings are grounded in the Shipyard app code.
+## Read operations
 
-## Fully headless — NO browser, NO wallet
+| Capability | Interface | Notes |
+| --- | --- | --- |
+| Environment catalog | `GET /api/networks` | Deployed configuration, SDK version, and environment identity. |
+| Hosted readiness | `GET /api/networks?check=studionet` | Rate-limited identity and capability check. No signing. |
+| Contract discovery | `GET /api/registry?network=<id>` | Shipyard-recorded contracts, currently capped at 200 per request. Not complete chain enumeration. |
+| Source and verification facts | `GET /api/verify?address=<address>&network=<id>` | Stored source, source-match status, and available attribution. |
+| Template catalog | `GET /api/templates` and `?id=<id>` | Metadata or a built-in example. Example source is not a security certification. |
+| Public builders | `GET /api/builders` and `/api/builders/<wallet>` | Existing reputation and activity views. |
+| Public activity | `GET /api/activity` | Registry-related activity. |
+| Session | `GET /api/auth/session` | Requires the browser session cookie for authenticated facts. |
+| Deployment history | `GET /api/history` | Existing analytics-derived history; authoritative server transaction records remain planned. |
 
-| Capability | Mechanism | Auth | Notes |
-|---|---|---|---|
-| **Discover contracts** | `GET https://genshipyard.com/api/registry?network=<id>` | none | Public, CORS `*`. Returns `[{address, network, verified, deployer, deployedAt, methods[]}]`, verified-first, `limit 200`. A CLI can `curl` it directly. |
-| **Get verify status + source** | `GET https://genshipyard.com/api/verify?address=&network=<id>` | none | Public. Returns `{verified, deployer, source}`. This is how the agent pulls a contract's source. |
-| **Session check** | `GET https://genshipyard.com/api/auth/session` | cookie | Returns `{address}` or null. |
-| **Read a contract method** | `genlayer-js` `createClient({chain}).readContract(...)` | none | Talks **straight to the network RPC** — NOT a Shipyard HTTP route. |
-| **Read on-chain code / deploy tx** | `getContractCode` / `getTransaction` via `genlayer-js` | none | Direct RPC. |
+Raw contract reads, code retrieval, schema generation, and transaction queries
+use the matching GenLayer SDK against the selected RPC. Shipyard does not expose
+a generic HTTP contract-call endpoint.
 
-> **Important correction:** arbitrary contract *reads* are **not** a Shipyard API route.
-> Only **registry** and **verify GET** are HTTP endpoints. Raw method reads happen through
-> `genlayer-js` (or the GenLayer CLI) against the network RPC.
-> ⇒ **Discovery = Shipyard's registry/verify API. Raw reads = genlayer-js against the RPC.**
-> Do **not** imply Shipyard has a generic read API — it does not.
+## Reviewed wallet operations
 
-## Needs the wallet popup (the handoff)
+Deploy and write use the shared transaction service. The service verifies
+environment identity, validates contract arguments, quotes fees, obtains user
+review, rechecks the policy, and submits through the selected wallet connector.
+The agent never receives private keys or signs transactions.
 
-| Action | Mechanism | Signature | On-chain / gas |
-|---|---|---|---|
-| **Deploy** | `deployContract` → signer client → `client.deployContract` | `eth_sendTransaction` | yes |
-| **Write method** | `writeContractMethodWithProvider` → `client.writeContract` | `eth_sendTransaction` | yes |
-| **Verify (POST)** | SIWE sign-in → session cookie → `POST /api/verify` | `personal_sign` (SIWE) | no (gasless) |
+`POST /api/verify` uses a wallet-authenticated browser session. SIWE itself does
+not submit a blockchain transaction. Source verification and deployer
+attribution are separate facts.
 
-All three need an EIP-1193 provider from a connected wallet, with the chain switched first.
-That is exactly the browser handoff — see [wallet-handoff.md](./wallet-handoff.md).
+`POST /api/registry/record` records a deployment. Do not treat this API's
+acknowledgment as proof that the chain executed successfully.
 
-## Networks and RPCs
+## Environments
 
-Only these **4 networks exist in code**. There is **no Clarke and no mainnet** as deploy
-targets (Clarke = "Soon").
+Use `/api/networks` as the deployed source of truth and
+`lib/genlayer/networks.ts` for a local checkout. Studionet is the default.
+Studio-dev and Localnet are separate environments. Clarke and Bradbury require
+qualified node configuration and distinct consensus identity despite sharing
+chain ID 4221. Asimov remains available for historical records, with new writes
+disabled. Mainnet is not configured.
 
-| `NetworkId` | RPC endpoint | Notes |
-|---|---|---|
-| `testnet-bradbury` | `https://rpc-bradbury.genlayer.com` | Primary testnet. `chainId 4221`. |
-| `testnet-asimov` | `https://rpc-asimov.genlayer.com` | `chainId 4221` — **same as Bradbury** (see below). |
-| `studionet` | `https://studio.genlayer.com/api` | |
-| `localnet` | `http://127.0.0.1:4000/api` | Local only. |
+## Handoff and recovery
 
-> **⚠ Bradbury and Asimov share `chainId: 4221`.** A wallet's `switchChain({ chainId })`
-> cannot tell them apart — only the RPC URL differs, which the wallet never sees. The
-> handoff page selects the correct RPC via the `network` param and shows the target network
-> name explicitly before the user signs. Never rely on chain id alone to confirm which
-> testnet you're on.
+`/handoff` accepts deploy, write, and verify intents. Deploy source uses LZString;
+write arguments use a JSON array. A write may provide `value` as a decimal GEN
+amount. The page presents the action and fee review before wallet approval.
 
-## Prefill surface that already exists (for reference)
+Deploy results include `outcome` and the compatibility `pending` field. Write
+results include `outcome`. Only `outcome: finalized` establishes successful,
+finalized execution. A pending result preserves its ID and must be tracked.
+An `ok` envelope alone must not be interpreted as final execution success.
 
-- **Deploy:** `/deploy?source=<LZString>` — decompresses, validates, parses, and prefills
-  source + constructor defaults. No network/arg-values/callback params (the handoff page adds
-  those).
-- **Interact:** `/interact/<address>?network=<id>` — prefills address + network. Reads run
-  with no wallet; write/verify need in-page connect + sign.
-- **Deploy → registry:** after a successful deploy the app fires `POST /api/registry/record`,
-  so a browser-completed deploy auto-lands in the registry — no extra step.
+The browser retains submission IDs, settlement hashes, and supported recovery
+history. These records are local to that browser. Loopback, relay, and manual
+return transports are described in [Wallet handoff](wallet-handoff.md).

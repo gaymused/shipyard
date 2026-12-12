@@ -1,4 +1,5 @@
 import { getPasswordAdminSession, getSession, type SessionPayload } from '@/lib/auth/session'
+import 'server-only'
 
 // Admin gating: a comma-separated allowlist of wallet addresses in the
 // ADMIN_WALLETS env var (server-side only, no NEXT_PUBLIC_ prefix). Compared
@@ -21,7 +22,24 @@ export function isAdminWallet(address: string | null | undefined): boolean {
 // none set) can never lock an allowlisted wallet out.
 export function isAdminSession(session: SessionPayload | null): boolean {
   if (!session) return false
-  return session.admin === true || isAdminWallet(session.address)
+  return session.admin === true || isAdminWalletSession(session)
+}
+
+export function isAdminWalletSession(session: SessionPayload | null): boolean {
+  if (!session?.address || session.admin === true) return false
+  if (session.verification === 'eoa') return isAdminWallet(session.address)
+  if (
+    session.verification !== 'contract' ||
+    !Number.isSafeInteger(session.chainId) ||
+    !session.chainId
+  )
+    return false
+  // An EIP-1271 address can have different controllers on different chains.
+  // A bare address allowlist therefore cannot authorize a contract-wallet admin.
+  return (process.env.ADMIN_CONTRACT_WALLETS ?? '')
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .includes(`${session.chainId}:${session.address.toLowerCase()}`)
 }
 
 // Convenience for Route Handlers: returns the current session plus whether it
@@ -38,5 +56,5 @@ export async function getAdminSession(): Promise<{
   // The regular SIWE cookie grants admin access only through the wallet
   // allowlist. A legacy password-admin token in that cookie must not bypass the
   // new cookie separation.
-  return { session, isAdmin: isAdminWallet(session?.address) }
+  return { session, isAdmin: isAdminWalletSession(session) }
 }

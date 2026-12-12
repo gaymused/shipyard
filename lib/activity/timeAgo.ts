@@ -1,6 +1,6 @@
 // Compact relative time for the activity feed. Deliberately tolerant: timestamps
 // come from the database and the comparison happens on the client, so clock skew
-// can put an event slightly in the "future" — that must read as "just now" rather
+// can put an event slightly in the "future": that must read as "just now" rather
 // than a negative duration.
 
 const MINUTE = 60_000

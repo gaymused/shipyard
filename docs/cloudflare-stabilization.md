@@ -1,5 +1,7 @@
 # Cloudflare production stabilization
 
+Historical operating record. Current deployment procedure: [Deployment policy](DEPLOYMENT_POLICY.md). Pending historical checkpoints require independent reconciliation.
+
 ## Window
 
 - Start: 2026-10-17 14:46 UTC
@@ -8,7 +10,7 @@
 - 72-hour completion: 2026-10-20 14:46 UTC
 - Runtime under observation: commit `1219384519df94f670de3ad388cac2c4924c4180`, artifact SHA-256 `FFE07C816CD36B1E2442441BEFF5C20BD6F9BAE9AC14C949C7C6CF25C1EB8209`, Worker version `c8a82433-ef57-4c3a-b495-d769296f960b`
 
-## Opening baseline — 2026-10-17
+## Opening baseline: 2026-10-17
 
 - Public authority: Cloudflare and Google resolvers both returned `garret.ns.cloudflare.com` and `mina.ns.cloudflare.com`.
 - HTTPS: apex 200, `www` 308 to apex, and `skills` 200; TLS verification passed for all three.

@@ -1,11 +1,11 @@
-# Shipyard Landing Page — Product Requirements Document
+# Shipyard Landing Page: Product Requirements Document
 
 > Archived product document from June 2026. It describes the landing page before
 > the July 2026 professional UI refresh and is retained for historical context.
 
-**Product:** Shipyard — Browser-based GenLayer Intelligent Contract Deployment  
+**Product:** Shipyard: Browser-based GenLayer Intelligent Contract Deployment
 **URL:** https://genshipyard.com  
-**Scope:** Landing page upgrade — `app/page.tsx` only  
+**Scope:** Landing page upgrade: `app/page.tsx` only
 **Version:** 1.0  
 **Status:** Implemented (archived)
 **Date:** June 2026
@@ -31,13 +31,13 @@
 
 ### 1.1 What Shipyard Is
 
-Shipyard is the browser-based deployment platform for GenLayer Intelligent Contracts — "the Thirdweb for GenLayer." It eliminates every friction point between a developer and a deployed Intelligent Contract: no CLI, no terminal, no local environment. A developer uploads a Python contract, fills in constructor params through a typed form, picks a network, and deploys in under 60 seconds.
+Shipyard is the browser-based deployment platform for GenLayer Intelligent Contracts: "the Thirdweb for GenLayer." It eliminates every friction point between a developer and a deployed Intelligent Contract: no CLI, no terminal, no local environment. A developer uploads a Python contract, fills in constructor params through a typed form, picks a network, and deploys in under 60 seconds.
 
 The platform serves two personas simultaneously:
 
-**Newbies** — no prior GenLayer experience. They discover Shipyard, pick one of 20 templates, and deploy a real Intelligent Contract before they understand how it works. The experience converts curiosity into deployed contracts.
+**Newbies**: no prior GenLayer experience. They discover Shipyard, pick one of 20 templates, and deploy a real Intelligent Contract before they understand how it works. The experience converts curiosity into deployed contracts.
 
-**Experts** — already building on GenLayer. They need fast turnaround: paste a contract, deploy, iterate. Shipyard gives them introspection (constructor param parsing), live logs, network comparison, and contract interaction — all without leaving the browser.
+**Experts**: already building on GenLayer. They need fast turnaround: paste a contract, deploy, iterate. Shipyard gives them introspection (constructor param parsing), live logs, network comparison, and contract interaction: all without leaving the browser.
 
 ### 1.2 What the Current Landing Page Is
 
@@ -46,7 +46,7 @@ The current `app/page.tsx` is functional but flat. It has:
 - Three step cards explaining the flow (Upload → Configure → Deploy)
 - A network status grid showing 4 networks
 
-It is competent. It is not memorable. It does not communicate the full power of the platform — the AI generation, the Living Contracts, the live terminal, the 20 templates. A builder landing on it for the first time learns the basics but gets no sense of what makes Shipyard exceptional.
+It is competent. It is not memorable. It does not communicate the full power of the platform: the AI generation, the Living Contracts, the live terminal, the 20 templates. A builder landing on it for the first time learns the basics but gets no sense of what makes Shipyard exceptional.
 
 ### 1.3 What the Upgrade Achieves
 
@@ -54,7 +54,7 @@ The upgraded landing page does three things the current one does not:
 
 **Shows more of the product.** Seven sections surface capabilities that the current page ignores: AI generation, Living Contracts, network comparison, the live terminal, the contract registry. Builders understand what they're deploying into.
 
-**Communicates precision and craft.** The chromatic glass aesthetic — dark, emerald-lit, with moving depth — signals that this is a serious developer tool built with intention. It matches the quality of the actual product. Linear.app built developer trust partly through how its interface felt. Shipyard's landing page should do the same.
+**Communicates precision and craft.** The chromatic glass aesthetic: dark, emerald-lit, with moving depth: signals that this is a serious developer tool built with intention. It matches the quality of the actual product. Linear.app built developer trust partly through how its interface felt. Shipyard's landing page should do the same.
 
 **Converts at the bottom of the page.** The current page has one conversion point (the hero CTAs). The upgrade adds a final CTA banner so builders who scroll through all seven sections encounter a second, reinforced push to deploy.
 
@@ -62,11 +62,11 @@ The upgraded landing page does three things the current one does not:
 
 | Metric | Current (baseline) | Target |
 |---|---|---|
-| Bounce rate | — | < 50% |
-| Time on page | — | > 90 seconds |
-| Hero CTA click-through | — | > 15% |
-| Scroll depth (to section 5+) | — | > 40% |
-| Deploy page entries from landing | — | +30% vs current |
+| Bounce rate |: | < 50% |
+| Time on page |: | > 90 seconds |
+| Hero CTA click-through |: | > 15% |
+| Scroll depth (to section 5+) |: | > 40% |
+| Deploy page entries from landing |: | +30% vs current |
 
 ---
 
@@ -78,12 +78,12 @@ These tokens are already defined by the existing app. They are reproduced here a
 
 ```css
 /* ── BASE SURFACES ─────────────────────────────────────────────────────────── */
---color-base:     #0a0a0a;   /* neutral-950 — page background                  */
---color-surface:  #171717;   /* neutral-900 — card backgrounds, terminal        */
---color-elevated: #262626;   /* neutral-800 — borders, hover states             */
+--color-base:     #0a0a0a;   /* neutral-950: page background                  */
+--color-surface:  #171717;   /* neutral-900: card backgrounds, terminal        */
+--color-elevated: #262626;   /* neutral-800: borders, hover states             */
 
 /* ── PRIMARY BRAND ─────────────────────────────────────────────────────────── */
---color-emerald:  #34d399;   /* emerald-400 — THE accent. Never replace.        */
+--color-emerald:  #34d399;   /* emerald-400: THE accent. Never replace.        */
 --color-emerald-dim: rgba(52, 211, 153, 0.08);  /* surface tint                */
 --color-emerald-glow: rgba(52, 211, 153, 0.6);  /* drop-shadow glow            */
 
@@ -140,25 +140,25 @@ space-4  = 16px   (gap-4, p-4)
 space-6  = 24px   (gap-6, p-6)
 space-8  = 32px   (gap-8, p-8)
 space-12 = 48px   (gap-12, py-12)
-space-16 = 64px   (py-16 — mobile section padding)
-space-24 = 96px   (py-24 — desktop section padding)
+space-16 = 64px   (py-16: mobile section padding)
+space-24 = 96px   (py-24: desktop section padding)
 
-Max content width: max-w-5xl (1100px) — matches existing app convention
+Max content width: max-w-5xl (1100px): matches existing app convention
 ```
 
 ### 2.4 Border Radius
 
 ```
-rounded-md   =  6px   — badges, step number chips
-rounded-lg   =  8px   — small cards, pills
-rounded-xl   = 12px   — glass cards (matches glass-card spec)
-rounded-2xl  = 16px   — terminal mockup, CTA button
-rounded-full = 999px  — pill buttons, stat pills
+rounded-md   =  6px: badges, step number chips
+rounded-lg   =  8px: small cards, pills
+rounded-xl   = 12px: glass cards (matches glass-card spec)
+rounded-2xl  = 16px: terminal mockup, CTA button
+rounded-full = 999px: pill buttons, stat pills
 ```
 
 ### 2.5 Chromatic Glass System
 
-The glass system is Shipyard-specific — emerald as the light source, not indigo or purple. Every glass surface in the landing page uses these exact values.
+The glass system is Shipyard-specific: emerald as the light source, not indigo or purple. Every glass surface in the landing page uses these exact values.
 
 ```css
 /* ── GLASS CARD BASE ───────────────────────────────────────────────────────── */
@@ -178,7 +178,7 @@ The glass system is Shipyard-specific — emerald as the light source, not indig
   position: relative;
 }
 
-/* ── CHROMATIC EDGE — emerald bleeds top-left ──────────────────────────────── */
+/* ── CHROMATIC EDGE: emerald bleeds top-left ──────────────────────────────── */
 .glass-card::before {
   content: '';
   position: absolute;
@@ -186,9 +186,9 @@ The glass system is Shipyard-specific — emerald as the light source, not indig
   border-radius: 13px;
   background: linear-gradient(
     135deg,
-    rgba(52, 211, 153, 0.2),   /* emerald source — top-left */
+    rgba(52, 211, 153, 0.2),   /* emerald source: top-left */
     transparent 40%,
-    rgba(52, 211, 153, 0.05)   /* faint recovery — bottom-right */
+    rgba(52, 211, 153, 0.05)   /* faint recovery: bottom-right */
   );
   z-index: -1;
   pointer-events: none;
@@ -209,7 +209,7 @@ The glass system is Shipyard-specific — emerald as the light source, not indig
 **Tailwind equivalent (for inline use in JSX):**
 
 ```tsx
-// Glass card wrapper — use this className string on every card
+// Glass card wrapper: use this className string on every card
 const glassCard = `
   relative rounded-xl border border-white/[0.08]
   bg-gradient-to-br from-white/[0.04] to-emerald-400/[0.04]
@@ -224,7 +224,7 @@ const glassCard = `
 
 ### 2.6 Ambient Glow
 
-Used in the hero section — a radial emerald bloom from the top center.
+Used in the hero section: a radial emerald bloom from the top center.
 
 ```css
 .emerald-glow {
@@ -345,13 +345,13 @@ All Framer Motion animations use the `useReducedMotion()` hook before running. C
 | A5 | Network Dot Pulse | Continuous | Live network status dots | 2s | ease | Tailwind | `animate-pulse` on dot only if `network.isLive` |
 | A6 | Card Hover | Hover | All glass cards | 200ms | ease | CSS | `translateY(-2px) scale(1.02)`, emerald border intensifies |
 | A7 | Stats Counter | Scroll into view | Stats bar numbers | 1.2s | easeOut | Framer Motion | Count from 0 to target on viewport entry |
-| A8 | CTA Shimmer | Continuous | Final CTA button | 2s loop | linear | CSS | `shimmer-scan` keyframe — scan left to right |
+| A8 | CTA Shimmer | Continuous | Final CTA button | 2s loop | linear | CSS | `shimmer-scan` keyframe: scan left to right |
 | A9 | Floating Code | Continuous | Hero background | 8–16s/fragment | linear | Framer Motion | 6 fragments, opacity 0.04–0.08, upward drift, random x |
 
-### 3.1 A2 — Fade Up Implementation
+### 3.1 A2: Fade Up Implementation
 
 ```tsx
-// Reusable wrapper — used on every section heading and card
+// Reusable wrapper: used on every section heading and card
 const fadeUp = {
   hidden:  { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
@@ -375,7 +375,7 @@ const staggerContainer = {
 </motion.div>
 ```
 
-### 3.2 A4 — Terminal Typewriter Implementation
+### 3.2 A4: Terminal Typewriter Implementation
 
 ```tsx
 // Implemented in components/landing/TerminalTypewriter.tsx
@@ -383,8 +383,8 @@ const staggerContainer = {
 
 const LINES = [
   { text: "$ shipyard deploy ./my_contract.py --network bradbury", color: "text-neutral-300" },
-  { text: "  ✓ Contract parsed — 2 constructor params found",        color: "text-emerald-400" },
-  { text: "  ✓ Wallet connected — 0x4a2f...3b1e",                   color: "text-emerald-400" },
+  { text: "  ✓ Contract parsed: 2 constructor params found",        color: "text-emerald-400" },
+  { text: "  ✓ Wallet connected: 0x4a2f...3b1e",                   color: "text-emerald-400" },
   { text: "  ✓ Deploying to Testnet Bradbury...",                    color: "text-emerald-400" },
   { text: "  ↳ Contract address: 0x7c3d...9f2a ✓",                  color: "text-emerald-400" },
 ]
@@ -394,7 +394,7 @@ const LINES = [
 // Restart: infinite loop
 ```
 
-### 3.3 A7 — Stats Counter Implementation
+### 3.3 A7: Stats Counter Implementation
 
 ```tsx
 // Implemented in components/landing/StatCounter.tsx
@@ -403,10 +403,10 @@ const LINES = [
 // Uses useMotionValue + useTransform from Framer Motion
 // Counts from 0 to target over 1.2s on whileInView
 // Targets: 20 (Templates), 4 (Networks), 0 (CLI Required)
-// "0 CLI Required" — counter stays at 0, label is the value
+// "0 CLI Required": counter stays at 0, label is the value
 ```
 
-### 3.4 A9 — Floating Code Fragments Implementation
+### 3.4 A9: Floating Code Fragments Implementation
 
 ```tsx
 // Implemented in components/landing/FloatingCode.tsx
@@ -452,7 +452,7 @@ All new components live in `components/landing/`. They are client components (`"
 
 | File | Change |
 |---|---|
-| `app/page.tsx` | Full rewrite — imports all `components/landing/` components |
+| `app/page.tsx` | Full rewrite: imports all `components/landing/` components |
 | `app/globals.css` | Append new `@keyframes` at bottom only |
 
 ### 4.3 Existing Files Preserved (DO NOT TOUCH)
@@ -460,9 +460,9 @@ All new components live in `components/landing/`. They are client components (`"
 | File | Reason |
 |---|---|
 | `app/layout.tsx` | Controls Header, Sidebar, global providers |
-| `components/layout/Header.tsx` | Live nav — must not change |
-| `components/layout/Sidebar.tsx` | Deployment history — must not change |
-| `lib/genlayer/networks.ts` | Live network data — `getAllNetworks()` still used in page |
+| `components/layout/Header.tsx` | Live nav: must not change |
+| `components/layout/Sidebar.tsx` | Deployment history: must not change |
+| `lib/genlayer/networks.ts` | Live network data: `getAllNetworks()` still used in page |
 | All `app/**/page.tsx` except `app/page.tsx` | Other app pages untouched |
 | All `components/deploy/`, `interact/`, `registry/` | App functionality untouched |
 | All `hooks/`, `lib/`, `types/` | Core logic untouched |
@@ -470,7 +470,7 @@ All new components live in `components/landing/`. They are client components (`"
 ### 4.4 Shared Primitives (used across landing components)
 
 ```tsx
-// Glass card wrapper (inline Tailwind — no new component needed)
+// Glass card wrapper (inline Tailwind: no new component needed)
 const glassCard = `
   relative rounded-xl border border-white/[0.08]
   bg-gradient-to-br from-white/[0.04] to-emerald-400/[0.04]
@@ -500,31 +500,31 @@ const glassCard = `
 
 ## 5. Section Breakdown
 
-### 5.1 Section 1 — Hero
+### 5.1 Section 1: Hero
 
 **Purpose:** Immediate brand impression. Establish Shipyard's identity as a precision developer tool. Drive clicks to `/deploy` and `/templates`.
 
-**Height:** `calc(100vh - 56px)` — full viewport minus the sticky header.
+**Height:** `calc(100vh - 56px)`: full viewport minus the sticky header.
 
 **Layer stack (bottom → top):**
 
 | Layer | Implementation | z-index |
 |---|---|---|
 | Aurora drift | `<div className="aurora-bg absolute inset-0" />` | 0 |
-| Floating code | `<FloatingCode />` — 6 fragments drifting upward | 1 |
+| Floating code | `<FloatingCode />`: 6 fragments drifting upward | 1 |
 | Emerald ambient glow | `radial-gradient` div, absolute, top-0, center | 2 |
 | Content | flex column, centered, relative | 10 |
 
 **Content (top → bottom):**
 
 ```
-1. Pre-badge (existing — keep exactly)
+1. Pre-badge (existing: keep exactly)
    ● Bradbury Testnet Live
    [emerald pulse dot] [Fira Code 11px emerald-400]
    Border: border-emerald-500/20, bg: emerald-500/5, pill
 
 2. Hero Logo
-   <ShipyardHeroLogo /> — 48px icon.svg inside glass container
+   <ShipyardHeroLogo />: 48px icon.svg inside glass container
    Glow halo (bg-emerald-400/20 blur-xl absolute)
    logo-pulse CSS animation (A3)
 
@@ -536,7 +536,7 @@ const glassCard = `
 
 4. Subheadline
    "The no-CLI deployment platform for GenLayer Intelligent Contracts.
-    Upload Python, configure params, deploy — straight from the browser."
+    Upload Python, configure params, deploy: straight from the browser."
    Syne 400, 16px, neutral-400, max-w-lg, text-center
 
 5. CTA Pair
@@ -557,11 +557,11 @@ const glassCard = `
    Links to #how-it-works
 ```
 
-**Entrance animations:** Hero content fades up in sequence with Framer Motion on mount (not scroll — it's above the fold). Delays: badge 0ms, logo 100ms, headline 200ms, sub 300ms, CTAs 400ms, terminal 600ms.
+**Entrance animations:** Hero content fades up in sequence with Framer Motion on mount (not scroll: it's above the fold). Delays: badge 0ms, logo 100ms, headline 200ms, sub 300ms, CTAs 400ms, terminal 600ms.
 
 ---
 
-### 5.2 Section 2 — Stats Bar
+### 5.2 Section 2: Stats Bar
 
 **Purpose:** Rapid credibility signal. Three concrete facts about Shipyard that a developer can absorb in 2 seconds.
 
@@ -573,7 +573,7 @@ const glassCard = `
 |---|---|---|
 | 20 | Templates | Counts up from 0 via A7 |
 | 4 | Networks | Counts up from 0 via A7 |
-| 0 | CLI Required | Counter stays at 0 — the 0 is the point |
+| 0 | CLI Required | Counter stays at 0: the 0 is the point |
 
 **Each stat (glass pill):**
 
@@ -592,7 +592,7 @@ const glassCard = `
 
 ---
 
-### 5.3 Section 3 — How It Works
+### 5.3 Section 3: How It Works
 
 **Purpose:** Explain the deploy flow to first-time visitors. Match the existing step structure but elevate it visually with glass cards, better typography, and a connecting SVG line.
 
@@ -635,14 +635,14 @@ Framer Motion `pathLength` animation on scroll into view.
 | Step | Badge | Icon | Title | Description |
 |---|---|---|---|---|
 | 1 | 01 | `Upload` | Upload your contract | Paste or drop a Python Intelligent Contract file. Shipyard parses constructor params automatically. |
-| 2 | 02 | `Settings` | Configure parameters | Fill in constructor arguments with a typed form — no JSON wrangling or CLI flags. |
+| 2 | 02 | `Settings` | Configure parameters | Fill in constructor arguments with a typed form: no JSON wrangling or CLI flags. |
 | 3 | 03 | `Rocket` | Deploy to any network | Choose Bradbury, Asimov, Studionet, or Localnet. One click deploys and streams live logs. |
 
 **Scroll reveal:** Stagger 80ms per card (A2). Cards reveal left-to-right.
 
 ---
 
-### 5.4 Section 4 — Feature Showcase
+### 5.4 Section 4: Feature Showcase
 
 **Purpose:** Communicate that Shipyard is more than a deploy button. Surface AI generation, Living Contracts, and other differentiating features. Change a visitor's mental model from "deployment tool" to "full Intelligent Contract platform."
 
@@ -650,8 +650,7 @@ Framer Motion `pathLength` animation on scroll into view.
 ```
 [Pre-label: "WHAT'S INSIDE"]
 [Title: "Everything you need. Nothing you don't."]
-[Sub: "20 templates, AI generation, living contracts, and full interaction tooling —
-       all in the browser."]
+[Sub: "20 templates, AI generation, living contracts, and full interaction tooling: all in the browser."]
 ```
 
 **Bento grid layout:**
@@ -660,10 +659,10 @@ Framer Motion `pathLength` animation on scroll into view.
 Desktop (lg):
 ┌─────────────────────────────┬──────────────────┬──────────────────┐
 │  AI Contract Generation     │  20 Templates    │  Net. Comparison  │
-│  [LARGE — spans 2 rows]     ├──────────────────┼──────────────────┤
+│  [LARGE: spans 2 rows]     ├──────────────────┼──────────────────┤
 │                             │  Registry        │  Interact Page    │
 ├─────────────────────────────┴──────────────────┴──────────────────┤
-│  Living Contracts [LARGE — full width bottom row]                  │
+│  Living Contracts [LARGE: full width bottom row]                  │
 └────────────────────────────────────────────────────────────────────┘
 
 CSS Grid:
@@ -677,11 +676,11 @@ Features 3–6: one cell each
 
 **Large card additional content:**
 
-Feature 1 — AI Contract Generation:
+Feature 1: AI Contract Generation:
 - Mini visual: fake prompt input → Python output display
 - `<Sparkles size={20} className="text-emerald-400" />`
 
-Feature 2 — Living Contracts:
+Feature 2: Living Contracts:
 - Horizontal layout on full-width card: text left, mini feature list right
 - Examples: "Digital Pet", "Adaptive Persona", "Living Constitution"
 
@@ -690,19 +689,19 @@ Feature 2 — Living Contracts:
 | # | Title | Icon | Description | Visual | Size |
 |---|---|---|---|---|---|
 | 1 | AI Contract Generation | Sparkles | Describe your contract in plain English. Get a deployable Python Intelligent Contract in seconds. | Prompt → code mockup | Large (col 1, rows 1–2) |
-| 3 | 20 Ready Templates | LayoutTemplate | From Hello World to prediction markets. Every template arrives pre-filled and ready to deploy. | — | Small |
-| 4 | Network Comparison | GitCompare | Deploy the same contract to two networks simultaneously. See how Bradbury and Asimov differ. | — | Small |
-| 5 | Contract Registry | Database | Browse every Intelligent Contract on live GenLayer networks. Fork any of them in one click. | — | Small |
-| 6 | Interact Page | Terminal | Call read and write methods on any deployed contract directly from the browser. | — | Small |
-| 2 | Living Contracts | Zap | Deploy contracts that evolve. Digital pets, self-amending constitutions, adapting personas — all on-chain. | Feature list | Large (full width) |
+| 3 | 20 Ready Templates | LayoutTemplate | From Hello World to prediction markets. Every template arrives pre-filled and ready to deploy. |: | Small |
+| 4 | Network Comparison | GitCompare | Deploy the same contract to two networks simultaneously. See how Bradbury and Asimov differ. |: | Small |
+| 5 | Contract Registry | Database | Browse every Intelligent Contract on live GenLayer networks. Fork any of them in one click. |: | Small |
+| 6 | Interact Page | Terminal | Call read and write methods on any deployed contract directly from the browser. |: | Small |
+| 2 | Living Contracts | Zap | Deploy contracts that evolve. Digital pets, self-amending constitutions, adapting personas: all on-chain. | Feature list | Large (full width) |
 
 **Scroll reveal:** Stagger 80ms per card (A2). Card hover: glass intensifies, `scale(1.02)` (A6).
 
 ---
 
-### 5.5 Section 5 — Network Status
+### 5.5 Section 5: Network Status
 
-**Purpose:** Show the 4 supported networks with live status indicators. This is lifted directly from the existing landing page — the `getAllNetworks()` call and `NETWORK_COLOR_CLASSES` import are preserved exactly. Only the visual treatment is elevated.
+**Purpose:** Show the 4 supported networks with live status indicators. This is lifted directly from the existing landing page: the `getAllNetworks()` call and `NETWORK_COLOR_CLASSES` import are preserved exactly. Only the visual treatment is elevated.
 
 **Section header:**
 ```
@@ -748,9 +747,9 @@ Feature 2 — Living Contracts:
 
 ---
 
-### 5.6 Section 6 — Terminal Feature Spotlight
+### 5.6 Section 6: Terminal Feature Spotlight
 
-**Purpose:** Showcase the live deploy terminal — the feature that distinguishes Shipyard from every other GenLayer tool. This is the "show don't tell" section.
+**Purpose:** Showcase the live deploy terminal: the feature that distinguishes Shipyard from every other GenLayer tool. This is the "show don't tell" section.
 
 **Section header (centered above columns):**
 ```
@@ -764,12 +763,12 @@ Feature 2 — Living Contracts:
 ```
 [Title: Syne 800, "Watch your contract land in real time."]
 [Body: "No black box. No waiting and wondering. Shipyard streams
-        every step of the deployment — from transaction submission
+        every step of the deployment: from transaction submission
         to contract address confirmation."]
 [CTA: "Try a Deploy →" → /deploy  (emerald filled pill, self-start)]
 ```
 
-**Right column — Terminal Mockup (static, not typewriter):**
+**Right column: Terminal Mockup (static, not typewriter):**
 
 ```tsx
 // Glass card, rounded-xl, overflow-hidden
@@ -826,7 +825,7 @@ Feature 2 — Living Contracts:
 
 ---
 
-### 5.7 Section 7 — CTA Banner
+### 5.7 Section 7: CTA Banner
 
 **Purpose:** Final conversion moment. Builders who scrolled through all six sections have high intent. Give them a clear, reinforced push to start deploying.
 
@@ -865,10 +864,10 @@ Text: neutral-950 (dark text on emerald)
 Matches existing Tailwind defaults (already configured in the project):
 
 ```
-sm:  640px   — large mobile
-md:  768px   — tablet
-lg:  1024px  — desktop
-xl:  1280px  — wide desktop
+sm:  640px: large mobile
+md:  768px: tablet
+lg:  1024px: desktop
+xl:  1280px: wide desktop
 ```
 
 ### 6.2 Per-Section Responsive Rules
@@ -885,7 +884,7 @@ xl:  1280px  — wide desktop
 
 ### 6.3 Typography Scaling
 
-All display text uses `clamp()` — never fixed px on mobile.
+All display text uses `clamp()`: never fixed px on mobile.
 
 ```css
 .hero-headline {
@@ -904,12 +903,12 @@ All display text uses `clamp()` — never fixed px on mobile.
 
 | Animation | Mobile Behavior |
 |---|---|
-| Aurora (A1) | Continues — pure CSS, no performance impact |
-| Fade Up (A2) | Continues — opacity/transform only |
+| Aurora (A1) | Continues: pure CSS, no performance impact |
+| Fade Up (A2) | Continues: opacity/transform only |
 | Logo Pulse (A3) | Continues |
-| Typewriter (A4) | Continues — text only |
+| Typewriter (A4) | Continues: text only |
 | Network Pulse (A5) | Continues |
-| Card Hover (A6) | Disabled on touch — `hover:` doesn't fire on mobile |
+| Card Hover (A6) | Disabled on touch: `hover:` doesn't fire on mobile |
 | Stats Counter (A7) | Continues |
 | Shimmer (A8) | Continues |
 | Floating Code (A9) | Fragment count reduced to 3 on mobile |
@@ -922,7 +921,7 @@ All display text uses `clamp()` — never fixed px on mobile.
 
 | Metric | Target | How Achieved |
 |---|---|---|
-| LCP | < 2s | Hero text is LCP candidate — no large images above fold. Syne/Fira Code already preloaded in globals.css. |
+| LCP | < 2s | Hero text is LCP candidate: no large images above fold. Syne/Fira Code already preloaded in globals.css. |
 | FID / INP | < 100ms | All animations use CSS transforms and opacity only. No layout-triggering properties. |
 | CLS | < 0.1 | Terminal mockup has fixed height. Hero has explicit `calc(100vh - 56px)` height. No content shifts. |
 | FCP | < 1.5s | Server Component renders HTML immediately. Client components hydrate after. |
@@ -931,10 +930,10 @@ All display text uses `clamp()` — never fixed px on mobile.
 
 | Zone | Rule |
 |---|---|
-| Aurora background | CSS only — zero JS cost, zero paint triggers |
+| Aurora background | CSS only: zero JS cost, zero paint triggers |
 | All Framer Motion | `transform` and `opacity` only. Never animate `height`, `width`, `top`, `left`, `margin`, or `padding`. |
 | Floating code (A9) | Maximum 6 simultaneously. Opacity capped at 0.08. |
-| Stats counter (A7) | `useMotionValue` + `useTransform` — no DOM write per frame |
+| Stats counter (A7) | `useMotionValue` + `useTransform`: no DOM write per frame |
 | Typewriter (A4) | `useState` with `useEffect` interval. Clears interval on unmount. |
 
 ### 7.3 Bundle Impact
@@ -957,7 +956,7 @@ No new npm packages are added. The entire upgrade uses:
 All animation logic lives in `components/landing/` client components. They hydrate after first paint, so the page is readable before JavaScript executes.
 
 ```tsx
-// app/page.tsx — Server Component (no 'use client' directive)
+// app/page.tsx: Server Component (no 'use client' directive)
 import { getAllNetworks, NETWORK_COLOR_CLASSES } from '@/lib/genlayer/networks'
 import HeroSection from '@/components/landing/HeroSection'
 import StatsBar from '@/components/landing/StatsBar'
@@ -968,7 +967,7 @@ import TerminalSpotlight from '@/components/landing/TerminalSpotlight'
 import CTABanner from '@/components/landing/CTABanner'
 
 export default function HomePage() {
-  const networks = getAllNetworks()  // server-side — safe
+  const networks = getAllNetworks()  // server-side: safe
 
   return (
     <div className="mx-auto max-w-5xl px-4">
@@ -993,9 +992,9 @@ These rules are non-negotiable. They protect the live production app at genshipy
 | # | Rule | Why |
 |---|---|---|
 | 1 | **Only `app/page.tsx` is modified** | All other pages (`/deploy`, `/templates`, `/compare`, `/registry`, `/interact/[address]`) must continue to work exactly as they do now |
-| 2 | **`app/globals.css` receives new `@keyframes` only — appended at bottom** | Existing CSS rules (scrollbar, font imports, base styles) must not be touched |
+| 2 | **`app/globals.css` receives new `@keyframes` only: appended at bottom** | Existing CSS rules (scrollbar, font imports, base styles) must not be touched |
 | 3 | **No new npm packages** | No `package.json` changes. No new imports from packages not already in `node_modules` |
-| 4 | **All existing import paths preserved** | `getAllNetworks`, `NETWORK_COLOR_CLASSES`, `Link` from next/link — referenced exactly as they are now |
+| 4 | **All existing import paths preserved** | `getAllNetworks`, `NETWORK_COLOR_CLASSES`, `Link` from next/link: referenced exactly as they are now |
 | 5 | **`getAllNetworks()` call preserved** | This populates the live network status grid. Must remain a server-side call |
 | 6 | **Link hrefs unchanged:** `/deploy`, `/templates`, `/compare`, `/registry` | These are the primary app navigation destinations |
 | 7 | **No `'use client'` on `app/page.tsx`** | It must remain a Server Component. All client logic goes into `components/landing/` files |
@@ -1042,7 +1041,7 @@ npm run build
 # None of these should show errors
 
 # 3. Network status grid must show real network data
-# Not placeholder data — getAllNetworks() must be called
+# Not placeholder data: getAllNetworks() must be called
 
 # 4. No new packages in package.json
 git diff package.json
@@ -1111,7 +1110,7 @@ package-lock.json
 
 Build in this exact sequence to avoid import errors and broken intermediate states.
 
-### Phase 1 — Foundation (globals.css)
+### Phase 1: Foundation (globals.css)
 
 **Step 1:** Append new keyframes to `app/globals.css`
 
@@ -1124,34 +1123,34 @@ Add at the very bottom of the file, after all existing styles:
 - `@keyframes chevron-bounce` + `.chevron-bounce`
 - `@media (prefers-reduced-motion: reduce)` override block
 
-Run `npm run build` — must pass before proceeding.
+Run `npm run build`: must pass before proceeding.
 
 ---
 
-### Phase 2 — Primitive Client Components
+### Phase 2: Primitive Client Components
 
 Build these first because they are imported by section components.
 
 **Step 2:** `components/landing/FloatingCode.tsx`
 - `'use client'`
 - 6 Framer Motion `motion.pre` elements with random positions and upward drift
-- `useReducedMotion()` check — return null if reduced motion preferred
+- `useReducedMotion()` check: return null if reduced motion preferred
 
 **Step 3:** `components/landing/TerminalTypewriter.tsx`
 - `'use client'`
 - `useState` for current text, `useEffect` for typing interval
 - Loop: type lines → hold 2s → clear → restart
-- `useReducedMotion()` — show completed text immediately if preferred
+- `useReducedMotion()`: show completed text immediately if preferred
 
 **Step 4:** `components/landing/StatsBar.tsx`
 - `'use client'`
 - `useMotionValue`, `useTransform`, `animate` from Framer Motion
 - Three pills with counter animation
-- `useReducedMotion()` — show final numbers immediately if preferred
+- `useReducedMotion()`: show final numbers immediately if preferred
 
 ---
 
-### Phase 3 — Section Components
+### Phase 3: Section Components
 
 Build each section independently. Each is a `'use client'` component.
 
@@ -1159,7 +1158,7 @@ Build each section independently. Each is a `'use client'` component.
 - Imports: `FloatingCode`, `TerminalTypewriter` from Phase 2
 - Imports: `Link` from next/link, `ChevronDown` from lucide-react
 - All hero layers implemented
-- `ShipyardHeroLogo` defined inline (small — no separate file needed)
+- `ShipyardHeroLogo` defined inline (small: no separate file needed)
 
 **Step 6:** `components/landing/HowItWorksSection.tsx`
 - Imports: `Upload`, `Settings`, `Rocket` from lucide-react
@@ -1171,7 +1170,7 @@ Build each section independently. Each is a `'use client'` component.
 - Imports: `Sparkles`, `Zap`, `LayoutTemplate`, `GitCompare`, `Database`, `Terminal` from lucide-react
 - Imports: `motion` from framer-motion
 - Bento grid with 6 cards
-- CSS Grid layout for bento — use inline `style` or Tailwind `col-span` utilities
+- CSS Grid layout for bento: use inline `style` or Tailwind `col-span` utilities
 
 **Step 8:** `components/landing/TerminalSpotlight.tsx`
 - No Framer Motion in the terminal itself (static)
@@ -1186,12 +1185,12 @@ Build each section independently. Each is a `'use client'` component.
 
 ---
 
-### Phase 4 — NetworkStatus (special — receives server props)
+### Phase 4: NetworkStatus (special: receives server props)
 
 **Step 10:** `components/landing/NetworkStatus.tsx`
-- `'use client'` — only for Framer Motion scroll reveal
+- `'use client'`: only for Framer Motion scroll reveal
 - Receives `networks` and color classes as props from the Server Component
-- Does NOT call `getAllNetworks()` itself — that stays in `app/page.tsx`
+- Does NOT call `getAllNetworks()` itself: that stays in `app/page.tsx`
 
 ```tsx
 // components/landing/NetworkStatus.tsx
@@ -1211,12 +1210,12 @@ export default function NetworkStatus({ networks, colorClasses }: Props) {
 
 ---
 
-### Phase 5 — Page Assembly
+### Phase 5: Page Assembly
 
-**Step 11:** `app/page.tsx` — full rewrite
+**Step 11:** `app/page.tsx`: full rewrite
 
 ```tsx
-// app/page.tsx — NO 'use client'
+// app/page.tsx: NO 'use client'
 import { getAllNetworks, NETWORK_COLOR_CLASSES } from '@/lib/genlayer/networks'
 import HeroSection from '@/components/landing/HeroSection'
 import StatsBar from '@/components/landing/StatsBar'
@@ -1255,7 +1254,7 @@ export default function HomePage() {
 
 ---
 
-### Phase 6 — Verification
+### Phase 6: Verification
 
 **Step 12:** TypeScript check
 
@@ -1278,11 +1277,11 @@ npm run dev
 ```
 
 Visit and verify:
-- `http://localhost:3000` — all 7 sections render
-- `http://localhost:3000/deploy` — deploy page works exactly as before
-- `http://localhost:3000/templates` — templates page works
-- `http://localhost:3000/compare` — compare page works
-- `http://localhost:3000/registry` — registry page works
+- `http://localhost:3000`: all 7 sections render
+- `http://localhost:3000/deploy`: deploy page works exactly as before
+- `http://localhost:3000/templates`: templates page works
+- `http://localhost:3000/compare`: compare page works
+- `http://localhost:3000/registry`: registry page works
 - Network status grid shows 4 real networks (not placeholder data)
 - Terminal typewriter loops correctly
 - Aurora background animates in hero and CTA

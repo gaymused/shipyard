@@ -1,5 +1,7 @@
 # Cloudflare production runbook
 
+Historical operating record. Current deployment procedure: [Deployment policy](DEPLOYMENT_POLICY.md). Pending historical checkpoints require independent reconciliation.
+
 ## Current state
 
 - Branch: `migration/cloudflare`
@@ -106,7 +108,7 @@ DNS TTLs should be lowered before the approved cutover and restored afterward. N
 - The current Vercel-served `genshipyard.com` and `skills.genshipyard.com` return `402 DEPLOYMENT_DISABLED`, despite the underlying deployment being recorded as READY. The isolated Cloudflare production Worker itself is active and returns the configured canonical-host redirect. Full application behavior is verified on the equivalent staging Worker until custom domains are attached.
 - The Cloudflare account has no `genshipyard.com` zone. The current Wrangler OAuth grant has Zone Read but not Zone Edit/DNS Edit, so a pending full zone, assigned nameservers, DNS records, Custom Domains, and certificates cannot yet be prepared. Production cutover remains blocked until zone-management access is restored.
 
-## Cutover readiness audit — 2026-10-17
+## Cutover readiness audit: 2026-10-17
 
 ### Frozen runtime candidate
 

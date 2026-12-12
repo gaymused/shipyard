@@ -1,4 +1,6 @@
+import 'server-only'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { boundedFetch } from '@/lib/server/fetch'
 
 /**
  * Server-side Supabase client using the service-role key.
@@ -6,8 +8,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * ⚠️ SERVER ONLY. The service-role key bypasses Row Level Security. Never import
  * this module into a Client Component or anything that ends up in the browser
  * bundle. It reads SUPABASE_SERVICE_ROLE_KEY (no NEXT_PUBLIC_ prefix), which Next
- * strips from client bundles — so even an accidental client import has no key and
- * will throw rather than leak it. Use only in Route Handlers / server code.
+ * rejects through the server-only import boundary. Use only in Route Handlers
+ * and other server code.
  */
 
 let cached: SupabaseClient | null = null
@@ -26,6 +28,7 @@ export function getSupabaseAdmin(): SupabaseClient {
 
   cached = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: boundedFetch() },
   })
   return cached
 }

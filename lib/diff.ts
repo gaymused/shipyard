@@ -12,6 +12,19 @@ export function diffLines(a: string, b: string): DiffLine[] {
   // Build LCS table
   const m = linesA.length
   const n = linesB.length
+  // Large comparisons use an exact replacement listing with common outer lines.
+  // This avoids quadratic allocation without pretending it is a minimal diff.
+  if ((m + 1) * (n + 1) > 1_000_000) {
+    let prefix = 0, suffix = 0
+    while (prefix < Math.min(m, n) && linesA[prefix] === linesB[prefix]) prefix++
+    while (suffix < Math.min(m, n) - prefix && linesA[m - suffix - 1] === linesB[n - suffix - 1]) suffix++
+    return [
+      ...linesA.slice(0, prefix).map((text, index): DiffLine => ({ type: 'same', text, lineA: index + 1, lineB: index + 1 })),
+      ...linesA.slice(prefix, m - suffix).map((text, index): DiffLine => ({ type: 'removed', text, lineA: prefix + index + 1 })),
+      ...linesB.slice(prefix, n - suffix).map((text, index): DiffLine => ({ type: 'added', text, lineB: prefix + index + 1 })),
+      ...linesA.slice(m - suffix).map((text, index): DiffLine => ({ type: 'same', text, lineA: m - suffix + index + 1, lineB: n - suffix + index + 1 })),
+    ]
+  }
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0))
 
   for (let i = 1; i <= m; i++) {
@@ -27,8 +40,6 @@ export function diffLines(a: string, b: string): DiffLine[] {
   const result: DiffLine[] = []
   let i = m
   let j = n
-  let iA = m
-  let iB = n
 
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0 && linesA[i - 1] === linesB[j - 1]) {
@@ -41,12 +52,11 @@ export function diffLines(a: string, b: string): DiffLine[] {
       result.push({ type: 'removed', text: linesA[i - 1], lineA: i })
       i--
     }
-    iA = i; iB = j
   }
 
   return result.reverse()
 }
 
 export function hasDiff(a: string, b: string): boolean {
-  return a.trim() !== b.trim()
+  return a !== b
 }

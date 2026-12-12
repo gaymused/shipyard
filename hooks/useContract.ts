@@ -1,100 +1,134 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { useAccount, useSwitchChain } from 'wagmi'
-import { readContractMethod, writeContractMethodWithProvider } from '@/lib/genlayer/client'
+import { useConnection } from 'wagmi'
+import type { CalldataEncodable } from 'genlayer-js/types'
+import { readContractMethod } from '@/lib/genlayer/client'
+import { executeTransaction } from '@/lib/genlayer/transactions'
+import { asWalletProvider } from '@/lib/genlayer/provider'
+import { stringifyResult } from '@/lib/genlayer/serialization'
+import type { TransactionRecord } from '@/lib/genlayer/transaction-store'
+import { useTransactionReview } from './useTransactionReview'
 import { useDeployStore } from './useDeployStore'
 import { track } from '@/lib/analytics'
-import { NETWORKS } from '@/lib/genlayer/networks'
 import type { NetworkId } from '@/types'
-
-// ─── Read ─────────────────────────────────────────────────────────────────────
+import { assertEnvironmentIdentity } from '@/lib/genlayer/environment'
 
 export function useReadMethod(contractAddress: string, methodName: string) {
   const { selectedNetwork } = useDeployStore()
+  const { address } = useConnection()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-
   const call = useCallback(
-    async (args: string[] = [], networkOverride?: NetworkId) => {
+    async (
+      args: CalldataEncodable[] = [],
+      networkOverride?: NetworkId,
+      kwargs: Record<string, CalldataEncodable> = {},
+      expectedEnvironment?: string
+    ) => {
       setLoading(true)
       setResult(null)
       setError(null)
-      track('read_method_called', { method_name: methodName, network: networkOverride ?? selectedNetwork })
       try {
         const network = networkOverride ?? selectedNetwork
-        const res = await readContractMethod(network, contractAddress, methodName, args)
-        setResult(typeof res === 'string' ? res : JSON.stringify(res, null, 2))
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Call failed.'
-        setError(msg)
-      } finally {
-        setLoading(false)
-      }
-    },
-    [contractAddress, methodName, selectedNetwork]
-  )
-
-  return { call, loading, result, error, reset: () => { setResult(null); setError(null) } }
-}
-
-// ─── Write ────────────────────────────────────────────────────────────────────
-
-export function useWriteMethod(contractAddress: string, methodName: string) {
-  const { selectedNetwork } = useDeployStore()
-  const { address, chainId, isConnected, connector } = useAccount()
-  const { switchChainAsync } = useSwitchChain()
-  const [loading, setLoading] = useState(false)
-  const [txHash, setTxHash] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  const execute = useCallback(
-    async (args: string[] = [], networkOverride?: NetworkId, value: bigint = BigInt(0)) => {
-      if (!isConnected || !address || !connector) {
-        setError('Please connect your wallet first.')
-        return
-      }
-
-      const network = networkOverride ?? selectedNetwork
-      const targetChainId = NETWORKS[network].chainId
-
-      if (chainId !== targetChainId) {
-        try {
-          await switchChainAsync({ chainId: targetChainId })
-        } catch {
-          setError('Please switch your wallet to the correct network.')
-          return
-        }
-      }
-
-      const provider = await connector.getProvider()
-
-      setLoading(true)
-      setTxHash(null)
-      setError(null)
-      track('write_method_executed', { method_name: methodName, network })
-
-      try {
-        const hash = await writeContractMethodWithProvider(
+        await assertEnvironmentIdentity(network, expectedEnvironment)
+        track('read_method_called', { method_name: methodName, network })
+        const value = await readContractMethod(
           network,
-          address,
-          provider,
           contractAddress,
           methodName,
           args,
-          value
+          address,
+          kwargs
         )
-        setTxHash(hash)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Transaction failed.'
-        setError(msg)
+        setResult(typeof value === 'string' ? value : stringifyResult(value, 2))
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Read failed.')
       } finally {
         setLoading(false)
       }
     },
-    [contractAddress, methodName, selectedNetwork, address, connector, switchChainAsync, chainId, isConnected]
+    [selectedNetwork, contractAddress, methodName, address]
   )
-
-  return { execute, loading, txHash, error, reset: () => { setTxHash(null); setError(null) } }
+  return {
+    call,
+    loading,
+    result,
+    error,
+    reset: () => {
+      setResult(null)
+      setError(null)
+    }
+  }
+}
+export function useWriteMethod(contractAddress: string, methodName: string) {
+  const { selectedNetwork } = useDeployStore()
+  const { address, isConnected, connector } = useConnection()
+  const review = useTransactionReview()
+  const [loading, setLoading] = useState(false)
+  const [transaction, setTransaction] = useState<TransactionRecord | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  async function execute(
+    args: CalldataEncodable[] = [],
+    networkOverride?: NetworkId,
+    value = 0n,
+    kwargs: Record<string, CalldataEncodable> = {},
+    expectedEnvironment?: string
+  ) {
+    if (!isConnected || !address || !connector) {
+      setError('Connect your wallet before writing.')
+      return
+    }
+    setLoading(true)
+    setTransaction(null)
+    setError(null)
+    const network = networkOverride ?? selectedNetwork
+    try {
+      await assertEnvironmentIdentity(network, expectedEnvironment)
+      const result = await executeTransaction(
+        {
+          kind: 'write',
+          networkId: network,
+          account: address,
+          address: contractAddress,
+          method: methodName,
+          args,
+          kwargs,
+          value,
+          expectedEnvironmentId: expectedEnvironment
+        },
+        {
+          provider: asWalletProvider(await connector.getProvider()),
+          reviewQuote: review.reviewQuote,
+          signal: review.getSignal(),
+          onUpdate: setTransaction
+        }
+      )
+      if (result.successful)
+        track('write_method_succeeded', {
+          network,
+          method_name: methodName,
+          transaction_hash: result.hash
+        })
+      else if (result.phase === 'failed' || result.phase === 'cancelled')
+        setError(result.error ?? `Transaction ${result.phase}.`)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Write could not be submitted.')
+    } finally {
+      setLoading(false)
+    }
+  }
+  return {
+    execute,
+    loading,
+    transaction,
+    txHash: transaction?.hash ?? null,
+    error,
+    reviewPanel: review.reviewPanel,
+    reset: () => {
+      setTransaction(null)
+      setError(null)
+    }
+  }
 }

@@ -1,295 +1,270 @@
 # Shipyard
 
-Shipyard is a browser application for GenLayer Intelligent Contracts.
+Shipyard is an application for GenLayer Intelligent Contracts. It provides
+contract authoring, wallet-based deployment, interaction, public discovery,
+source verification, and transaction tracking.
 
-Use Shipyard to create, deploy, verify, and manage Python contracts. You do not
-need a command-line interface for the standard deployment workflow.
+The product is being developed into an application publishing and operations
+platform. The [implementation plan](docs/SHIPYARD_IMPLEMENTATION_PLAN.md)
+distinguishes implemented capabilities from planned work.
 
-![GenLayer](https://img.shields.io/badge/GenLayer-Bradbury-34d399?style=flat-square)
-![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38bdf8?style=flat-square&logo=tailwindcss)
+The [runtime compatibility record](docs/GENLAYER_RUNTIME_COMPATIBILITY.md) explains
+the pinned executor, observed method-signature differences, and the distinction
+between schema acceptance and verified behavior.
 
-## Purpose
+## Current capabilities
 
-Shipyard reduces the work that is necessary to deploy a GenLayer Intelligent
-Contract.
+- Upload or paste bounded Python source, prepare an AI draft when the generation
+  service is configured, and inspect twenty versioned examples.
+- Use the evaluated free generation preview with signed sessions, request limits,
+  live zero-price checks, and no paid fallback. Paid models require an explicit
+  recurring service budget. Every draft still requires review and behavior tests.
+- Check contract schemas against the selected runtime before deployment.
+- Inspect bounded multi-file ZIP packages, load runtime constructor fields, and
+  review deployment against the exact archive bytes. Build links to the package
+  workflow and its in-app guide.
+- Review protocol fee deposits, transferred value, allocations, and price caps.
+- Import a measured fee profile and choose funded appeal rounds.
+- Submit through the connected wallet without sharing private keys.
+- Track execution separately from protocol finalization.
+- Retain submitted transaction IDs and settlement hashes for browser recovery.
+- Read and write deployed contracts using runtime schemas.
+- Check available cancellation, fee top-up, and appeal actions against current state.
+- Browse contracts recorded through Shipyard and inspect source verification.
+- Find applications by publisher-provided name, inspect independently labelled
+  deployment facts, and use configured actions without editing Python. Recorded
+  deployers can publish bounded names, descriptions, maintenance reports, and
+  action labels in immutable presentation revisions.
+- View receipt-backed deployer profiles, public deployment activity, and confirmed
+  address history. Analytics events cannot establish these records.
+- Export browser transaction references and review an archive before importing it.
+  Imported outcomes remain unresolved until refreshed from RPC evidence.
+- Share source, inspect differences, and compare deployments across environments.
+- Use agent skills and a browser handoff for reviewed wallet actions.
+- Inspect [index coverage and freshness](docs/ADDRESS_INDEX.md), filter publisher
+  categories and maintenance status, and distinguish recorded successful writes
+  from complete network activity or unique people.
+- Submit [private application concerns](docs/COMMUNITY_REPORTS.md), review publisher
+  replies, and preserve revision-protected history. Moderator authority requires an
+  explicit operator assignment; allegations do not alter verified contract facts.
+- Inspect [supported contract-NFT data](docs/REWARDS_AND_CAMPAIGNS.md) on request.
+  Unsupported reward reads remain unavailable; no claim transaction is prepared.
+- Save exact recorded deployments in private collections, watch server-recorded
+  terminal outcomes, and manage bounded in-app alerts with unsubscribe controls.
+- Create private wallet-owned workspaces, delegate editor or viewer access, and
+  publish immutable application releases from source-matched deployments.
+- Review saved application actions before publication. Configured releases preserve
+  that revision's labels and input examples instead of loading later display edits.
+- Download release manifests and exact source, compare a subsequent release with
+  its predecessor, and inspect recent server-backed operations and audit history.
+- Download [decision receipts](docs/DECISION_RECEIPTS.md) with exact bounded
+  calldata and result bytes, qualified aggregate settlement fees, and explicit
+  missing evidence. Original lifecycle records remain unchanged.
+- Register [signed workspace webhooks](docs/WEBHOOKS.md) with approved receivers,
+  durable delivery history, bounded retries, pause, and removal controls when the
+  service is configured. Remote scheduler acceptance remains under qualification.
+- Review [workspace operations](docs/WORKSPACE_OPERATIONS.md), inspect current
+  deployment drift on request, track assigned incident reports, and export complete
+  immutable history through bounded snapshot pages and continuation batches.
+- Register short-lived agent requests with source and arguments outside the review
+  query string. Review, claim, completion, and polling use separate capabilities.
+  Result delivery is single use and does not substitute for transaction verification.
+- Compare retained original write intent with fresh independent transaction evidence
+  through the bounded Studio verification endpoint. See [registered handoff](docs/REGISTERED_HANDOFF.md)
+  and [versioned schemas](docs/MACHINE_SCHEMAS.md).
 
-Beginners can select a template and deploy it. Experienced developers can
-upload source code, set constructor parameters, change networks, and examine
-deployment logs.
+The registry is not a complete index of GenLayer. Workspace, release, collection,
+and in-app alert workflows are under release qualification. Webhook delivery,
+complete operational monitoring, and commercial offerings remain under qualification or
+disabled. The approved landing
+page, shared application shell, and light/dark/system controls are implemented.
+Application, administration, handoff, and editorial routes are being qualified
+against the replacement design. The
+[design foundation record](docs/PHASE_2_DESIGN_FOUNDATION.md) describes the current
+scope; `/design-system` contains interactive controls and labeled product studies.
 
-## Main functions
+## Requirements
 
-- Select from 20 contract templates.
-- Generate contract source code from a text description.
-- Upload, paste, or generate a Python contract.
-- Set constructor parameters before deployment.
-- Use example parameter values in templates and generated contracts.
-- Deploy to Bradbury, Asimov, Studionet, or Localnet.
-- View Clarke as a planned network. Clarke is not selectable.
-- View the current RPC status of each network.
-- View deployment logs while a deployment is in progress.
-- Find public contracts in the contract registry.
-- View recent public deployments, verifications, and forks.
-- Verify contract source code with Sign-In with Ethereum (SIWE).
-- Sign in to public features with a wallet.
-- Sign in to the admin console with a password.
-- Use an optional wallet allowlist as an admin fallback.
-- Call read and write methods on a deployed contract.
-- Copy a deployed contract into the editor and change it.
-- Share a network-specific contract interaction link.
-- Share compressed contract source code in a deployment link.
-- Export deployment history to a JSON file.
-- Import deployment history from a JSON file.
-- Compare one contract on two networks.
-- View source differences between contract versions.
-- Request testnet tokens when the connected wallet has no balance.
-- Use the application on desktop and mobile devices.
-- Store privacy-preserving analytics with hashed wallet addresses.
+- Node.js 22.13.0 or newer, with a dependency-compatible release.
+- npm and a compatible browser wallet for signing.
+- A v0.6-compatible GenLayer environment.
+- GEN where the selected environment charges fees or requires wallet gas.
 
-## Technology
+Use `.nvmrc` to select the recorded baseline. Install the locked dependency set:
 
-| Function | Technology |
-|---|---|
-| Application framework | Next.js 14 with App Router |
-| Programming language | TypeScript with strict checks |
-| Styles | Tailwind CSS |
-| Client state | Zustand |
-| Contract editor | Monaco Editor |
-| GenLayer access | genlayer-js |
-| Wallet connection | wagmi v2 and RainbowKit |
-| Database | Supabase with PostgreSQL and Row-Level Security |
-| Public authentication | SIWE, viem, jose, and an HTTP-only JWT cookie |
-| Admin authentication | Password session with an optional wallet allowlist |
-| Cache and nonce storage | Upstash Redis |
-| Scheduled tasks | Vercel Cron |
-| Animation | Framer Motion |
-| Notifications | react-hot-toast |
-| Icons | lucide-react |
-| Fonts | Inter, Syne, and Fira Code |
-| URL compression | lz-string |
-| Analytics | First-party analytics with Supabase |
-
-## Install Shipyard
-
-### Prerequisites
-
-Install or obtain these items:
-
-- Node.js 20 or a later version
-- A compatible browser wallet, such as MetaMask or Rabby
-- Testnet GEN tokens from the [GenLayer faucet](https://testnet-faucet.genlayer.foundation)
-
-### Install the dependencies
-
-Run these commands:
-
-```bash
-git clone https://github.com/luch91/shipyard.git
-cd shipyard
-npm install
-```
-
-### Create the environment file
-
-Run this command:
-
-```bash
+```sh
+npm ci
 cp .env.local.example .env.local
-```
-
-Basic contract deployment does not require backend environment variables.
-Configure only the functions that you use.
-
-| Variable | Function | Requirement |
-|---|---|---|
-| `OPENROUTER_API_KEY` | Generates contracts with AI | Optional |
-| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Connects wallets through WalletConnect and RainbowKit | Optional |
-| `SUPABASE_URL` | Connects to Supabase | Required for Supabase functions |
-| `SUPABASE_ANON_KEY` | Provides public Supabase access | Required for Supabase functions |
-| `SUPABASE_SERVICE_ROLE_KEY` | Provides server-side Supabase access | Required for Supabase functions |
-| `SESSION_SECRET` | Signs SIWE session tokens | Required with Supabase authentication |
-| `ANALYTICS_SALT` | Hashes wallet addresses for analytics | Required with Supabase analytics |
-| `UPSTASH_REDIS_REST_URL` | Connects to Upstash Redis | Optional |
-| `UPSTASH_REDIS_REST_TOKEN` | Authenticates with Upstash Redis | Optional |
-| `CRON_SECRET` | Protects the Vercel Cron route | Required with Vercel Cron |
-| `ADMIN_PASSWORD` | Enables password access to `/admin` | Required for password admin access |
-| `ADMIN_WALLETS` | Defines wallet addresses for admin fallback access | Optional |
-| `SUPABASE_DB_URL` | Runs Supabase database migrations | Required for migrations |
-| `GOOGLE_SITE_VERIFICATION` | Adds a Google verification token to public metadata | Optional |
-
-Read `.env.local.example` for more information about each variable.
-
-Do not add a `NEXT_PUBLIC_` prefix to a server secret. The Supabase
-`service_role` key bypasses Row-Level Security. Never send this key to the
-browser.
-
-Shipyard does not receive private keys or seed phrases. The connected wallet
-signs each transaction. Shipyard receives only the result of the signing
-operation.
-
-### Start the development server
-
-Run this command:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). Backend-dependent features require
+the corresponding environment variables. Basic wallet operations do not require
+the Supabase, Redis, or OpenRouter services.
 
-## Networks
+Use `npm run dev -- --port 3012` when you need a different local port. WalletConnect
+requires a configured Reown project and a secure browser context. Mobile access
+uses an allowed HTTPS origin; another device cannot access your machine through
+its own `localhost` address.
 
-| Network | Status | Purpose |
-|---|---|---|
-| Testnet Bradbury | Live | Primary testnet for LLM inference |
-| Testnet Asimov | Live | Testnet for validator onboarding and general deployment |
-| Studionet | Live | Studio network with free gas and fast finalization |
-| Localnet | Local | Local GenLayer node at `localhost:4000` |
-| Testnet Clarke | Planned | Visible in the product, but not selectable |
+The standard wallet picker discovers installed EIP-6963 wallets and provides the
+WalletConnect directory and QR flow. Individual wallets and GenLayer environments
+still require compatibility checks. See the [current acceptance record](docs/PHASES_8_9_10.md)
+for remaining relay, mobile-wallet, and domain-review gates.
 
-Bradbury consensus usually takes 30 to 120 seconds. Shipyard checks the
-deployment for up to three minutes before it reports the contract address.
+## Environments
 
-## Contract templates
+| Environment | Availability in Shipyard |
+| --- | --- |
+| Studionet | Default hosted environment. Identity and fee capabilities are checked before signing. |
+| Studio development preview | Separate preview, chain ID 61997. State can reset. |
+| Localnet | A compatible local Studio instance at `http://127.0.0.1:4000/api`, chain ID 61127. |
+| Clarke | Requires `NEXT_PUBLIC_CLARKE_RPC_URL` pointing to a qualified Intelligent Contract node. |
+| Bradbury | Requires `NEXT_PUBLIC_BRADBURY_RPC_URL` pointing to a qualified Phase 3 node. |
+| Asimov | Historical access. New transactions are disabled. |
 
-Shipyard includes these 20 templates:
+Clarke and Bradbury share wallet chain ID 4221 but have different consensus
+deployments. A chain ID alone cannot verify the destination. The GenLayer L2
+RPC handles standard Ethereum operations and cannot replace a node providing
+Intelligent Contract methods.
 
-| Template | Level | Main function |
-|---|---|---|
-| Hello World | Beginner | Stores a string |
-| Simple Counter | Beginner | Changes owner-controlled state |
-| Key-Value Store | Beginner | Stores values in a `TreeMap` |
-| Wizard of Coin | Intermediate | Uses an LLM decision |
-| Content Oracle | Intermediate | Gets web data and uses LLM consensus |
-| Prediction Market | Advanced | Resolves a result with `eq_principle` |
-| Simple DAO | Intermediate | Records votes without an LLM |
-| Escrow with AI Arbiter | Advanced | Resolves escrow disputes with an LLM |
-| Web Data Aggregator | Intermediate | Combines two web sources |
-| Token Price Tracker | Intermediate | Gets a token price from the web |
-| AI Fact Checker | Advanced | Checks a claim against a source URL |
-| Crowdfunding | Intermediate | Tracks contributions and a target |
-| Sports Bet Resolver | Advanced | Resolves a sports result |
-| GitHub Profile Vault | Intermediate | Uses two equivalence checks |
-| Evolving Story | Advanced | Adds chapters with an LLM |
-| Digital Pet | Intermediate | Changes hunger, happiness, and energy |
-| Self-Updating Knowledge Base | Advanced | Adds web information to stored knowledge |
-| Adaptive Persona | Advanced | Changes a persona through conversation |
-| On-Chain Debate Arena | Advanced | Evaluates an LLM debate |
-| Living Constitution | Advanced | Changes a governance document |
+The application derives environment information from
+[`lib/genlayer/networks.ts`](lib/genlayer/networks.ts). Agents can query
+`GET /api/networks` and request a hosted readiness check with `?check=studionet`.
+Localnet readiness is checked from the user's browser, not the hosted server.
 
-## Project structure
+## Fees and transaction outcomes
 
-```text
-shipyard/
-|-- .github/                  # Continuous integration and repository templates
-|-- app/                      # Pages, layouts, metadata, and API routes
-|-- components/               # User interface components and providers
-|-- docs/                     # Technical documents and archived plans
-|-- hooks/                    # Client state and GenLayer hooks
-|-- lib/                      # Authentication, data, and domain functions
-|-- plugins/                  # Shipyard Codex plugin
-|-- public/                   # Static files and discovery resources
-|-- scripts/                  # Deployment and validation scripts
-|-- skills/                   # Shipyard agent skills
-|-- supabase/migrations/      # Database changes
-|-- tests/                    # Automated tests
-|-- types/                    # Shared TypeScript types
-|-- CHANGELOG.md              # Release history
-|-- CONTRIBUTING.md           # Contribution instructions
-`-- middleware.ts             # Host and subdomain routing
-```
+Fees depend on the live environment. The protocol deposit is a maximum budget;
+it is separate from transferred GEN and wallet gas. Network defaults are not a
+measured profile of an arbitrary contract. Import a compatible `fee-profile.json`
+when a contract requires measured execution or message allocations.
 
-## Contract requirements
+A submitted hash does not establish execution success. Shipyard requires a
+successful execution result and finalization before marking the action complete.
+An interrupted read remains unresolved and can be resumed in History. Do not
+submit another deployment simply because confirmation was interrupted.
 
-A contract must use the GenLayer Intelligent Contract format.
+Recovery records are stored in the current browser. Clearing site storage removes
+them. Confirmed deployment history is server-backed for the signed-in address;
+  write observations can be synchronized manually after server-side receipt checks.
+  Complete cross-device transaction recovery remains unqualified. Imported archives are
+references and cannot assert successful execution or settlement accounting.
+Consumed fees and refunds are shown only when available from the receipt adapter;
+otherwise use the explorer's settlement details. Unknown amounts are not zero.
 
-```python
-# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-from genlayer import *
+## Runtime compatibility
 
-class MyContract(gl.Contract):
-    state_var: str
+Shipyard pins `genlayer-js` 2.2.0. Runner manifests describe current executor and
+legacy source compatibility. All twenty bundled examples now use the pinned
+executor 0.4 source format. Both hosted environments have passed
+read-only schema probes for the recorded single-file runners. This does not
+certify every template's runtime behavior or financial correctness. Targeted host
+mock checks are recorded separately from VM execution and fee measurement.
 
-    def __init__(self, initial_value: str):
-        self.state_var = initial_value
+Canonical examples live in `contracts/examples/*.py`. After editing them, run
+`node scripts/build-template-sources.mjs`. CI checks the generated browser bundle
+against those files. Source-specific observations are retained in
+`lib/genlayer/template-qualification.json`; changed source invalidates them.
 
-    @gl.public.view
-    def get_value(self) -> str:
-        return self.state_var
+Use the source syntax and runner together. Do not change a runner hash without
+migrating and testing the corresponding source. The authoring validator accepts
+current `import genlayer as gl` and `gl.contract.Contract` syntax. Schema checks
+on the actual environment remain required.
 
-    @gl.public.write
-    def set_value(self, new_value: str):
-        self.state_var = new_value
-```
+## Configuration
 
-Shipyard supports inheritance syntax and decorator syntax.
+See [`.env.local.example`](.env.local.example) for the complete configuration.
 
-```python
-# Inheritance syntax
-class MyContract(gl.Contract):
-    ...
+| Variables | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Public WalletConnect project identifier, set at build time. |
+| `NEXT_PUBLIC_BRADBURY_RPC_URL`, `NEXT_PUBLIC_CLARKE_RPC_URL` | Public qualified node URLs, set at build time. Do not embed private credentials. |
+| `OPENROUTER_API_KEY` | Server-side contract generation. |
+| `GENERATION_DAILY_BUDGET_USD` | Explicit recurring daily generation budget. Blank disables paid generation. A one-time evaluation authorization does not set this value. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-side registry and data services. |
+| `SESSION_SECRET` | Signed wallet sessions. Public administration does not require a session. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits, nonce replay protection, caching, and handoff relay. |
+| `ANALYTICS_SALT` | Hashing of the dedicated analytics wallet field. |
+| `ANALYTICS_RETENTION_DAYS` | Optional 90 to 3650-day raw-analytics retention target. Blank preserves existing events. Cleanup is bounded to 100 older events per scheduled run. |
+| `CRON_SECRET` | Authentication for scheduled analytics rollups. |
+| Administration access | `/admin`, analytics, and supported maintenance actions are public by owner choice. No password or wallet sign-in is required. |
 
-# Decorator syntax
-@gl.contract
-class MyContract:
-    ...
-```
+Never prefix a server secret with `NEXT_PUBLIC_`. Supabase service-role access
+bypasses RLS and must remain on the server. Analytics metadata requires its own
+data controls; hashing a dedicated wallet field does not anonymize arbitrary
+metadata.
 
-Do not use a floating runner tag such as `py-genlayer:test` or
-`py-genlayer:latest`. Shipyard rejects floating runner tags on all selectable
-networks. Use the pinned runner hash in the example.
+## Validation
 
-## Security
-
-- Shipyard does not receive private keys or seed phrases.
-- The connected wallet signs each transaction.
-- The browser stores only the wallet address for interface continuity.
-- Analytics uses `ANALYTICS_SALT` to hash wallet addresses before storage.
-- Analytics does not store unmodified wallet addresses.
-- The activity feed shows only contracts that are already in the registry.
-- Registry attribution requires SIWE ownership verification.
-- Public authentication uses a signed, HTTP-only JWT cookie.
-- Redis stores single-use SIWE nonces to prevent replay.
-- Admin authentication uses a separate password endpoint and cookie.
-- The admin password endpoint has rate limits.
-- `ADMIN_PASSWORD` remains on the server.
-- `ADMIN_WALLETS` can provide optional fallback access.
-- Supabase Row-Level Security denies access by default.
-- The Supabase `service_role` key remains on the server.
-- Server API routes do not send server secrets to the client.
-- `CRON_SECRET` protects the scheduled analytics route.
-- Production middleware redirects requests to the canonical host.
-- Local previews do not redirect to the production host.
-
-Report a security problem through the process in [SECURITY.md](SECURITY.md).
-
-## Validate a change
-
-Run these commands before you submit a change:
-
-```bash
-npm test
-npm run lint
-npx tsc --noEmit
+```sh
+npm run check
 npm run build
+npm run build:vinext
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for the complete contribution process.
+`npm run typecheck` regenerates Next route types before checking TypeScript.
+`npm run check:copy` checks owned source for unsupported dash punctuation.
 
-## Resources
+The contract host-mock suite is also run in CI:
 
-- [GenLayer documentation](https://docs.genlayer.com)
-- [genlayer-js documentation](https://docs.genlayer.com/genlayer-stack/genlayer-js)
-- [GenLayer Studio](https://studio.genlayer.com)
-- [GenLayer faucet](https://testnet-faucet.genlayer.foundation)
-- [genlayer-js source](https://github.com/genlayerlabs/genlayer-js)
-- [Enterprise metadata audit](docs/ENTERPRISE_METADATA_AUDIT.md)
+```sh
+python -m unittest discover -s tests -p template_behavior.py -v
+```
 
-## License
+Those checks cover targeted behavior and source identity. They do not replace
+GenVM execution or validator evidence. The isolated live contract-test tools are
+pinned in `requirements-contract-tests.txt`; paid generation and chain submissions
+remain opt-in and require their own retained budget records.
+
+For optional, read-only hosted compatibility checks:
+
+```powershell
+$env:SHIPYARD_LIVE_RPC_TESTS = '1'
+npm run test:rpc
+```
+
+These checks compile schemas and request fee quotes. They do not deploy or sign.
+See the [phase implementation record](docs/PHASES_1_3_4.md) for validation,
+remaining release checks, and dependency findings.
+
+## Production operations
+
+Cloudflare Workers is the recorded production host. Build environment selection
+happens before compilation. The deployment wrapper checks that the generated
+Worker matches the selected environment.
+
+```sh
+npm run deploy:staging
+npm run deploy
+```
+
+Production deployment requires a clean `main` synchronized with `origin/main`.
+It publishes to the configured `shipyard-production` Worker. Production traffic
+and custom-domain configuration must remain consistent with
+`https://genshipyard.com`.
+
+Cloudflare production Cron declares daily analytics at `10 0 * * *` UTC and
+webhook dispatch every minute. Production delivery requires its separate
+configuration and acceptance checks. The Vercel
+configuration no longer declares a competing schedule. Deployment and recovery
+procedures are in [the deployment policy](docs/DEPLOYMENT_POLICY.md) and
+[operations runbook](docs/OPERATIONS_RUNBOOK.md). Review the
+[maintenance cadence](docs/MAINTENANCE.md) and
+[current release evidence](docs/RELEASE_QUALIFICATION.md) before rollout.
+
+## Development and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for professional commit and review
+standards, and [SECURITY.md](SECURITY.md) for vulnerability reporting.
+Do not post credentials or private user data in repository issues.
 
 Shipyard uses the [MIT License](LICENSE).
 
-Built by [Luchi](https://github.com/luch91). Powered by
-[GenLayer](https://genlayer.com).
+## GenLayer references
+
+- [Network configuration](https://docs.genlayer.com/developers/networks.md)
+- [JavaScript SDK](https://docs.genlayer.com/api-references/genlayer-js)
+- [Consensus migration](https://docs.genlayer.com/developers/consensus-v06-migration)
+- [Fee profiling](https://docs.genlayer.com/developers/decentralized-applications/fee-profiling-and-estimation)
+- [GenLayer Studio](https://studio.genlayer.com)

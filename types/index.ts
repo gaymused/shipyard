@@ -3,20 +3,38 @@
 export type NetworkId =
   | 'testnet-bradbury'
   | 'testnet-asimov'
+  | 'testnet-clarke'
   | 'studionet'
+  | 'studio-dev'
   | 'localnet'
 
 export interface Network {
   id: NetworkId
   name: string
   rpcUrl: string
+  chainRpcUrl: string
+  sdkPreset:
+    | 'testnetBradbury'
+    | 'testnetAsimov'
+    | 'testnetClarke'
+    | 'studionet'
+    | 'studioDevnet'
+    | 'localnet'
+  status: 'active' | 'preview' | 'unavailable' | 'retired' | 'local'
+  writeEnabled: boolean
+  unavailableReason?: string
+  deploymentId: string
+  addressManager?: `0x${string}`
+  genesisHash?: `0x${string}`
+  faucetUrl?: string
+  resetsExpected: boolean
   chainId: number
   isLive: boolean
   description: string
   explorerUrl?: string
   // When true, deploys to this network require an explicit confirmation step
   // (real-funds networks, e.g. a future Clarke testnet or mainnet). Defaults to
-  // undefined/false for all current testnets — no behavior change until set.
+  // undefined/false for all current testnets: no behavior change until set.
   isMainnet?: boolean
 }
 
@@ -27,6 +45,7 @@ export type ParamType = 'str' | 'int' | 'float' | 'bool' | 'list' | 'dict' | 'un
 export interface ContractParam {
   name: string
   type: ParamType
+  rawType?: string
   required: boolean
   defaultValue?: string
 }
@@ -50,7 +69,7 @@ export interface ParsedContract {
 
 // ─── Deploy ──────────────────────────────────────────────────────────────────
 
-export type DeployStatus = 'idle' | 'validating' | 'deploying' | 'success' | 'error'
+export type DeployStatus = 'idle' | 'validating' | 'deploying' | 'pending' | 'success' | 'error'
 
 export interface DeployLog {
   id: string
@@ -65,6 +84,8 @@ export interface DeployResult {
   network: NetworkId
   deployedAt: number
   contractName: string
+  outcome: 'finalized' | 'pending'
+  transactionId: string
 }
 
 export interface DeployState {
@@ -77,13 +98,16 @@ export interface DeployState {
 // ─── Deploy Options ───────────────────────────────────────────────────────────
 
 export interface DeployOptions {
+  expectedEnvironmentId?: string
   contractSource: string
   constructorArgs: Record<string, unknown>
   networkId: NetworkId
   address: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  provider: any
+  provider: import('@/lib/genlayer/provider').WalletProvider
   onLog: (log: Omit<DeployLog, 'id' | 'timestamp'>) => void
+  reviewQuote?: import('@/lib/genlayer/transactions').ReviewQuote
+  signal?: AbortSignal
+  feeProfile?: import('@/lib/genlayer/fees').FeeProfileEntry
 }
 
 // ─── Wallet ──────────────────────────────────────────────────────────────────

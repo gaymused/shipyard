@@ -33,7 +33,7 @@ export default function CTABanner() {
           className="mb-4 font-semibold tracking-[-0.035em] text-white"
           style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}
         >
-          Start deploying in 60 seconds.
+          Review and deploy your contract.
         </motion.h2>
         <motion.p variants={fadeUp} className="mb-8 max-w-md text-sm leading-relaxed text-neutral-400">
           No CLI. No configuration sprawl. Just your Python contract and a browser.

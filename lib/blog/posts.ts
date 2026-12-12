@@ -161,6 +161,34 @@ const genlayer = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: 'package-contracts',
+    title: 'Build and Review a Multi-file Contract Package',
+    description: 'Package Python modules for the pinned executor 0.4 runner, inspect the archive, and check its runtime schema before deployment.',
+    pillar: 'Developer Guides',
+    publishedAt: '2026-12-10',
+    answer: 'A multi-file contract is an uncompressed ZIP with a pinned runner.json manifest and a contract/__init__.py entry point. Shipyard inspects the archive locally and asks the selected runtime for its authoritative constructor schema before preparing a reviewed deployment.',
+    keyPoints: [
+      'Keep __init__.py and your local Python modules in one source directory. From the Shipyard repository, run python scripts/package-contract.py SOURCE_DIRECTORY OUTPUT.zip. The command reads sources and creates an archive without executing your contract.',
+      'Open Build, choose Build a multi-file package, and upload the ZIP. Review its paths, runner, byte count, and exact archive identity. A working example is available on that screen.',
+      'Check the runtime schema, complete the constructor fields, connect your wallet, and review the fee quote before signing. Schema acceptance is separate from successful execution.',
+    ],
+    guidance: [
+      'The manifest must use the reviewed executor 0.4 multi-file runner. Contract modules and UTF-8 .py, .json, .txt, and .md files belong under contract/. The repository packaging command creates the manifest and canonical archive headers for you.',
+      'Shipyard accepts up to 64 files, 256 KiB per file, and 512 KiB for the complete archive. Compression, comments, symbolic links, duplicate names, traversal paths, unsupported metadata, and inconsistent checksums are rejected.',
+      'Keep the exact original ZIP. Changing any archive byte changes its identity. Package bytes are not saved as editable Python in browser source history; transaction identities remain available in Transactions.',
+    ],
+    limits: [
+      'Inspect and test every public method and failure branch before release. A schema check does not certify security, evidence quality, fee coverage, or successful deployment.',
+      'A fee quote applies to the exact package bytes, selected account, network, and invocation. Review it again when these change or the quote expires.',
+      'Text-source verification and editable single-file history do not establish archive provenance. Preserve your package and build inputs separately.',
+    ],
+    siteNexisLinks: [],
+    sources: [
+      {title: 'Pinned GenVM multi-file runner specification', href: 'https://sdk.genlayer.com/v0.6.0-rc18/runner/py-genlayer-multi/ys9w7shpvsdswe2fhrxh7agke954catkqb28cngq5924zw9bzx80/index.html'},
+      {title: 'GenLayer fee profiling and estimation', href: 'https://docs.genlayer.com/developers/decentralized-applications/fee-profiling-and-estimation'},
+    ],
+  },
+  {
     slug: 'why-intelligent-contracts-need-machine-trust',
     title: 'Why Intelligent Contracts Need Machine Trust, Not Only Consensus',
     description: 'Learn why consensus confirms an outcome but does not explain the quality of the data, models, and rules behind it.',

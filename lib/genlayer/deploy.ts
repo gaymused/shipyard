@@ -1,106 +1,99 @@
 import type { DeployOptions, DeployResult } from '@/types'
-import { createSignerClientWithProvider } from './client'
-import { validateContract } from './parser'
+import { parseContract, validateContract } from './parser'
+import { defaultArgument } from './arguments'
+import { encodeSchemaInvocation } from './schema'
+import { schemaFormValue } from './form-values'
+import type { ContractParamsSchema } from 'genlayer-js/types'
+import { createReadClient } from './client'
+import { executeTransaction } from './transactions'
+import type { TransactionRecord } from './transaction-store'
 
-// ─── Deploy ───────────────────────────────────────────────────────────────────
-
-export async function deployContract(options: DeployOptions): Promise<DeployResult> {
-  const { contractSource, constructorArgs, networkId, address, provider, onLog } = options
-
-  // 1. Validate
-  onLog({ level: 'info', message: 'Validating contract source...' })
-  const validation = validateContract(contractSource)
-  if (!validation.valid) {
-    const msg = `Validation failed: ${validation.errors.join('; ')}`
-    onLog({ level: 'error', message: msg })
-    throw new Error(msg)
-  }
-  onLog({ level: 'success', message: 'Contract source is valid.' })
-  for (const warning of validation.warnings) {
-    onLog({ level: 'warn', message: warning })
-  }
-
-  // 2. Create signer client
-  onLog({ level: 'info', message: `Connecting to ${networkId}...` })
-  let client: Awaited<ReturnType<typeof createSignerClientWithProvider>>
-  try {
-    client = await createSignerClientWithProvider(networkId, address, provider)
-  } catch (err) {
-    const msg = `Could not connect to ${networkId}. Check your connection or try a different network.`
-    onLog({ level: 'error', message: msg })
-    console.error(err)
-    throw new Error(msg)
-  }
-  onLog({ level: 'success', message: 'Connected.' })
-
-  // 3. Build constructor args array (positional)
-  const argsArray = Object.values(constructorArgs)
-  onLog({
-    level: 'info',
-    message: `Deploying with args: ${argsArray.length ? JSON.stringify(argsArray) : '(none)'}`,
-  })
-
-  // 4. Deploy — returns tx hash directly
-  let txHash: string
-  try {
-    onLog({ level: 'info', message: 'Sending deploy transaction...' })
-    txHash = await client.deployContract({
-      code: contractSource,
-      args: argsArray,
-    })
-  } catch (err) {
-    const raw = err instanceof Error ? err.message : String(err)
-    let msg: string
-    if (raw.includes('enough funds') || raw.includes('insufficient funds')) {
-      msg =
-        'Insufficient funds. Your wallet has no GEN tokens on this network. ' +
-        'Visit https://testnet-faucet.genlayer.foundation to get testnet tokens.'
-    } else {
-      msg = `Deployment failed: ${raw}`
-    }
-    onLog({ level: 'error', message: msg })
-    console.error(err)
-    throw new Error(msg)
-  }
-  onLog({ level: 'info', message: `Transaction submitted: ${txHash}` })
-
-  // 5. Wait for finalization
-  onLog({ level: 'info', message: 'Waiting for transaction to finalize (this can take ~30s)...' })
-  let contractAddress = ''
-  try {
-    // status is optional — omitting it uses the SDK default (waits for FINALIZED)
-    const receipt = await client.waitForTransactionReceipt({
-      hash: txHash as `0x${string}`,
-      retries: 60,
-      interval: 3000,
-    })
-
-    // Contract address lives in txDataDecoded for deploy transactions
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const decoded = (receipt as any)?.txDataDecoded
-    contractAddress = decoded?.contractAddress ?? (receipt as any)?.recipient ?? ''
-
-    onLog({ level: 'success', message: `Contract deployed at: ${contractAddress}` })
-  } catch (err) {
-    onLog({
-      level: 'warn',
-      message: 'Transaction submitted but could not confirm finalization. Check the explorer.',
-    })
-    console.error(err)
-  }
-
-  return {
-    contractAddress,
-    transactionHash: txHash,
-    network: networkId,
-    deployedAt: Date.now(),
-    contractName: '',
+export class TransactionExecutionError extends Error {
+  constructor(readonly transaction: TransactionRecord) {
+    super(transaction.error ?? `Transaction ${transaction.phase}.`)
+    this.name = 'TransactionExecutionError'
   }
 }
-
-// ─── Gas Estimate ─────────────────────────────────────────────────────────────
-
-export function estimateDeployGas(contractSource: string): number {
-  const byteSize = new TextEncoder().encode(contractSource).length
-  return 21000 + byteSize * 68
+export async function deployContract(options: DeployOptions): Promise<DeployResult> {
+  const { contractSource, constructorArgs, networkId, address, provider, onLog } = options
+  const validation = validateContract(contractSource)
+  if (!validation.valid) throw new Error(validation.errors.join(' '))
+  const parsed = parseContract(contractSource)
+  const client = await createReadClient(networkId)
+  onLog({ level: 'info', message: 'Checking contract schema against the selected runtime.' })
+  const schema = await client.getContractSchemaForCode(contractSource)
+  const value = (name: string, declared: ContractParamsSchema): unknown => {
+    const parameter = parsed.constructorParams.find((item) => item.name === name)
+    const raw = Object.hasOwn(constructorArgs, name)
+      ? constructorArgs[name]
+      : parameter?.defaultValue === undefined
+        ? undefined
+        : defaultArgument(parameter)
+    return typeof raw === 'string' ? schemaFormValue(raw, declared) : raw
+  }
+  const { args, kwargs } = encodeSchemaInvocation(
+    schema.ctor.params.map(([name, declared]) => value(name, declared)),
+    Object.fromEntries(
+      Object.entries(schema.ctor.kwparams).map(([name, declared]) => [name, value(name, declared)])
+    ),
+    schema.ctor
+  )
+  let previous = ''
+  const transaction = await executeTransaction(
+    {
+      kind: 'deploy',
+      networkId,
+      account: address,
+      code: contractSource,
+      expectedEnvironmentId: options.expectedEnvironmentId,
+      contractName: parsed.className,
+      args,
+      kwargs
+    },
+    {
+      provider,
+      feeProfile: options.feeProfile,
+      signal: options.signal,
+      reviewQuote:
+        options.reviewQuote ??
+        (async () => {
+          throw new Error('A fee review is required before deployment.')
+        }),
+      onUpdate: (update) => {
+        const message =
+          update.error ??
+          `${update.phase}${update.statusName ? ` (${update.statusName})` : ''}: ${update.hash}`
+        if (message !== previous)
+          onLog({
+            level:
+              update.phase === 'failed'
+                ? 'error'
+                : update.successful
+                  ? 'success'
+                  : update.error
+                    ? 'warn'
+                    : 'info',
+            message
+          })
+        previous = message
+      }
+    }
+  )
+  if (transaction.phase === 'failed' || transaction.phase === 'cancelled')
+    throw new TransactionExecutionError(transaction)
+  if (transaction.successful && !transaction.contractAddress)
+    throw new TransactionExecutionError({
+      ...transaction,
+      error:
+        'Execution finalized, but the SDK did not return a contract address. Inspect the recorded transaction before retrying.'
+    })
+  return {
+    contractAddress: transaction.successful ? transaction.contractAddress! : '',
+    transactionHash: transaction.hash,
+    network: networkId,
+    deployedAt: transaction.createdAt,
+    contractName: parsed.className,
+    outcome: transaction.successful ? 'finalized' : 'pending',
+    transactionId: transaction.id
+  }
 }

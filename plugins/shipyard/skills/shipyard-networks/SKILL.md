@@ -1,66 +1,50 @@
 ---
 name: shipyard-networks
-description: Reference for Shipyard's GenLayer networks (Bradbury, Asimov, Studionet, Localnet; Clarke = soon), when to use each, faucets, wallet/connect requirements, and supported AI models. Use when choosing a network or asking about Shipyard network details.
+description: Reference for Shipyard environment availability, deployment identity, compatibility checks, fees, and faucets.
 allowed-tools: Read, WebFetch
 ---
 
-# Shipyard networks
+# Shipyard Environments
 
-Reference for the networks Shipyard can target. Autonomous — reading this needs no wallet.
-Load it before any deploy/write/verify to pick the right `network` value.
+Query `GET https://genshipyard.com/api/networks` for the deployed application's
+current catalog. A local checkout can differ from the public deployment until
+its changes are released. Use `?check=studionet` for a bounded hosted readiness
+check. Localnet checks must run on the user's computer.
 
-## The networks (the only four that exist in code)
+| Identifier | Wallet chain ID | Treatment |
+| --- | --- | --- |
+| `studionet` | 61999 | Default hosted development. Check identity and live fees. |
+| `studio-dev` | 61997 | Separate preview, subject to resets. |
+| `localnet` | 61127 | A local v0.6-compatible Studio instance. |
+| `testnet-clarke` | 4221 | Requires a qualified configured Intelligent Contract node. |
+| `testnet-bradbury` | 4221 | Requires a qualified Phase 3 node. Protocol preview. |
+| `testnet-asimov` | 4221 | Historical access only. New transactions are disabled. |
 
-| `network` (NetworkId) | Name | chainId | RPC | Explorer | Use it for |
-|---|---|---|---|---|---|
-| `testnet-bradbury` | Testnet Bradbury | `4221` | `https://rpc-bradbury.genlayer.com` | `https://explorer-bradbury.genlayer.com` | **Primary deploy target.** Experimental LLM-inference testnet. Default. |
-| `testnet-asimov` | Testnet Asimov | `4221` | `https://rpc-asimov.genlayer.com` | `https://explorer-asimov.genlayer.com` | Validator-onboarding testnet. |
-| `studionet` | Studionet | `61999` | `https://studio.genlayer.com/api` | — | Browser-based Studio environment. |
-| `localnet` | Localnet | `61127` | `http://127.0.0.1:4000/api` | — | Docker-based local dev node (not live by default). |
+Clarke and Bradbury share a wallet chain but use different AddressManagers and
+consensus deployments. Verify the selected deployment, not just chain ID. The
+L2 RPC cannot replace a node exposing Intelligent Contract methods. No mainnet
+target is implemented. `studio-next` is not a separate network preset.
 
-- **Default network:** `testnet-bradbury`.
-- **Clarke / mainnet:** "Soon" — **not** a deploy target. There is no Clarke or mainnet in the
-  app. Never offer them as a `network`.
+Use the catalog's `writeEnabled`, `unavailableReason`, `deploymentId`, and
+capability check result. A configured URL does not prove compatibility.
+Unknown capability results must stop dependent writes.
 
-> **⚠ Bradbury and Asimov share `chainId: 4221`.** A wallet's `switchChain({ chainId })`
-> cannot tell them apart — only the RPC URL differs, and the wallet never sees it. So when you
-> deploy/write, the `network` param selects the correct RPC, but the wallet popup shows the same
-> chain id for both testnets. **Always state the target network by name** before the user signs,
-> and never rely on chain id alone to confirm which testnet you're on.
+## Fees and funding
 
-## Faucet (testnets only)
+Deployments and writes require a fee review. Determine gasless operation from
+the live estimate, not the environment name. Protocol deposits, transferred GEN,
+wallet gas, consumed fees, and refunds are different amounts.
 
-Bradbury and Asimov need **GEN** tokens for gas. Faucet:
-`https://testnet-faucet.genlayer.foundation` — claim with
-`https://testnet-faucet.genlayer.foundation/claim?address=<wallet>&network=bradbury|asimov`.
-Tokens usually arrive within ~30 seconds. Studionet/Localnet have no public faucet.
+Use the catalog's faucet URL. A faucet link click does not prove a request was
+accepted or that tokens arrived. Refresh the actual balance after the user
+completes the faucet workflow.
 
-Get tokens **before** a deploy or write on a testnet, or the tx will fail for lack of gas.
+## Runtime and generation
 
-## Wallet / connect requirements
+The integration pins SDK 2.2.0 and requires the compatible consensus family.
+Runner and source syntax must match. Current executor and existing template
+runners are recorded in `lib/genlayer/runners.ts`; deployment requires a live
+schema check. Do not replace a pinned runner independently of its source.
 
-- **Reads** (registry, verify status, contract view methods) need **no wallet**.
-- **Deploy / write / verify** need a connected wallet and happen via the browser popup — see
-  [reference/wallet-handoff.md](../../reference/wallet-handoff.md). Any wallet RainbowKit
-  supports works (browser extension or WalletConnect mobile). The agent never holds a key.
-
-## AI models
-
-Shipyard's contract generation runs on OpenRouter. **Only `qwen/qwen3-coder` is verified to
-work.** Do **not** suggest or hardcode other/unverified model IDs (free models were removed).
-
-## Verify you picked the right network
-
-- Confirm the `network` you pass is one of the four IDs above (reject anything else).
-- For Bradbury vs Asimov, confirm by **name + RPC**, never by chain id (they share `4221`).
-- After a deploy, the explorer URL (Bradbury/Asimov) or
-  `GET /api/registry?network=<id>` confirms the contract landed on the intended network.
-
-## Anti-patterns
-
-| Don't | Do |
-|---|---|
-| Offer Clarke or mainnet as a deploy target | Only the four live IDs; Clarke = "Soon" |
-| Distinguish Bradbury/Asimov by chain id | Use the `network` param + name + RPC |
-| Deploy/write on a testnet with an empty wallet | Claim from the faucet first |
-| Suggest an arbitrary OpenRouter model | Only `qwen/qwen3-coder` |
+Contract generation uses the application's configured OpenRouter model. Do not
+infer that other models are globally unavailable from the current allowlist.

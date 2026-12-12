@@ -11,5 +11,5 @@ export default defineConfig([
       'react-hooks/set-state-in-effect': 'off',
     },
   },
-  globalIgnores(['.next/**', '.vinext/**', '.cloudflare/**', 'dist/**']),
+  globalIgnores(['.next/**', '.vinext/**', '.cloudflare/**', '.wrangler/**', 'dist/**', '.qualification/**']),
 ])

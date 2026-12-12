@@ -5,8 +5,7 @@ import { ChevronLeft } from 'lucide-react'
 import Logo from './Logo'
 
 // Mobile-only top bar (below `lg`) for app pages. The landing page has its own
-// Header and desktop uses the Sidebar, so this only fills the gap on mobile —
-// most importantly it gives a back button on deep pages like /interact/[address]
+// Header and desktop uses the Sidebar, so this only fills the gap on mobile: // most importantly it gives a back button on deep pages like /interact/[address]
 // that aren't in the BottomNav.
 export default function MobileTopBar() {
   const pathname = usePathname()

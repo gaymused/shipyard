@@ -4,6 +4,10 @@ description: Browse Shipyard's built-in GenLayer Intelligent Contract templates 
 allowed-tools: WebFetch, Bash, Read
 ---
 
+Current integration: use the deployed /api/networks catalog. Fees require user review.
+A submitted hash or an ok envelope is not proof of successful finalization.
+Check the explicit outcome and retain pending transaction IDs for recovery.
+
 # Deploy from a Shipyard template
 
 Start from one of Shipyard's ready-made GenLayer Intelligent Contract templates instead of
@@ -32,7 +36,7 @@ curl -s "https://genshipyard.com/api/templates"
 ```
 GET https://genshipyard.com/api/templates?id=<id>
 ```
-Returns the same metadata plus `source` — a ready-to-deploy `.py` with the pinned runner header
+Returns the same metadata plus `source`: a ready-to-deploy `.py` with the pinned runner header
 already in place (so it passes deploy validation as-is).
 
 ```bash
@@ -41,7 +45,7 @@ curl -s "https://genshipyard.com/api/templates?id=simple-counter"
 
 ## 3. Deploy it (wallet popup)
 
-A template is just a contract `source`, so deploy it with the **existing deploy flow** — no
+A template is just a contract `source`, so deploy it with the **existing deploy flow**: no
 special path:
 
 1. Take the `source` from step 2 (optionally adjust constructor values with the user).
@@ -52,7 +56,7 @@ special path:
 3. Resume from the result (`contractAddress`, `txHash`).
 
 Pick the network from [shipyard-networks](../shipyard-networks/SKILL.md) (default
-`testnet-bradbury`; fund the wallet from the faucet for testnet gas).
+`studionet`; fund the wallet from the faucet for testnet gas).
 
 ## Verify your result
 

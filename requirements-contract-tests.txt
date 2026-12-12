@@ -1,0 +1,4 @@
+# Host-side integration tooling. Contract runner versions remain pinned in source.
+# Python 3.12 or newer is required by genlayer-test.
+genlayer-test==0.30.2
+genlayer-py==0.19.2

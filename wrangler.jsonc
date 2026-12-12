@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shipyard",
+  "account_id": "0a8fd0acd086e68c9b558159fac0d7a8",
   "compatibility_date": "2026-10-17",
   "compatibility_flags": [
     "nodejs_compat"
@@ -46,7 +47,7 @@
         "DEPLOYMENT_ENV": "production"
       },
       "triggers": {
-        "crons": ["10 0 * * *"]
+        "crons": ["10 0 * * *", "* * * * *"]
       }
     }
   }

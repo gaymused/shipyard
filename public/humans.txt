@@ -2,8 +2,8 @@
 
 Project: Shipyard
 Maintainer: Luchi
-Contributors: https://github.com/luch91/shipyard/graphs/contributors
-Source: https://github.com/luch91/shipyard
+Contributors: https://github.com/gaymused/shipyard/graphs/contributors
+Source: https://github.com/gaymused/shipyard
 
 /* SITE */
 

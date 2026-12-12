@@ -69,7 +69,7 @@ export default function FeaturesSection() {
           <IconBox icon={Sparkles} />
           <h3 className="mb-2 text-lg font-semibold text-white">AI Contract Generation</h3>
           <p className="mb-6 text-sm leading-relaxed text-neutral-400">
-            Describe your contract in plain English. Get a deployable Python Intelligent Contract in seconds.
+            Describe a contract to generate Python source, then review and validate it against the selected runtime.
           </p>
           {/* Prompt → code mockup */}
           <div className="rounded-lg border border-white/[0.06] bg-neutral-950/60 p-3 font-mono text-xs">
@@ -106,7 +106,7 @@ export default function FeaturesSection() {
           <IconBox icon={GitCompare} />
           <h3 className="mb-2 text-lg font-semibold text-white">Network Comparison</h3>
           <p className="text-sm leading-relaxed text-neutral-400">
-            Deploy the same contract to two networks simultaneously. See how Bradbury and Asimov differ.
+            Deploy a contract to two compatible environments and review each transaction and outcome separately.
           </p>
         </motion.div>
 

@@ -5,7 +5,7 @@ const productItems = [
   {
     title: 'Professional landing and deploy experience',
     description:
-      'Shipyard refreshed its landing and deploy surfaces and aligned the product around five network environments, including Localnet and Clarke coming soon.',
+      'Shipyard supports hosted and local development, explicit preview environments, and configured public testnet deployments.',
     link: `${SITE_URL}/`,
     guid: `${SITE_URL}/#update-2026-07-25-ui`,
     published: 'Sat, 25 Jul 2026 00:00:00 GMT',

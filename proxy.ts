@@ -5,15 +5,15 @@ const CANONICAL_HOST = 'genshipyard.com'
 const SKILLS_HOST = 'skills.genshipyard.com'
 
 // Cloudflare sets this explicitly per Worker. Keep the Vercel fallback while the
-// old deployment remains available as a rollback target.
+// historical deployment configuration can still be inspected.
 const deploymentEnvironment = process.env.DEPLOYMENT_ENV ?? process.env.VERCEL_ENV
 const IS_PRODUCTION_DEPLOYMENT = deploymentEnvironment
   ? deploymentEnvironment === 'production'
   : process.env.NODE_ENV === 'production'
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const host = request.headers.get('host') ?? ''
-  // Only enforce host rules in production — in dev this would bounce LAN
+  // Only enforce host rules in production: in dev this would bounce LAN
   // previews (e.g. a phone hitting the machine's IP) to production.
   if (IS_PRODUCTION_DEPLOYMENT) {
     // The skills subdomain is the catalog front door: serve /skills at its root,

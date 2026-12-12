@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 /**
  * Returns true when the viewport is below `breakpointPx` (default 768px = Tailwind's
  * `md`). Returns false on the server and on the first client render so the markup
- * matches SSR, then updates after mount — avoiding hydration mismatches.
+ * matches SSR, then updates after mount: avoiding hydration mismatches.
  */
 export function useIsMobile(breakpointPx = 768): boolean {
   const [isMobile, setIsMobile] = useState(false)

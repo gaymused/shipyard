@@ -2,18 +2,18 @@
   "name": "shipyard",
   "version": "0.1.0",
   "private": true,
-  "description": "Browser-based deployment and management platform for GenLayer Intelligent Contracts.",
+  "description": "Discover and use GenLayer applications, publish reviewed releases, and manage their recorded operations.",
   "homepage": "https://genshipyard.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/luch91/shipyard.git"
+    "url": "git+https://github.com/gaymused/shipyard.git"
   },
   "bugs": {
-    "url": "https://github.com/luch91/shipyard/issues"
+    "url": "https://github.com/gaymused/shipyard/issues"
   },
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -22,53 +22,82 @@
     "lint": "eslint .",
     "test": "vitest run",
     "predeploy": "node scripts/predeploy-check.mjs",
-    "deploy": "vercel --prod",
+    "deploy": "node scripts/deploy.mjs production",
     "dev:vinext": "vite dev --port 3001",
-    "build:vinext": "vite build",
+    "build:vinext": "node scripts/build-worker.mjs production",
     "start:vinext": "wrangler dev --config dist/server/wrangler.json",
-    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json"
+    "deploy:vinext": "node scripts/deploy.mjs production",
+    "check:copy": "node scripts/check-copy.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "check": "npm run check:copy && npm run check:secrets && npm run lint && npm test && npm run typecheck",
+    "deploy:staging": "node scripts/deploy.mjs staging",
+    "build:staging": "node scripts/build-worker.mjs staging",
+    "test:rpc": "vitest run tests/network-live.test.ts",
+    "check:secrets": "node scripts/check-secrets.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",
-    "@rainbow-me/rainbowkit": "^2.2.11",
+    "@reown/appkit": "2.0.0",
+    "@reown/appkit-adapter-wagmi": "2.0.0",
     "@supabase/supabase-js": "^2.110.7",
     "@tanstack/react-query": "^5.101.4",
     "@upstash/redis": "^1.38.0",
-    "@wagmi/core": "2.22.1",
+    "@wagmi/connectors": "8.2.5",
+    "@wagmi/core": "3.6.10",
+    "@walletconnect/ethereum-provider": "2.26.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.1.7",
-    "genlayer-js": "^0.28.4",
+    "genlayer-js": "2.2.0",
     "jose": "^6.2.4",
     "lucide-react": "^0.577.0",
     "lz-string": "^1.5.0",
-    "next": "16.4.2",
+    "next": "16.5.1",
+    "qrcode.react": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hot-toast": "^2.4.1",
-    "viem": "^2.55.8",
-    "wagmi": "^2.19.5",
+    "server-only": "0.0.1",
+    "three": "0.160.0",
+    "viem": "2.58.10",
+    "wagmi": "3.7.12",
     "zustand": "^4.5.2"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1",
-    "@types/node": "^20",
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
-    "@vinext/cloudflare": "1.1.1",
+    "@vinext/cloudflare": "1.5.1",
     "@vitejs/plugin-react": "^6.0.0",
     "@vitejs/plugin-rsc": "^0.5.37",
     "autoprefixer": "^10.5.4",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.1",
     "postcss": "^8",
     "react-server-dom-webpack": "^19.3.1",
     "tailwindcss": "^3.4.3",
-    "typescript": "^5",
-    "vinext": "1.2.1",
+    "typescript": "5.9.3",
+    "vinext": "1.4.8",
     "vite": "^8.0.0",
     "vitest": "^4.1.10",
-    "wrangler": "4.151.1"
+    "wrangler": "4.172.1"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "dompurify": "3.5.1",
+    "@reown/appkit-wallet": {
+      "zod": "4.6.7"
+    },
+    "satori": {
+      "fflate": "0.7.5"
+    },
+    "@reown/appkit-utils": {
+      "@x402/core": "2.34.0",
+      "@x402/evm": "2.34.0",
+      "@x402/extensions": "2.34.0",
+      "@x402/svm": "2.34.0"
+    }
+  }
 }

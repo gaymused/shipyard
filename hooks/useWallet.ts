@@ -1,13 +1,13 @@
 'use client'
 
 import { useCallback, useEffect } from 'react'
-import { useAccount } from 'wagmi'
+import { useConnection } from 'wagmi'
 import { useDeployStore } from './useDeployStore'
 import { createReadClient } from '@/lib/genlayer/client'
 import type { NetworkId } from '@/types'
 
 export function useWallet() {
-  const { address, isConnected } = useAccount()
+  const { address, isConnected } = useConnection()
   const { wallet, setWallet, clearWallet, selectedNetwork } = useDeployStore()
 
   // Sync wagmi connection state into Zustand store

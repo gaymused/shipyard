@@ -1,89 +1,11 @@
 'use client'
-
-import { useMemo, useState } from 'react'
-import { GitCompare, ChevronDown, ChevronUp } from 'lucide-react'
-import clsx from 'clsx'
+import { useMemo,useState } from 'react'
 import { diffLines } from '@/lib/diff'
-
-interface ContractDiffProps {
-  oldSource: string
-  newSource: string
-  contractName: string
-}
-
-export default function ContractDiff({ oldSource, newSource, contractName }: ContractDiffProps) {
-  const [expanded, setExpanded] = useState(false)
-  const lines = useMemo(() => diffLines(oldSource, newSource), [oldSource, newSource])
-
-  const added = lines.filter((l) => l.type === 'added').length
-  const removed = lines.filter((l) => l.type === 'removed').length
-
-  return (
-    <div className="rounded-lg border border-amber-500/20 bg-amber-500/5">
-      <button
-        type="button"
-        onClick={() => setExpanded((p) => !p)}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 focus:outline-none"
-      >
-        <div className="flex items-center gap-2">
-          <GitCompare size={13} className="text-amber-400" />
-          <span className="text-xs font-medium text-amber-400">
-            {contractName} already deployed — source changed
-          </span>
-          <span className="font-mono text-[11px] text-emerald-400">+{added}</span>
-          <span className="font-mono text-[11px] text-red-400">-{removed}</span>
-        </div>
-        {expanded ? (
-          <ChevronUp size={13} className="text-neutral-500" />
-        ) : (
-          <ChevronDown size={13} className="text-neutral-500" />
-        )}
-      </button>
-
-      {expanded && (
-        <div className="overflow-x-auto border-t border-amber-500/10">
-          <table className="w-full font-mono text-xs">
-            <tbody>
-              {lines.map((line, idx) => (
-                <tr
-                  key={idx}
-                  className={clsx(
-                    line.type === 'added' && 'bg-emerald-500/10',
-                    line.type === 'removed' && 'bg-red-500/10'
-                  )}
-                >
-                  <td className="w-8 select-none px-2 py-0.5 text-right text-neutral-700">
-                    {line.type !== 'added' && 'lineA' in line ? line.lineA : ''}
-                  </td>
-                  <td className="w-8 select-none px-2 py-0.5 text-right text-neutral-700">
-                    {line.type !== 'removed' && 'lineB' in line ? line.lineB : ''}
-                  </td>
-                  <td
-                    className={clsx(
-                      'w-4 select-none px-1 py-0.5 text-center',
-                      line.type === 'added' && 'text-emerald-400',
-                      line.type === 'removed' && 'text-red-400',
-                      line.type === 'same' && 'text-neutral-700'
-                    )}
-                  >
-                    {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '}
-                  </td>
-                  <td
-                    className={clsx(
-                      'whitespace-pre py-0.5 pr-4',
-                      line.type === 'added' && 'text-emerald-300',
-                      line.type === 'removed' && 'text-red-300',
-                      line.type === 'same' && 'text-neutral-500'
-                    )}
-                  >
-                    {line.text}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
+import { Button } from '@/components/ui/Foundation'
+export default function ContractDiff({oldSource,newSource,contractName}:{oldSource:string;newSource:string;contractName:string}){
+  const [expanded,setExpanded]=useState(false)
+  const lines=useMemo(()=>diffLines(oldSource,newSource),[oldSource,newSource])
+  const added=lines.filter(line=>line.type==='added').length,removed=lines.filter(line=>line.type==='removed').length
+  const bounded=(oldSource.split('\n').length+1)*(newSource.split('\n').length+1)>1000000
+  return <section className="sy-panel sy-stack"><div className="sy-section-heading"><div><p className="sy-eyebrow">SOURCE / CHANGES</p><h2>{contractName}: compare your browser reference.</h2></div><Button variant="quiet" onClick={()=>setExpanded(value=>!value)} aria-expanded={expanded} aria-controls="source-difference">{expanded?'Hide differences':'Inspect differences'}</Button></div><p className="sy-caption">{added} added lines; {removed} removed lines. The earlier source comes from this browser’s cache and is not independent proof of deployment or ownership.{bounded?' Large comparisons show changed regions as replacements; this is not a minimal diff.':''}</p>{expanded&&<div id="source-difference"><div className="sy-table-scroll" tabIndex={0} role="region" aria-label="Source line differences"><table className="sy-table sy-diff-table"><caption>First {Math.min(500,lines.length)} of {lines.length} comparison lines</caption><thead><tr><th scope="col">Earlier</th><th scope="col">Current</th><th scope="col">Change</th><th scope="col">Source</th></tr></thead><tbody>{lines.slice(0,500).map((line,index)=><tr key={index} data-change={line.type}><td>{'lineA'in line?line.lineA:''}</td><td>{'lineB'in line?line.lineB:''}</td><td>{line.type==='added'?'+':line.type==='removed'?'−':'='}</td><td><code>{line.text}</code></td></tr>)}</tbody></table></div>{lines.length>500&&<p className="sy-caption">The display stops at 500 lines to keep the view responsive. Your complete current source remains available in the source workspace.</p>}</div>}</section>
 }

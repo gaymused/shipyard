@@ -1,0 +1,6 @@
+# Preserve bytes already bound to contract qualification and migration history.
+contracts/examples/*.py -text
+supabase/migrations/*.sql -text
+
+# The generator writes LF; its comparison must behave consistently on every OS.
+lib/genlayer/template-sources.generated.ts text eol=lf

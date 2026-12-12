@@ -10,9 +10,13 @@
 
 - [ ] `npm run lint`
 - [ ] `npm test`
-- [ ] `npx tsc --noEmit`
+- [ ] `npm run typecheck`
+- [ ] `npm run check:copy` and `npm run check:secrets`
 - [ ] `npm run build`
+- [ ] `npm run build:vinext`
 - [ ] Relevant desktop and mobile flows were checked
+- [ ] New controls work in light and dark appearance
+- [ ] Product claims and related documentation match the resulting behavior
 
 ## Risk
 

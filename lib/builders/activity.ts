@@ -18,7 +18,7 @@ export type BuilderActivityInput = {
   deployEvents: ActivityEvent[]
   /** contract_forked events authored by this wallet. */
   forksMadeEvents: ActivityEvent[]
-  /** Recent contract_forked events by anyone — filtered here to this wallet's contracts. */
+  /** Recent contract_forked events by anyone: filtered here to this wallet's contracts. */
   forkEvents: ActivityEvent[]
   /** Salted hash of the wallet. Null when ANALYTICS_SALT is unset, which means no
    *  event can be attributed and only the contracts table can contribute. */

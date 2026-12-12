@@ -1,10 +1,14 @@
 ---
 name: using-shipyard
-description: Entry point for the Shipyard journey — deploy, discover, interact with, and verify GenLayer Intelligent Contracts straight from your CLI. Use when a user wants to use Shipyard / genshipyard, or asks how to deploy or interact with a GenLayer contract via Shipyard. Routes to the right sub-skill.
+description: Entry point for the Shipyard journey: deploy, discover, interact with, and verify GenLayer Intelligent Contracts straight from your CLI. Use when a user wants to use Shipyard / genshipyard, or asks how to deploy or interact with a GenLayer contract via Shipyard. Routes to the right sub-skill.
 allowed-tools: Read, WebFetch
 ---
 
-# Using Shipyard — the journey
+Current integration: use the deployed /api/networks catalog. Fees require user review.
+A submitted hash or an ok envelope is not proof of successful finalization.
+Check the explicit outcome and retain pending transaction IDs for recovery.
+
+# Using Shipyard: the journey
 
 Shipyard deploys, discovers, interacts with, and verifies **GenLayer Intelligent Contracts**
 straight from your **CLI**. This skill is the router: it explains the flow and points to the right
@@ -31,7 +35,7 @@ ever. See [reference/trust-boundary.md](../../reference/trust-boundary.md) and
 ## What's autonomous vs. what needs a popup
 
 - **Autonomous (no wallet):** discovery (registry/verify GET) and reading view methods.
-- **Wallet popup:** deploy, write, and verify — each prepared headlessly, then approved by the
+- **Wallet popup:** deploy, write, and verify: each prepared headlessly, then approved by the
   user in their own wallet. See [reference/api-surface.md](../../reference/api-surface.md).
 
 ## Pairs with GenLayer's own skills
@@ -42,7 +46,7 @@ doesn't duplicate those.
 
 ## First things to remember
 
-- Only **four** networks exist (Bradbury, Asimov, Studionet, Localnet); **no Clarke/mainnet**.
-- Bradbury and Asimov share `chainId 4221` — confirm the target by name, not chain id.
+- Query `/api/networks` for current availability. Asimov is historical; configured Clarke and Bradbury deployments have distinct identities. Mainnet is not configured.
+- Clarke and Bradbury share `chainId 4221`: confirm the target by name, not chain id.
 - Testnet deploy/write needs GEN for gas (faucet). Verify is gasless.
-- Only `qwen/qwen3-coder` is verified on OpenRouter for generation.
+- Generation uses the application model allowlist; this does not establish provider-wide model availability.

@@ -20,7 +20,7 @@ describe('timeAgo', () => {
   })
 
   it('does not render a negative duration when the clock is skewed', () => {
-    // The timestamp is the server's, the comparison is the browser's — a few
+    // The timestamp is the server's, the comparison is the browser's: a few
     // seconds of skew must not produce "-1m ago".
     expect(timeAgo(new Date(NOW + 30 * SEC).toISOString(), NOW)).toBe('just now')
   })

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { orderedArgs } from '@/lib/genlayer/arguments'
 import type { ContractMethod } from '@/types'
 import { useReadMethod } from '@/hooks/useContract'
 import Card from '@/components/ui/Card'
@@ -16,10 +17,11 @@ function ReadMethodCard({
 }) {
   const { call, loading, result, error } = useReadMethod(contractAddress, method.name)
   const [args, setArgs] = useState<Record<string, string>>({})
+  const [inputError, setInputError] = useState<string | null>(null)
 
   const handleCall = () => {
-    const argsArray = method.params.map((p) => args[p.name] ?? '')
-    call(argsArray)
+    try { setInputError(null); void call(orderedArgs(args, method.params)) }
+    catch (cause) { setInputError(cause instanceof Error ? cause.message : 'Invalid arguments.') }
   }
 
   return (
@@ -70,9 +72,9 @@ function ReadMethodCard({
         </div>
       )}
 
-      {error && (
+      {(error || inputError) && (
         <p className="mt-3 rounded-md bg-red-500/5 px-3 py-2 font-mono text-xs text-red-400">
-          {error}
+          {error || inputError}
         </p>
       )}
     </Card>

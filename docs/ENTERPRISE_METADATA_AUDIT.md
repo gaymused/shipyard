@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-07-25
 **Canonical site:** https://genshipyard.com
-**Repository:** https://github.com/luch91/shipyard
+**Repository:** https://github.com/gaymused/shipyard
 **Scope:** Public metadata, discovery, AI compatibility, security metadata,
 developer documentation, and machine-readable resources.
 

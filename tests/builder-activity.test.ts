@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { computeBuilderActivity, type ActivityEvent } from '@/lib/builders/activity'
 
 // These three numbers are shown publicly on /builders/[wallet] as a reputation
-// signal, so an over-count is not a cosmetic bug — a builder could inflate their
+// signal, so an over-count is not a cosmetic bug: a builder could inflate their
 // own profile by forking themselves, or by forking one contract repeatedly.
 
 const ME = 'hash-me'

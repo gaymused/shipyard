@@ -5,34 +5,30 @@ export const metadata: Metadata = createPageMetadata({
   title: 'Terms of Service',
   description:
     'Terms of Service for Shipyard, a browser-based deployment platform for GenLayer Intelligent Contracts.',
-  path: '/terms',
+  path: '/terms'
 })
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-mono text-sm font-semibold uppercase tracking-[0.08em] text-emerald-400">
-        {title}
-      </h2>
-      <div className="flex flex-col gap-3 text-sm leading-relaxed text-neutral-400">{children}</div>
+    <section>
+      <h2>{title}</h2>
+      <div>{children}</div>
     </section>
   )
 }
 
 export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-[Syne] text-3xl font-bold text-white">Terms of Service</h1>
-      <p className="mt-2 font-mono text-xs text-neutral-500">Last updated: July 27, 2026</p>
-      <p className="mt-1 text-xs text-amber-400/80">
-        Shipyard is in public beta. These terms may change as the service develops.
-      </p>
+    <article className="sy-prose">
+      <h1>Terms of Service</h1>
+      <p>Last updated: July 27, 2026</p>
+      <p>Shipyard is in public beta. These terms may change as the service develops.</p>
 
-      <div className="mt-10 flex flex-col gap-8">
+      <div>
         <Section title="1. Agreement">
           <p>
-            These Terms of Service apply when you access or use Shipyard at genshipyard.com. By using
-            Shipyard, you agree to these terms. If you do not agree, do not use the service.
+            These Terms of Service apply when you access or use Shipyard at genshipyard.com. By
+            using Shipyard, you agree to these terms. If you do not agree, do not use the service.
           </p>
           <p>
             You must have the legal capacity to accept these terms. You must follow all laws that
@@ -42,9 +38,9 @@ export default function TermsPage() {
 
         <Section title="2. The Service">
           <p>
-            Shipyard is a browser tool. It helps you deploy and interact with GenLayer Intelligent
-            Contracts. It can also provide contract templates, optional AI contract generation,
-            contract verification, a public contract registry, and deployment history.
+            Shipyard is a browser application. It helps you deploy and interact with GenLayer
+            Intelligent Contracts. It can also provide contract templates, optional AI contract
+            generation, contract verification, a public contract registry, and deployment history.
           </p>
           <p>
             Shipyard connects to wallets, GenLayer networks, RPC endpoints, hosting providers,
@@ -65,8 +61,8 @@ export default function TermsPage() {
           </p>
           <p>
             GenLayer networks may be testnets or experimental networks. A network can reset, change,
-            stop, or become unavailable. Shipyard does not promise that a transaction will succeed or
-            remain available.
+            stop, or become unavailable. Shipyard does not promise that a transaction will succeed
+            or remain available.
           </p>
         </Section>
 
@@ -101,7 +97,7 @@ export default function TermsPage() {
 
         <Section title="6. Acceptable Use">
           <p>You must not use Shipyard to:</p>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5">
+          <ul>
             <li>break the law or help another person break the law;</li>
             <li>deploy malware, fraud, or a harmful contract;</li>
             <li>infringe another person&apos;s rights;</li>
@@ -113,11 +109,15 @@ export default function TermsPage() {
         <Section title="7. Open Source and Intellectual Property">
           <p>
             Shipyard source code is released under the MIT License. The license for the source code
-            does not transfer rights in third-party software, networks, trademarks, or content.
+            does not transfer rights in third-party software, networks, trademarks, or content. The
+            wallet connection interface includes Reown AppKit. Portions © 2025 Reown, Inc. All
+            Rights Reserved. Its{' '}
+            <a href="/licenses/reown-community-license.txt">Community License Agreement</a> applies
+            to those components.
           </p>
           <p>
-            You are responsible for the contracts, code, prompts, and other content that you submit or
-            deploy. You must not submit content that you do not have permission to use.
+            You are responsible for the contracts, code, prompts, and other content that you submit
+            or deploy. You must not submit content that you do not have permission to use.
           </p>
         </Section>
 
@@ -128,8 +128,8 @@ export default function TermsPage() {
             particular purpose.
           </p>
           <p>
-            Shipyard is a development tool. It is not legal, financial, investment, tax, security, or
-            other professional advice.
+            Shipyard is a software application. It is not legal, financial, investment, tax,
+            security, or other professional advice.
           </p>
         </Section>
 
@@ -152,25 +152,20 @@ export default function TermsPage() {
             access when needed to protect the service, users, third parties, or networks.
           </p>
           <p>
-            We may update these terms by posting a new version on this page. The date above shows when
-            we last updated the terms. Your continued use of Shipyard after an update means that you
-            accept the updated terms.
+            We may update these terms by posting a new version on this page. The date above shows
+            when we last updated the terms. Your continued use of Shipyard after an update means
+            that you accept the updated terms.
           </p>
         </Section>
 
         <Section title="11. Contact">
-          <p>
-            Send questions about these terms through the project repository:
-          </p>
-          <a
-            href="https://github.com/luch91/shipyard"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-emerald-400 hover:underline"
-          >
-            github.com/luch91/shipyard
+          <p>Send questions about these terms through the project repository:</p>
+          <a href="https://github.com/gaymused/shipyard" target="_blank" rel="noopener noreferrer">
+            github.com/gaymused/shipyard
           </a>
-          <p>Do not post private keys, passwords, or other sensitive information in a public issue.</p>
+          <p>
+            Do not post private keys, passwords, or other sensitive information in a public issue.
+          </p>
         </Section>
       </div>
     </article>

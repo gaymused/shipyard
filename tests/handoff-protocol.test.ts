@@ -28,7 +28,7 @@ describe('isLoopbackCallback', () => {
     expect(isLoopbackCallback('http://127.0.0.1.evil.com')).toBe(false)
     expect(isLoopbackCallback('http://localhost.evil.com')).toBe(false)
     expect(isLoopbackCallback('http://localhostx')).toBe(false)
-    // https to a loopback host is still rejected — the transport is http-only.
+    // https to a loopback host is still rejected: the transport is http-only.
     expect(isLoopbackCallback('https://127.0.0.1')).toBe(false)
     expect(isLoopbackCallback('javascript:alert(1)')).toBe(false)
     expect(isLoopbackCallback('not a url')).toBe(false)

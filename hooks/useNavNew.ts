@@ -18,7 +18,7 @@ export function useNavNew() {
         if (key?.startsWith(NEW_SEEN_PREFIX)) next[key.slice(NEW_SEEN_PREFIX.length)] = true
       }
     } catch {
-      /* localStorage unavailable — treat all as unseen */
+      /* localStorage unavailable: treat all as unseen */
     }
     setSeen(next)
   }, [])
