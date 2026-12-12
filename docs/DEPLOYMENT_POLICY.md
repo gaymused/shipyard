@@ -4,7 +4,6 @@ Updated: 12 December 2026
 
 ## Authority and environment selection
 
-The current implementation is unfinished and is not approved for publication.
 Deploying to production or staging requires the owner's explicit approval for
 that publication. Instructions to implement phases, fix blockers, push to GitHub,
 or run acceptance checks do not authorize deployment. Keep the local preview
@@ -13,8 +12,11 @@ from GitHub without explicit approval.
 
 On 12 December, the owner authorized restoring the previous production version
 after a premature publication. That rollback authorization does not authorize
-publishing the ongoing implementation. See the
-[withdrawal record](RELEASE_2026_12_12.md).
+publishing the ongoing implementation. The owner subsequently authorized the
+design correction release with "resume deployment when everything checks".
+This authorizes staging verification followed by production publication when
+the release checks pass. It does not authorize automatic future deployments.
+See the [withdrawal record](RELEASE_2026_12_12.md) for the earlier event.
 
 The production destination is `https://genshipyard.com`, served by the configured
 Cloudflare Worker `shipyard-production`. Staging uses `shipyard-staging`.
@@ -45,10 +47,13 @@ does not establish that every advisory is unreachable in the deployed product.
 
 ## Scheduler
 
-Cloudflare production Cron declares the daily rollup at `10 0 * * *` UTC and
-webhook dispatch at `* * * * *`. The Worker calls protected handlers in-process
+Cloudflare production Cron declares the daily rollup at `10 0 * * *` UTC.
+Minute-based webhook dispatch remains unscheduled until outbound delivery is
+configured and qualified. The Worker calls protected handlers in-process
 using `CRON_SECRET`. Staging and the default root profile do not schedule jobs.
-The Vercel source configuration declares no competing cron.
+The Vercel source configuration declares no competing cron. `keep_vars` preserves
+existing provider-managed variables; explicitly configured variables still take
+precedence. Secret bindings remain in the provider's secret store.
 
 The daily completion record must include successful secondary tasks. An HTTP 200
 with unavailable reconciliation, retention, alert cleanup, or indexing is a failed

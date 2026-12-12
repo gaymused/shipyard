@@ -8,6 +8,7 @@
   ],
   "main": "./worker.ts",
   "workers_dev": true,
+  "keep_vars": true,
   "vars": {
     "DEPLOYMENT_ENV": "production"
   },
@@ -47,7 +48,7 @@
         "DEPLOYMENT_ENV": "production"
       },
       "triggers": {
-        "crons": ["10 0 * * *", "* * * * *"]
+        "crons": ["10 0 * * *"]
       }
     }
   }
