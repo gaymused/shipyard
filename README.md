@@ -73,15 +73,18 @@ between schema acceptance and verified behavior.
   through the bounded Studio verification endpoint. See [registered handoff](docs/REGISTERED_HANDOFF.md)
   and [versioned schemas](docs/MACHINE_SCHEMAS.md).
 
-The registry is not a complete index of GenLayer. Workspace, release, collection,
-and in-app alert workflows are under release qualification. Webhook delivery,
-complete operational monitoring, and commercial offerings remain under qualification or
-disabled. The approved landing
-page, shared application shell, and light/dark/system controls are implemented.
-Application, administration, handoff, and editorial routes are being qualified
-against the replacement design. The
-[design foundation record](docs/PHASE_2_DESIGN_FOUNDATION.md) describes the current
-scope; `/design-system` contains interactive controls and labeled product studies.
+The application platform is deployed at [genshipyard.com](https://genshipyard.com).
+The [12 December release record](docs/RELEASE_2026_12_12.md) identifies the merged
+code, staging and production checks, and remaining acceptance. The approved
+landing page, shared application shell, and light/dark/system controls are
+implemented. The registry is not a complete index of GenLayer. Production mobile,
+complete agent signing, live cross-environment deployment, sustained operational
+monitoring, and genuine-use observation remain under qualification. Paid
+generation, webhook delivery, and commercial offerings require their documented
+configuration or supporting evidence before activation.
+
+The [design foundation record](docs/PHASE_2_DESIGN_FOUNDATION.md) describes the
+shared design; `/design-system` contains interactive controls and labeled product studies.
 
 ## Requirements
 

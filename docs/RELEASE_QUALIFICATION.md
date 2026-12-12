@@ -1,9 +1,17 @@
 # Release qualification record
 
 Updated 12 December 2026. This records observed evidence and outstanding acceptance
-work. It does not certify a production release or close gates by assumption.
+work. The production application release is recorded separately from unqualified
+acceptance and activation requirements.
 
 ## Current status
+
+The application commit `784abb707481b724a9ebbdf269bb5932297b46e6` was merged
+into `gaymused/shipyard` through PR 43 and deployed to Cloudflare production on
+12 December. Staging acceptance passed. Production passed 14 HTTP/session checks,
+four discovery layouts, and canonical routing checks. See the
+[production release record](RELEASE_2026_12_12.md) for immutable identities,
+observed limits, and remaining acceptance.
 
 Phase 7 is closed by the owner's acceptance. The owner reports that wallet
 connections no longer display the earlier warning and defers physical mobile
@@ -58,8 +66,8 @@ Complete agent wallet-signing acceptance, live cross-environment deployment,
 production mobile acceptance, remote scheduling and alert delivery, provider rollback,
 and real task/return-use observation remain unqualified. Moderator identity has
 not been selected; private report resolution remains restricted. Unsupported
-rewards, billing, and campaigns are not represented as available. No deployment
-or GitHub publication is inferred from these local checks.
+rewards, billing, and campaigns are not represented as available. The separately
+recorded GitHub merge and production deployment do not close these acceptance items.
 
 ## Historical qualification chronology
 
