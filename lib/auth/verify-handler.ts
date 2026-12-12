@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import 'server-only'
 import { NextRequest, NextResponse } from 'next/server'
 import { createPublicClient, http, recoverMessageAddress } from 'viem'
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
       { error: 'The sign-in challenge expired. Request another challenge.' },
       { status: 401 }
     )
-  const origin = new URL(req.url).origin
+  const origin = requestOrigin(req)
   let fields: ReturnType<typeof validateSignInMessage>
   try {
     fields = validateSignInMessage(message, nonce, origin)

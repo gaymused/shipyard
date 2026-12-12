@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import { NextRequest, NextResponse } from 'next/server'
 import { generateSiweNonce } from 'viem/siwe'
 import { NONCE_COOKIE, nonceCookieOptions } from '@/lib/auth/session'
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
   const limit = await rateLimit(`sign-in-challenge:${getClientIp(req)}`, 15, 60, { requireDurable: process.env.NODE_ENV === 'production' })
   if (!limit.allowed) return NextResponse.json({ error: limit.unavailable ? 'Sign-in challenges are temporarily unavailable.' : 'Too many sign-in attempts. Retry later.' }, { status: limit.unavailable ? 503 : 429, headers: { 'Retry-After': String(limit.retryAfter) } })
   const nonce = generateSiweNonce()
-  try { await issueNonce(nonce, new URL(req.url).origin) }
+  try { await issueNonce(nonce, requestOrigin(req)) }
   catch { return NextResponse.json({ error: 'Sign-in challenges are temporarily unavailable.' }, { status: 503 }) }
   const res = NextResponse.json({ nonce })
   res.cookies.set(NONCE_COOKIE, nonce, nonceCookieOptions)

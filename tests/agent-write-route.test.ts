@@ -43,6 +43,18 @@ describe('independent public write-verification boundary', () => {
     expect(state.verify).toHaveBeenCalledWith(body.hash, body.expected)
     expect(await response.json()).toMatchObject({ verificationVersion: 1, intentMatched: true })
   })
+  it('accepts the local destination origin on a bind-all server and rejects a foreign browser', async () => {
+    const local = (origin: string) =>
+      new NextRequest('http://0.0.0.0:3013/api/handoff/verify-write', {
+        method: 'POST',
+        headers: { host: 'localhost:3013', origin, 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      })
+    expect((await POST(local('http://localhost:3013'))).status).toBe(200)
+    state.verify.mockClear()
+    expect((await POST(local('https://outside.example'))).status).toBe(403)
+    expect(state.verify).not.toHaveBeenCalled()
+  })
   it('rejects secrets, unversioned and incomplete intent before making network reads', async () => {
     for (const invalid of [
       { ...body, privateKey: 'forbidden' },

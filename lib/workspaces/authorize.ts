@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import 'server-only'
 import type { NextRequest } from 'next/server'
 import { getSession } from '@/lib/auth/session'
@@ -10,7 +11,7 @@ export async function authorizeWorkspace(req: NextRequest, write: boolean, featu
   const session = await getSession()
   if (!session?.address)
     throw new RequestError(401, 'Sign in with your wallet to open workspace operations.')
-  if (write && req.headers.get('origin') !== req.nextUrl.origin)
+  if (write && req.headers.get('origin') !== requestOrigin(req))
     throw new RequestError(403, 'Workspace updates must originate from this application.')
   if (!isSupabaseConfigured())
     throw new RequestError(503, 'Workspace operations are not configured.')

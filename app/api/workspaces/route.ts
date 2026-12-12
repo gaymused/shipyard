@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth/session'
 import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase/server'
@@ -10,7 +11,7 @@ const headers = { 'Cache-Control': 'private, no-store' }
 async function authorize(req: NextRequest, write: boolean) {
   const session = await getSession()
   if (!session?.address) throw new RequestError(401, 'Sign in with your wallet to open workspaces.')
-  if (write && req.headers.get('origin') !== req.nextUrl.origin)
+  if (write && req.headers.get('origin') !== requestOrigin(req))
     throw new RequestError(403, 'Workspace updates must originate from this application.')
   if (!isSupabaseConfigured()) throw new RequestError(503, 'Workspace records are not configured.')
   const limit = await rateLimit(

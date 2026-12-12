@@ -73,16 +73,17 @@ between schema acceptance and verified behavior.
   through the bounded Studio verification endpoint. See [registered handoff](docs/REGISTERED_HANDOFF.md)
   and [versioned schemas](docs/MACHINE_SCHEMAS.md).
 
-The application redesign and platform changes remain in development and under
-review. Their premature production publication was withdrawn at the owner's
-direction, and the previous production version is restored. All implementation
+The [Phases 8 through 10 implementation closeout](docs/PHASES_8_9_10_CLOSEOUT.md)
+records delivered functionality, verification and retained launch requirements.
+The application remains under review for corrections. Its premature production
+publication was withdrawn at the owner's direction, and the previous production
+version is restored. All implementation
 changes remain available in this repository and the local preview. The
 [12 December withdrawal record](docs/RELEASE_2026_12_12.md) retains the verification
 history and remaining acceptance. Further publication requires explicit approval.
-The approved
-landing page, shared application shell, and light/dark/system controls are
-implemented. The registry is not a complete index of GenLayer. Production mobile,
-complete agent signing, live cross-environment deployment, sustained operational
+The approved landing page, shared application shell, and light/dark/system controls
+are implemented. The registry is not a complete index of GenLayer. MetaMask Mobile
+acceptance, live cross-environment deployment, sustained operational
 monitoring, and genuine-use observation remain under qualification. Paid
 generation, webhook delivery, and commercial offerings require their documented
 configuration or supporting evidence before activation.

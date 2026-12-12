@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth/session'
 import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase/server'
@@ -17,7 +18,7 @@ const topics = [
 async function authorize(req: NextRequest, write: boolean) {
   const session = await getSession()
   if (!session?.address) throw new RequestError(401, 'Sign in to manage workspace notifications.')
-  if (write && req.headers.get('origin') !== req.nextUrl.origin)
+  if (write && req.headers.get('origin') !== requestOrigin(req))
     throw new RequestError(403, 'Notification updates must originate from this application.')
   if (!isSupabaseConfigured())
     throw new RequestError(503, 'Workspace notifications are unavailable.')

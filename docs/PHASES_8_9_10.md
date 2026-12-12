@@ -2,16 +2,19 @@
 
 Updated 12 December 2026. Phases 8 and 9 have verified local implementation checkpoints
 for the workflows described below. Phase 7 is closed by the owner's acceptance.
-Implementation is merged, but its premature production publication was withdrawn
-at the owner's direction. The previous production version and schedule are
-restored. Phases 8 through 10 remain unfinished and under review. Further
-publication requires explicit approval. See the
-[withdrawal record](RELEASE_2026_12_12.md). This record preserves the numbered roadmap.
+The [implementation closeout](PHASES_8_9_10_CLOSEOUT.md) records delivered work
+and retains original launch requirements. The owner directed completing these
+phases before corrections and adjustments. The premature production publication
+was withdrawn; the previous production version and schedule are restored.
+The product remains under review, and further publication requires explicit
+approval. See the [withdrawal record](RELEASE_2026_12_12.md). This record preserves
+the numbered roadmap and its historical evidence.
 
 ## Delivery reset and completion order
 
 This is the current exit ledger. Historical qualification below remains evidence
-for its stated snapshot, not a list of jobs to repeat. Phase 10 is now active.
+for its stated snapshot, not a list of jobs to repeat. The implementation closeout
+is the current handover into corrections; retained launch acceptance remains open.
 Run focused checks while implementing, then one combined
 qualification at the phase checkpoint. A provider outage alone does not justify
 rebuilding unchanged application code.
@@ -24,17 +27,18 @@ rebuilding unchanged application code.
 | Phase 8, requirements 5 and 6 | Recorded operations, manual identity/source/schema checks, saved applications, private alerts, signed HTTPS delivery with retry and deduplication | Combined checkpoint passed; remote production scheduling and service monitoring belong to Phase 10 |
 | Phase 8, requirements 7 and 8 | Available input/result/fee receipts, fresh sender-bound recovery guidance, immutable incident/privileged-change history and complete-snapshot export; deployment evidence and broadcast coverage documented | Final recovery/transition appearance and build checks passed; missing validator reasoning and browser-only attempts remain explicitly unavailable |
 | Phase 8, requirement 9 | Resumed actual signed-session journey passed pinned publication, contract read, recorded failure, incident resolution and next pinned release in its existing workspace | Qualified Studio-net journey passed; live cross-environment limitation remains under requirement 4 |
-| Phase 9 | Durable environment-bound handoff; bounded known-address indexing and visible coverage; product schemas; independent Studio write verification; private reports, publisher replies, category/maintenance filters and observed-write counts; combined implementation checkpoint passed | Complete agent wallet-signing acceptance and genuine task/return-use evidence; decide moderator identity without assuming a wallet assignment |
+| Phase 9 | Durable environment-bound handoff; bounded known-address indexing and visible coverage; product schemas; independent Studio write verification; private reports, publisher replies, category/maintenance filters and observed-write counts; combined implementation checkpoint passed | New browser-reviewed, test-wallet-signed registered journey and independent accepted-finalization check passed; genuine task/return-use evidence and staff identity/sign-in configuration remain release requirements |
 | Phase 9 conditional work | Read-only contract-NFT inspection implemented; unsupported deployment returned unavailable; billing and Clarke Quest remain disabled after evidence review | Qualify reward amounts only on a supporting deployment; establish actual demand or authoritative campaign terms before activation |
-| Phase 10 | Later snapshot passed 387 tests, both builds, packaging, ten Worker HTTP checks and local artifact rollback/restore; 92 route cases, 28 failures, ten loading budgets, 35-table restore and client-secret scan passed | Production deployment, 14 HTTP/session checks, four discovery layouts, owner-confirmed Zerion read/reload, two minute-schedule invocations and daily-handler recovery completed. MetaMask Mobile, daily scheduled execution, alert delivery, provider rollback compatibility and genuine use remain open |
+| Phase 10 | Later snapshot passed 387 tests, both builds, packaging, ten Worker HTTP checks and local artifact rollback/restore; 92 route cases, 28 failures, ten loading budgets, 35-table restore and client-secret scan passed | Publication withdrawn; prior production version and original daily schedule restored. Historical HTTP/session, Zerion and maintenance evidence retained. Final corrections, MetaMask Mobile, scheduled daily execution, alert delivery, recovery compatibility and genuine use remain release requirements; publication requires explicit approval |
 
 Release-pinned actions and examples have passed hosted publication and browser
 acceptance. The resumed publisher journey passed without creating another
 workspace. Fresh terminal recovery guidance passed against the existing failed
 transaction. The combined implementation checkpoint passed. Phase 9 implementation
 can now use this frozen Studio-net baseline. Independent write verification is now
-integrated as a server module and bounded API. A complete newly reviewed and signed
-agent workflow remains an acceptance requirement.
+integrated as a server module and bounded API. A later complete newly reviewed and signed agent workflow passed against the local
+app with an isolated test signer and independent accepted-finalization verification.
+See the [implementation closeout](PHASES_8_9_10_CLOSEOUT.md) for current evidence.
 The owner confirms that warnings no longer appear when connecting a wallet and
 explicitly closes Phase 7. Physical mobile connection is deferred to production
 acceptance in Phase 10. Historical provider reports remain a record of earlier
@@ -381,9 +385,9 @@ reporter/publisher/moderator boundaries, revision checks and concurrent spam lim
 The additive migration passed five isolated groups and was applied with existing
 record counts unchanged. The hosted journey passed private creation, duplicate
 rejection, publisher response, unauthorized resolution rejection, stale revision
-rejection and withdrawal retaining history. No moderator was appointed. The owner
-has been asked for the actual moderator wallet addresses; resolution remains
-unavailable to unappointed wallets. See [community report behavior](COMMUNITY_REPORTS.md).
+rejection and withdrawal retaining history. No moderator was appointed. Staff identity and sign-in configuration remain an
+activation decision; no wallet assignment or sign-in preference is assumed.
+Resolution remains restricted until that configuration is selected. See [community report behavior](COMMUNITY_REPORTS.md).
 
 Discovery adds snapshot-bound publisher category and maintenance filters, plus
 exact-environment successful-write and submitting-wallet observations. These are
@@ -401,14 +405,19 @@ Reports and reward surfaces passed four 320/1440-pixel light/dark cases with no
 overflow, main-content accessibility violations or uncaught page errors. See
 [reward, campaign and commercial gates](REWARDS_AND_CAMPAIGNS.md).
 
-Remaining Phase 9 acceptance includes complete end-to-end wallet-signed agent
-actions and genuine task completion/return use. Moderator assignment is pending
-the owner's addresses. The first task remains the approved Discover, inspect, use
+The later registered, browser-reviewed test-signer journey passed signing,
+accepted finalization, independent original-intent verification and replay checks.
+Genuine task completion/return use and staff identity/sign-in configuration remain
+release acceptance requirements. The first task remains the approved Discover, inspect, use
 and return workflow; qualification fixtures are not customer adoption evidence.
 Commercial plans, billing and the specific Clarke Quest draft remain disabled
 because actual demand and sufficient authoritative activation terms are not established.
 
-## Phase 10 acceptance
+## Historical Phase 10 acceptance chronology
+
+The entries below describe their original snapshots. Current engineering evidence
+and retained release requirements are in the
+[implementation closeout](PHASES_8_9_10_CLOSEOUT.md). Publication remains on hold.
 
 No production release is claimed. The current audit is clean after replacing stale
 optional payment dependencies within AppKit utilities with patched versions. The

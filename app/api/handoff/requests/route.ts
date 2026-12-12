@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import { NextRequest, NextResponse } from 'next/server'
 import { getClientIp, rateLimit } from '@/lib/ratelimit'
 import { readJsonBody, RequestError, safeRequestError } from '@/lib/server/http'
@@ -10,7 +11,7 @@ const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' 
 export async function POST(req: NextRequest) {
   try {
     const origin = req.headers.get('origin')
-    if (origin && origin !== req.nextUrl.origin)
+    if (origin && origin !== requestOrigin(req))
       throw new RequestError(403, 'Cross-origin browser handoff requests are not accepted.')
     const body = await readJsonBody(req, 196608)
     const operation = body.operation
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
         parameters.environmentId = identity
       }
       const registration = await registerHandoff(parameters)
-      const reviewUrl = new URL('/handoff', req.nextUrl.origin)
+      const reviewUrl = new URL('/handoff', requestOrigin(req))
       reviewUrl.searchParams.set('request', registration.id)
       reviewUrl.hash = new URLSearchParams({ review: registration.reviewToken }).toString()
       return NextResponse.json(

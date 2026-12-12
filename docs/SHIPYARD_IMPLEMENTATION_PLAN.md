@@ -6,8 +6,12 @@ records scope is accepted. Phase 7 is closed by owner acceptance: warnings no
 longer appear during wallet connection. Physical mobile-wallet verification moves
 to production acceptance in Phase 10. Phase 8 has a qualified Studio-net
 implementation checkpoint; live cross-environment acceptance remains explicit.
-Phase 9 has a qualified local implementation checkpoint. Complete agent signing
-and genuine-use acceptance remain explicit; Phase 10 release work is active.
+Phase 9 now includes a newly registered browser-reviewed test-signer journey with
+independent accepted-finalization verification. Phases 8 through 10 have an
+[implementation closeout](PHASES_8_9_10_CLOSEOUT.md); original launch requirements
+are retained there. The owner requires corrections before release. Publication
+was withdrawn and is on hold pending explicit approval. No phase status grants
+deployment authorization.
 See [the current implementation and acceptance record](PHASES_8_9_10.md).
 
 Date: 9 December 2026. Progress updated 12 December 2026.
@@ -356,6 +360,6 @@ The ten phases below define deliverables and exit criteria. They do not assign d
 
 Start with Phase 1. Phase 2 must establish the design system before new user-facing feature work expands. Phases 3 through 6 establish shared services that Phase 7 consumes. Small new-design previews may be built as those services become available; they must not create a second transaction or data implementation.
 
-Phases 8 and 9 add recurring product value after the underlying records and user flows are dependable. Phase 10 qualifies the complete release. A phase is complete when its acceptance evidence exists, not when its screens or files have been added.
+Phases 8 and 9 add recurring product value after the underlying records and user flows are dependable. Phase 10 qualifies the complete release. Acceptance requires evidence, not merely added screens or files. The implementation closeout separates completed engineering from retained launch requirements while publication is on hold; it does not mark unverified acceptance as passed.
 
 At each phase boundary, record delivered behavior, verification results, remaining risks, migration status, and the next phase's resolved dependencies. Keep this document current as supported upstream behavior and product evidence change.

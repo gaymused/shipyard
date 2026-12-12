@@ -1,3 +1,4 @@
+import { requestOrigin } from '@/lib/server/origin'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAgentWrite, type ExpectedWrite } from '@/lib/handoff/verify-write'
 import { readJsonBody, RequestError, safeRequestError } from '@/lib/server/http'
@@ -6,7 +7,7 @@ const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' 
 export async function POST(req: NextRequest) {
   try {
     const origin = req.headers.get('origin')
-    if (origin && origin !== req.nextUrl.origin)
+    if (origin && origin !== requestOrigin(req))
       throw new RequestError(403, 'Cross-origin browser verification requests are not accepted.')
     const quota = await rateLimit(`agent-write-verification:${getClientIp(req)}`, 6, 60, {
       requireDurable: process.env.NODE_ENV === 'production'

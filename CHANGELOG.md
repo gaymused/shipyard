@@ -7,6 +7,17 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Corrected local preview origin handling when Next binds to all interfaces.
+  Workspace, saved-app, report, webhook and handoff requests now compare the
+  browser origin against the actual destination Host in that case. Sign-in
+  challenges and verification use the same origin. Foreign origins remain
+  rejected, and forwarding headers cannot select the trusted authority.
+- Qualified a newly registered browser-reviewed agent write with an isolated
+  test signer, independent accepted-finalization verification, reload protection
+  and single-use result delivery. No application publication is authorized.
+
 ## Withdrawn production publication: 12 December 2026
 
 Application commit `784abb707481b724a9ebbdf269bb5932297b46e6` was published

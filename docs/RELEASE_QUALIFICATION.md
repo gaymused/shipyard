@@ -8,8 +8,10 @@ acceptance and activation requirements.
 
 Production publication was withdrawn at the owner's direction on 12 December.
 The previous production version and original schedule are restored. Current
-implementation remains unfinished, preserved locally and on GitHub, and subject
-to corrections and explicit release approval. See the
+implementation is preserved locally and on GitHub. The
+[implementation closeout](PHASES_8_9_10_CLOSEOUT.md) records the completed
+engineering workstream and retained launch requirements. Product corrections
+and explicit release approval remain necessary. See the
 [withdrawal record](RELEASE_2026_12_12.md). The publication and verification below
 are historical observations, not an approved release.
 
@@ -69,7 +71,9 @@ qualified application code. They receive copy checks and a clean-checkout source
 identity check. Qualified Python examples and applied migrations retain their
 existing bytes; no template redeployment or migration rewrite follows.
 
-Complete agent wallet-signing acceptance, live cross-environment deployment,
+Complete controlled agent wallet-signing acceptance now passed through a newly
+registered browser-reviewed request with independent finalization verification.
+Live cross-environment deployment,
 production mobile acceptance, remote scheduling and alert delivery, provider rollback,
 and real task/return-use observation remain unqualified. Moderator identity has
 not been selected; private report resolution remains restricted. Unsupported
