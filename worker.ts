@@ -1,5 +1,4 @@
 import handler from 'vinext/server/fetch-handler'
-import { finalizeDocumentBootstrap } from './lib/document-bootstrap'
 
 interface ShipyardEnv {
   CRON_SECRET: string
@@ -13,13 +12,8 @@ interface CronController {
 }
 
 const shipyardWorker = {
-  async fetch(request: Request, env: ShipyardEnv, ctx: WorkerContext) {
-    const response = await handler.fetch(request, env, ctx)
-    if (!response.headers.get('content-type')?.includes('text/html')) return response
-    const body = finalizeDocumentBootstrap(await response.text())
-    const headers = new Headers(response.headers)
-    headers.delete('content-length')
-    return new Response(body, { status: response.status, statusText: response.statusText, headers })
+  fetch(request: Request, env: ShipyardEnv, ctx: WorkerContext) {
+    return handler.fetch(request, env, ctx)
   },
 
   async scheduled(controller: CronController, env: ShipyardEnv, ctx: WorkerContext) {

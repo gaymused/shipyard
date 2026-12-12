@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Suspense } from 'react'
 import { headers } from 'next/headers'
 import { Toaster } from 'react-hot-toast'
@@ -152,10 +153,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script id="shipyard-appearance" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <Script id="shipyard-appearance" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body className="min-h-screen antialiased">
-        <script
+        <Script
+          id="shipyard-structured-data"
+          strategy="afterInteractive"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
