@@ -412,7 +412,7 @@ export default function SourceWorkspace() {
             onChange={(value) => load(value ?? '')}
             options={{
               fontSize: 13,
-              fontFamily: 'IBM Plex Mono, monospace',
+              fontFamily: 'Commit Mono, monospace',
               minimap: { enabled: false },
               scrollBeyondLastLine: false,
               tabSize: 4,

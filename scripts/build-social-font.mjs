@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const input = 'public/fonts/space-grotesk-latin-400-normal.woff'
+const input = 'public/fonts/inter-latin-400-normal.woff'
 const output = 'lib/metadata/social-font.generated.ts'
 const data = readFileSync(input)
 if (data.subarray(0, 4).toString() !== 'wOFF') throw new Error('Expected the licensed WOFF1 social font.')

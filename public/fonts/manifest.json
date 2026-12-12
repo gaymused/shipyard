@@ -70,6 +70,36 @@
     "file": "space-grotesk-latin-400-normal.woff",
     "source": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/files/space-grotesk-latin-400-normal.woff",
     "bytes": 17004,
-    "usage": "Open Graph and Twitter image rendering"
+    "usage": "Retained legacy asset; social images use Inter."
+  },
+  {
+    "family": "Inter",
+    "file": "inter-latin-variable.woff2",
+    "source": "https://thirdweb.com/_next/static/media/e4af272ccee01ff0-s.p.woff2",
+    "weight": "100 900",
+    "style": "normal",
+    "usage": "Interface, excluding the original hero heading",
+    "bytes": 48432,
+    "sha256": "c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4"
+  },
+  {
+    "family": "Inter",
+    "file": "inter-latin-400-normal.woff",
+    "source": "https://unpkg.com/@fontsource/inter@5.2.8/files/inter-latin-400-normal.woff",
+    "weight": 400,
+    "style": "normal",
+    "usage": "Open Graph and Twitter image rendering",
+    "bytes": 30696,
+    "sha256": "e20fa0b4fd2dd26e4d14b3ac3cc922509c3a63fa5e910e90c614544aa042dd45"
+  },
+  {
+    "family": "Commit Mono",
+    "file": "commit-mono-regular.woff2",
+    "source": "https://framerusercontent.com/assets/fcCqFWu2T9H8JPuRtdoHAuD9u8.woff2",
+    "weight": 400,
+    "style": "normal",
+    "usage": "Code and technical labels",
+    "bytes": 48044,
+    "sha256": "fa423d5e345474d846bea0464ed841fe2b339372ecc9663c90ff3d73345f4cb5"
   }
 ]

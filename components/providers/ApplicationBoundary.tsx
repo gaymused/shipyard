@@ -20,7 +20,9 @@ export function ApplicationBoundary({
     pathname === '/blog' ||
     pathname.startsWith('/blog/') ||
     pathname === '/privacy' ||
-    pathname === '/terms'
+    pathname === '/terms' ||
+    pathname === '/help' ||
+    pathname === '/status'
   return standalone ? (
     <main id="app-main">{children}</main>
   ) : (

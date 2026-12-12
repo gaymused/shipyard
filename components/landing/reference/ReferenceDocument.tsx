@@ -61,7 +61,7 @@ export default function ReferenceDocument() {
 
       <dialog id="menuOverlay" aria-label="Navigation">
         <button type="button" id="menuClose" aria-label="Close navigation">
-          CLOSE ×
+          Close navigation ×
         </button>
         <div id="menuLinks">
           <NavLinks mobile />
@@ -197,7 +197,7 @@ export default function ReferenceDocument() {
 
         <ProductScreens />
 
-        <section id="research" className="sec-pad" aria-label="Research highlights">
+        <section id="research" className="sec-pad" aria-label="Guides">
           <div className="wrap research-grid">
             <div className="research-left" id="resLeft" data-reveal={true}>
               <ResearchIntro />
@@ -208,7 +208,7 @@ export default function ReferenceDocument() {
           </div>
         </section>
 
-        <section id="access" className="sec-cta sec-pad" aria-label="Request access">
+        <section id="access" className="sec-cta sec-pad" aria-label="Open a contract">
           <div className="wrap cta-grid">
             <div className="cta-left" id="ctaLeft" data-reveal={true}>
               <AccessIntro />

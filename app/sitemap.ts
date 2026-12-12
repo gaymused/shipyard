@@ -13,6 +13,8 @@ const INDEXABLE_PATHS = [
   '/terms',
   '/privacy',
   '/blog',
+  '/help',
+  '/status',
 ] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -7,6 +7,24 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Updated product typography to Inter and technical text to Commit Mono while
+  preserving the original hero heading fonts. Added grouped icon navigation,
+  a collapsible desktop sidebar, and an accessible mobile navigation sheet.
+- Replaced appearance selectors with icon controls, corrected landing dropdown
+  contrast, removed scroll-linked hero text movement, and connected capability
+  links to the corresponding application workflows.
+- Refreshed the landing footer, application previews, and shared page styling.
+
+### Added
+
+- Live GenLayer testnet activity in the landing chart, using a verified window
+  of consecutive blocks from the shared Clarke and Bradbury settlement chain.
+  The chart includes freshness, failure states, and an accessible block table.
+- Help and Status pages for onboarding, recovery guidance, environment checks,
+  and registry coverage. These changes remain local pending release approval.
+
 ### Fixed
 
 - Corrected local preview origin handling when Next binds to all interfaces.

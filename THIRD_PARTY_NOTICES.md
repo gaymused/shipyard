@@ -1,5 +1,17 @@
 # Third-party notices
 
+## Product typography
+
+Inter is used for the interface and social images. The hero heading retains
+Space Grotesk and Instrument Serif, with their existing font licenses. Commit Mono is used for code
+and selected technical labels. Both are distributed under the SIL Open Font
+License 1.1. Copyright and license texts are included in
+[`public/fonts/inter-OFL.txt`](public/fonts/inter-OFL.txt) and
+[`public/fonts/commit-mono-OFL.txt`](public/fonts/commit-mono-OFL.txt).
+
+The interface uses Lucide icons from the existing `lucide-react` dependency.
+Shipyard retains its own name, content, and application workflows.
+
 ## Reown AppKit
 
 Portions © 2025 Reown, Inc. All Rights Reserved

@@ -30,7 +30,7 @@ export const LANDING = {
     titleA: 'From idea',
     titleB: 'to action.',
     blurb:
-      'A place to discover, build, and interact with GenLayer contracts. The animated studies illustrate this page; their controls do not change your contracts or transactions.',
+      'Discover applications, prepare a contract, and follow its execution. Each workflow keeps the source, environment, and next action in view.',
     rows: [
       {
         num: '01',
@@ -43,6 +43,8 @@ export const LANDING = {
         preview: 'perceive',
         mode: 2,
         preset: 'perceive',
+        href: '/registry',
+        action: 'Discover contracts',
       },
       {
         num: '02',
@@ -55,6 +57,8 @@ export const LANDING = {
         preview: 'reason',
         mode: 0,
         preset: 'reason',
+        href: '/deploy',
+        action: 'Build a contract',
       },
       {
         num: '03',
@@ -67,6 +71,8 @@ export const LANDING = {
         preview: 'generate',
         mode: 3,
         preset: 'generate',
+        href: '#access',
+        action: 'Open a contract',
       },
       {
         num: '04',
@@ -79,6 +85,8 @@ export const LANDING = {
         preview: 'align',
         mode: 1,
         preset: 'align',
+        href: '/history',
+        action: 'View transactions',
       },
     ],
   },
@@ -93,14 +101,6 @@ export const LANDING = {
       ['COSTS', 'Reviewed'],
       ['OUTCOMES', 'Tracked'],
     ],
-    figure: {
-      caption: 'FIG. 1: AN ILLUSTRATIVE WORKFLOW, NOT LIVE ACTIVITY',
-      bars: [
-        { label: 'PREPARE', value: 33, lum: 0.95, sw: 'sw-ours' },
-        { label: 'REVIEW', value: 66, lum: 0.78, sw: 'sw-human' },
-        { label: 'FOLLOW', value: 100, lum: 0.6, sw: 'sw-moe' },
-      ],
-    },
     entries: [
       {
         key: 'fees',
@@ -111,7 +111,6 @@ export const LANDING = {
         tags: ['FEES', 'REVIEW', 'PROFILES'],
         abstract:
           'Protocol fee deposits fund execution. They are separate from GEN transferred to a contract and from wallet gas. Network defaults are not measurements of an arbitrary contract. A measured profile supplies allocations; the current network policy supplies prices.',
-        figure: true,
         bibtex:
           'https://docs.genlayer.com/developers/decentralized-applications/fee-profiling-and-estimation',
       },
@@ -166,25 +165,25 @@ export const LANDING = {
       'Discover, build, and interact with GenLayer Intelligent Contracts. Review what an action costs and follow its outcome.',
     columns: [
       {
-        title: 'EXPLORE',
+        title: 'RESOURCES',
         links: [
-          { label: 'Registry', href: '/registry' },
-          { label: 'Examples', href: '/templates' },
-          { label: 'Builders', href: '/builders' },
+          { label: 'Help and documentation', href: '/help' },
+          { label: 'Environment status', href: '/status' },
+          { label: 'Journal', href: '/blog' },
         ],
       },
       {
-        title: 'BUILD',
+        title: 'CONNECT',
         links: [
-          { label: 'Deploy a contract', href: '/deploy' },
-          { label: 'Compare environments', href: '/compare' },
-          { label: 'Transaction history', href: '/history' },
+          { label: 'Source code', href: 'https://github.com/gaymused/shipyard' },
+          { label: 'Report an issue', href: 'https://github.com/gaymused/shipyard/issues' },
+          { label: 'Agent integration', href: '/skills' },
         ],
       },
     ],
     status: 'BUILT ON GENLAYER',
     colophon:
-      'The visual direction follows the reference provided by the Shipyard owner. The field is rendered with a fragment shader, with a software fallback. Its controls and frame rate describe the graphics, not blockchain throughput or transaction progress.',
+      'Shipyard helps you understand an action before you approve it. Your wallet controls signatures. Public records show their source and environment, and unresolved outcomes remain visible.',
     legal: ['© 2026 SHIPYARD', 'YOUR WALLET. REVIEWED ACTIONS.'],
     top: 'BACK TO TOP ↑',
   },

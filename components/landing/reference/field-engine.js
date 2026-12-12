@@ -223,34 +223,6 @@ $$('.cap-preview').forEach(cv => {
     else
         item.visible = true;
 });
-/* ---------- research figure ---------- */
-const figCanvas = $('#figCanvas');
-const figCtx = figCanvas ? figCanvas.getContext('2d') : null;
-const FIG_BARS = (SITE.research.figure && SITE.research.figure.bars) || [];
-let figVisible = false, figProg = 0, figTarget = 0;
-if (figCanvas && HAS_IO && !REDUCED) {
-    new IntersectionObserver(en => { figVisible = en[0].isIntersecting; if (figVisible)
-        figTarget = 1; }, { threshold: 0.2 }).observe($('#figWrap'));
-}
-else if (figCanvas) {
-    figVisible = true;
-    figTarget = 1;
-}
-function figLum(x, y) {
-    if (y === 118)
-        return 0.9;
-    if (y === 30 || y === 59 || y === 88)
-        return (x % 6 < 3) ? 0.2 : 0.07;
-    for (let i = 0; i < FIG_BARS.length && i < 4; i++) {
-        const bx = 16 + i * 56;
-        if (x >= bx && x < bx + 44) {
-            const hgt = (FIG_BARS[i].value / 100) * 102 * figProg;
-            if (y > 118 - hgt && y < 118)
-                return FIG_BARS[i].lum;
-        }
-    }
-    return 0.07 + 0.05 * (1 - y / 132);
-}
 let previewT = 0;
 function drawPreviews() {
     if (document.hidden)
@@ -261,10 +233,7 @@ function drawPreviews() {
             return;
         p.ctx.putImageData(ditherImageData(p.ctx, (x, y) => p.fn(x, y, previewT), 112, 64, p.mode, {}), 0, 0);
     });
-    if (figVisible && figCtx) {
-        figProg = lerp(figProg, figTarget, REDUCED ? 1 : 0.12);
-        figCtx.putImageData(ditherImageData(figCtx, figLum, 240, 132, 2, {}), 0, 0);
-    }
+
 }
 if (REDUCED) drawPreviews();
 else setInterval(drawPreviews, 100);
@@ -548,9 +517,7 @@ function onScroll() {
         const y = scrollY;
         $('#navProgress').style.transform = 'scaleX(' + clamp01(y / docSpan) + ')';
         scrollU = clamp01(y / docSpan);
-        if (!REDUCED && y < innerHeight * 1.2) {
-            $('#heroLower').style.transform = 'translateY(' + (y * 0.16).toFixed(1) + 'px)';
-        }
+
     });
 }
 addEventListener('scroll', onScroll, { passive: true });
@@ -975,7 +942,7 @@ listen($('#btnExport'), 'click', () => {
         ctx.fillStyle = '#0b0b0a';
         ctx.fillRect(0, sh - bar, sw, bar);
         ctx.fillStyle = '#f2f0e9';
-        ctx.font = Math.round(bar * 0.34) + 'px "IBM Plex Mono", monospace';
+        ctx.font = Math.round(bar * 0.34) + 'px "Commit Mono", monospace';
         ctx.textBaseline = 'middle';
         const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
         ctx.fillText(SITE.brand + ' · FIELD 001 · ' + MODE_NAMES[state.mode] + ' · PX' + state.pixel + ' · SEED ' + state.seed + ' · ' + stamp, Math.round(bar * 0.5), sh - bar / 2);
@@ -1012,6 +979,7 @@ function onResize() {
     }
 }
 addEventListener('resize', () => {
+    if (MOBILE && innerWidth === cssW) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResize, 100);
 });

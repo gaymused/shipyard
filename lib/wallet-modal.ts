@@ -61,7 +61,7 @@ export async function walletModal(config: Config) {
           '--w3m-accent': getComputedStyle(document.documentElement)
             .getPropertyValue('--sy-text')
             .trim(),
-          '--w3m-font-family': '"Space Grotesk", sans-serif',
+          '--w3m-font-family': '"Inter", sans-serif',
           '--w3m-border-radius-master': '2px',
           '--w3m-z-index': 1000
         },

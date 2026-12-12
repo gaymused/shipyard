@@ -9,7 +9,7 @@ for (const path of ['ROADMAP.md', 'CLARKE-QUEST-PRD.md', 'skills/PLAN.md']) {
 const forbidden = /[\u2014\u2e3a\u2e3b]|\\u(?:2014|\{0*2014\})|&mdash;?|&#0*8212;?|&#x0*2014;?|\\0{0,2}2014(?:\s|$|["';}])/i
 const extensions = /\.(?:[cm]?jsx?|tsx?|jsonc?|md|txt|ya?ml|css|svg|sql|ps1|html|xml|py|sh|toml|ini|example)$/i
 const failures = []
-const retiredFont = /(?:font-family\s*:|fontFamily\s*:)[^\n]*(?:\bInter\b|Fira[ -]Code|JetBrains[ -]Mono)/i
+const retiredFont = /(?:font-family\s*:|fontFamily\s*:)[^\n]*(?:Space[ -]Grotesk|Instrument[ -]Serif|IBM[ -]Plex[ -]Mono|Fira[ -]Code|JetBrains[ -]Mono)/i
 for (const path of [...paths].sort()) {
   if ((!extensions.test(path) && !/(?:^|\/)(?:LICENSE|\.gitignore|\.nvmrc|\.editorconfig)$/.test(path)) || !existsSync(path)) continue
   const lines = readFileSync(path, 'utf8').split(/\r?\n/)
@@ -17,7 +17,9 @@ for (const path of [...paths].sort()) {
     // Detection expressions use escapes and are not rendered product copy.
     if (path === 'scripts/check-copy.mjs' && line.includes('const forbidden =')) return
     if (forbidden.test(line)) failures.push(`${path}:${index + 1}`)
-    if (/^(app|components|lib)\//.test(path) && retiredFont.test(line))
+    // The owner explicitly retained the original hero typefaces.
+    const approvedHeroFont = path === 'components/landing/reference/reference.css' && /^(?:@font-face \{ font-family: '(?:Space Grotesk|Instrument Serif)'|\.landing-reference \.hero-title(?: \.line-b)? \{)/.test(line)
+    if (/^(app|components|lib)\//.test(path) && retiredFont.test(line) && !approvedHeroFont)
       failures.push(`${path}:${index + 1} (retired font declaration)`)
   })
 }

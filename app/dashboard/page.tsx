@@ -36,14 +36,8 @@ export default function DashboardPage() {
   const pending = transactions.filter((item) => !isTerminalTransaction(item))
   return (
     <AppPage
-      eyebrow="WORKSPACE / OVERVIEW"
-      title={
-        <>
-          Your work,
-          <br />
-          <em>in view.</em>
-        </>
-      }
+      eyebrow="Workspace"
+      title="Overview"
       description="Discover an Intelligent Contract, review an action, and follow its outcome. Keep the details you need within reach."
       actions={
         <Link href="/registry" className="sy-button sy-button-primary">

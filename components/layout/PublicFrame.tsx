@@ -21,6 +21,8 @@ export default function PublicFrame({ children }: { children: ReactNode }) {
         </div>
       </header>
       <nav className="sy-public-navigation" aria-label="Information">
+        <Link href="/help">Help</Link>
+        <Link href="/status">Status</Link>
         <Link href="/blog">Journal</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>

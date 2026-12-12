@@ -18,7 +18,7 @@ export function createSocialImage(): ImageResponse {
           padding: '58px 68px',
           background: '#f2f0e9',
           color: '#0b0b0a',
-          fontFamily: 'Space Grotesk',
+          fontFamily: 'Inter',
         }}
       >
         <div
@@ -77,7 +77,7 @@ export function createSocialImage(): ImageResponse {
     ),
     {
       ...socialImageSize,
-      fonts: [{ name: 'Space Grotesk', data: socialFont, weight: 400, style: 'normal' }],
+      fonts: [{ name: 'Inter', data: socialFont, weight: 400, style: 'normal' }],
     }
   )
 }

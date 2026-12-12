@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { LANDING as S } from './content'
+import NetworkActivityChart from './NetworkActivityChart'
 
 export function NavLinks({ mobile = false }: { mobile?: boolean }) {
   const entries = mobile ? [{ id: 'hero', num: '00', label: 'The field' }, ...S.nav] : S.nav
@@ -57,9 +58,9 @@ export function Capabilities() {
                 <li key={spec}>{spec}</li>
               ))}
             </ul>
-            <button type="button" className="cap-apply" data-preset={row.preset}>
-              APPLY TO LIVE FIELD ↗
-            </button>
+            <a className="cap-action" href={row.href}>
+              {row.action} ↗
+            </a>
           </div>
         </div>
       </div>
@@ -134,25 +135,8 @@ export function Notes() {
         <div className="paper-abstract-clip">
           <div className="paper-abstract-in">
             <p>{entry.abstract}</p>
-            {entry.figure && (
-              <figure id="figWrap">
-                <canvas
-                  id="figCanvas"
-                  width={240}
-                  height={132}
-                  aria-label="Illustration of prepare, review, and follow stages"
-                />
-                <figcaption>{S.research.figure.caption}</figcaption>
-                <ul className="fig-legend">
-                  {S.research.figure.bars.map((bar) => (
-                    <li key={bar.label}>
-                      <i className={bar.sw} />
-                      {bar.label}
-                    </li>
-                  ))}
-                </ul>
-              </figure>
-            )}
+            {index === 0 && <NetworkActivityChart />}
+
           </div>
         </div>
       </div>
@@ -214,14 +198,13 @@ export function FooterGrid() {
         </div>
       ))}
       <div>
-        <h4>PROTOCOL</h4>
+        <h4>ABOUT SHIPYARD</h4>
         <p className="f-status">
           <i />
           {S.footer.status}
         </p>
-        <p id="footClock">--:--:-- UTC</p>
         <details className="colophon">
-          <summary>Colophon</summary>
+          <summary>Our approach</summary>
           <p>{S.footer.colophon}</p>
         </details>
       </div>
@@ -235,6 +218,8 @@ export function FooterLegal() {
       {S.footer.legal.map((line) => (
         <span key={line}>{line}</span>
       ))}
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
       <button type="button" id="topBtn">
         {S.footer.top}
       </button>

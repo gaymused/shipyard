@@ -12,6 +12,10 @@ The [runtime compatibility record](docs/GENLAYER_RUNTIME_COMPATIBILITY.md) expla
 the pinned executor, observed method-signature differences, and the distinction
 between schema acceptance and verified behavior.
 
+The [current design corrections](docs/DESIGN_CORRECTIONS_2026_12.md) describe the
+verified typography reference, application navigation, Help and Status pages,
+and local review scope. These changes remain subject to the publication hold.
+
 ## Current capabilities
 
 - Upload or paste bounded Python source, prepare an AI draft when the generation

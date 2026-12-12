@@ -16,6 +16,7 @@ import {
 import './globals.css'
 import './design-tokens.css'
 import '@/components/landing/reference/reference.css'
+import './product-design.css'
 
 const jsonLd = {
   '@context': 'https://schema.org',
