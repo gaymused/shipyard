@@ -14,4 +14,10 @@ describe('navigation bootstrap hydration compatibility', () => {
     const html = '<script type="application/ld+json">{"name":"Shipyard"}</script><script src="/app.js"></script><script>self.flight.push("params:")</script>'
     expect(finalizeDocumentBootstrap(html)).toBe(html)
   })
+  it('also removes the executed compatibility and completion bootstrap nodes', () => {
+    for (const payload of ['{compatibilityId:"release"}', '{initialCacheKind:"dynamic"}']) {
+      const source = `Object.assign(((self[Symbol.for("vinext.navigationRuntime")]??={bootstrap:{}}).bootstrap.rsc??={}),${payload})`
+      expect(finalizeDocumentBootstrap(`<script>${source}</script>`)).toContain(`${source};document.currentScript?.remove()`)
+    }
+  })
 })
