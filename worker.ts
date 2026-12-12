@@ -12,17 +12,8 @@ interface CronController {
 }
 
 const shipyardWorker = {
-  async fetch(request: Request, env: ShipyardEnv, ctx: WorkerContext) {
-    const response = await handler.fetch(request, env, ctx)
-    // Deliver complete document markup before React hydrates streamed boundaries.
-    // API, asset, and RSC responses retain their original streaming behavior.
-    if (response.headers.get('content-type')?.includes('text/html')) {
-      const body = await response.text()
-      const headers = new Headers(response.headers)
-      headers.delete('content-length')
-      return new Response(body, { status: response.status, statusText: response.statusText, headers })
-    }
-    return response
+  fetch(request: Request, env: ShipyardEnv, ctx: WorkerContext) {
+    return handler.fetch(request, env, ctx)
   },
 
   async scheduled(controller: CronController, env: ShipyardEnv, ctx: WorkerContext) {

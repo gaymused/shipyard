@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { headers } from 'next/headers'
 import { Toaster } from 'react-hot-toast'
 import { ThemeProvider, THEME_BOOTSTRAP } from '@/components/providers/ThemeProvider'
@@ -159,7 +160,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ThemeProvider>
-          <AnalyticsPageView />
+          <Suspense>
+            <AnalyticsPageView />
+          </Suspense>
           <ApplicationBoundary cookie={cookie}>{children}</ApplicationBoundary>
 
           <Toaster
