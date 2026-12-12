@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
 import { Suspense } from 'react'
-import { headers } from 'next/headers'
 import { Toaster } from 'react-hot-toast'
 import { ThemeProvider, THEME_BOOTSTRAP } from '@/components/providers/ThemeProvider'
 import { AnalyticsPageView } from '@/components/providers/AnalyticsPageView'
@@ -147,9 +146,7 @@ export const metadata: Metadata = {
   }
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const cookie = (await headers()).get('cookie')
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -166,7 +163,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Suspense>
             <AnalyticsPageView />
           </Suspense>
-          <ApplicationBoundary cookie={cookie}>{children}</ApplicationBoundary>
+          <ApplicationBoundary>{children}</ApplicationBoundary>
 
           <Toaster
             position="bottom-center"
