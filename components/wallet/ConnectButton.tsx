@@ -17,8 +17,11 @@ export function ConnectButton({ chainStatus: _chainStatus }: { chainStatus?: 'no
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   useEffect(() => {
-    if (open) dialog.current?.showModal()
-    else dialog.current?.close()
+    if (!open) { dialog.current?.close(); return }
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialog.current?.showModal()
+    return () => { document.body.style.overflow = overflow }
   }, [open])
   const address = connection.address
   const label = !mounted
@@ -71,17 +74,18 @@ export function ConnectButton({ chainStatus: _chainStatus }: { chainStatus?: 'no
       </button>
       <dialog
         ref={dialog}
-        className="transaction-review"
+        className="transaction-review sy-wallet-dialog"
         aria-labelledby={title}
         onCancel={() => setOpen(false)}
+        onClose={() => setOpen(false)}
       >
         <h2 id={title}>
           {mounted && connection.isConnected ? 'Connected wallet' : 'Wallet connection'}
         </h2>
         {mounted && connection.isConnected && (
           <>
-            <p className="break-all">{address}</p>
-            <p>{connection.connector?.name}</p>
+            <p className="sy-wallet-address">{address}</p>
+            <p className="sy-wallet-provider">{connection.connector?.name}</p>
             <button type="button" disabled={pending} onClick={() => void chooseWallet()}>
               Manage wallet
             </button>
