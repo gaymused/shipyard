@@ -9,6 +9,56 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Added private publisher workspaces, immutable source-bound releases, reviewed
+  application actions, saved deployments, collections, and private alerts.
+- Added decision receipts, bounded operations history and export, incident
+  updates, and signed webhook delivery with retries and idempotency.
+- Added resumable indexing of known deployment addresses with explicit coverage
+  limits, category and maintenance filters, and observed successful-write counts.
+- Added private community reports, publisher replies, and immutable report history.
+  Moderator resolution requires a separately assigned identity.
+- Added registered agent handoff with exact environment binding, bounded machine
+  schemas, and independent verification of supported Studio write transactions.
+- Added manual contract-NFT inspection that preserves unsupported results as
+  unavailable. Billing and unqualified campaign features remain disabled.
+- Made incomplete daily maintenance tasks fail the scheduled invocation, selected
+  the verified Cloudflare account explicitly, and documented operations and recovery.
+- Updated application metadata to describe discovery, use, publishing, and operations.
+- Preserved exact qualified example and applied migration bytes across Git
+  checkouts, with LF enforced for the generated template bundle.
+- Retired Inter and Fira Code declarations across owned application styles.
+  Shared typography now governs legacy utility classes and transaction controls;
+  social images use the same self-hosted Space Grotesk family as the app.
+- Made the operations dashboard, analytics, and bounded record-maintenance actions
+  public at the owner's request. Retired password login and retained independent
+  receipt admission, validation, and durable production rate limits.
+- Added bounded concurrent reconciliation with per-batch outcome counts and
+  isolation of failed observations. Added analytics hash-configuration epochs to
+  identify discontinuities without changing the configured salt or historical hashes.
+- Rebuilt the application around the approved reference design, shared navigation,
+  responsive layouts, and light, dark, and system appearance settings.
+- Added receipt-backed discovery, builder profiles, deployment history, manual
+  write-observation synchronization, and reviewed transaction archive import.
+- Applied additive evidence-record migrations with service-role access controls,
+  immutable source versions, and chain-specific transaction identities.
+- Updated all twenty example contracts for the pinned runtime, bounded inputs and
+  state, explicit authority, and accurate financial demonstration descriptions.
+- Added exact-source qualification records for schema checks, mock behavior, and
+  finalized constructor executions without implying complete behavior certification.
+- Added bounded authenticated AI generation, conservative spend reservation, and
+  isolated generated-test evaluation. Production generation remains budget-gated.
+- Reworked source editing and schema-based forms to preserve compatible inputs and
+  support runtime-authoritative positional and keyword arguments.
+- Restricted contract-wallet administration to explicit chain-and-address entries.
+- Updated the GenLayer SDK, framework, Worker build stack, and Node baseline.
+- Centralized environment identity and capability checks. Added Studio development
+  preview and configured Clarke support; disabled new Asimov transactions.
+- Replaced separate transaction paths with reviewed fees, durable browser records,
+  execution-aware finality, and capability-gated recovery controls.
+- Added strict schema-based arguments and environment-aware source cache migration.
+- Corrected faucet behavior and unsupported cost, speed, and availability claims.
+- Removed unsupported dash punctuation from owned source and added CI enforcement.
+- Guarded Cloudflare production builds and documented dependency and release gates.
 - Standardized repository contribution and commit conventions.
 - Updated public documentation and package metadata to match the current
   Shipyard product.

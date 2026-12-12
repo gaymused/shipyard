@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "network": "studionet",
+  "measuredAt": "2026-12-11T04:17:08Z",
+  "chainId": 61999,
+  "deploy": {
+    "leaderTimeunitsAllocation": "125",
+    "validatorTimeunitsAllocation": "250",
+    "executionBudgetPerRound": "98338437500000",
+    "totalMessageFees": "0",
+    "rotationsPerRound": "0"
+  },
+  "methods": {
+    "feed": {
+      "leaderTimeunitsAllocation": "125",
+      "validatorTimeunitsAllocation": "250",
+      "executionBudgetPerRound": "99022187500000",
+      "totalMessageFees": "0",
+      "rotationsPerRound": "0"
+    },
+    "play": {
+      "leaderTimeunitsAllocation": "125",
+      "validatorTimeunitsAllocation": "250",
+      "executionBudgetPerRound": "98856875000000",
+      "totalMessageFees": "0",
+      "rotationsPerRound": "0"
+    },
+    "rest": {
+      "leaderTimeunitsAllocation": "125",
+      "validatorTimeunitsAllocation": "250",
+      "executionBudgetPerRound": "98906875000000",
+      "totalMessageFees": "0",
+      "rotationsPerRound": "0"
+    }
+  },
+  "sourceHash": "0x0fc612563d3910817b2625b1ee2318d65b1809499560e3cf2faa8ebbe860b952",
+  "observationScope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+}

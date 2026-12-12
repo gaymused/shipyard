@@ -1,14 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { useAccount, useSignMessage } from 'wagmi'
+import { useConnection, useSignMessage } from 'wagmi'
 import { createSiweMessage } from 'viem/siwe'
 
 type Status = 'loading' | 'authenticated' | 'unauthenticated'
 
 // Client-side SIWE flow: fetch nonce -> build + sign message -> verify -> session.
 export function useSiweAuth() {
-  const { address, chainId, isConnected } = useAccount()
+  const { address, chainId, isConnected } = useConnection()
   const { signMessageAsync } = useSignMessage()
 
   const [status, setStatus] = useState<Status>('loading')
@@ -42,7 +42,9 @@ export function useSiweAuth() {
     setError(null)
     try {
       const nonceRes = await fetch('/api/auth/nonce')
-      const { nonce } = await nonceRes.json()
+      const challenge = await nonceRes.json()
+      if (!nonceRes.ok || typeof challenge.nonce !== 'string') throw new Error(challenge.error ?? 'A sign-in challenge could not be issued.')
+      const nonce = challenge.nonce
 
       const message = createSiweMessage({
         domain: window.location.host,
@@ -52,6 +54,8 @@ export function useSiweAuth() {
         version: '1',
         chainId: chainId ?? 1,
         nonce,
+        issuedAt: new Date(),
+        expirationTime: new Date(Date.now() + 600_000),
       })
 
       const signature = await signMessageAsync({ message })
@@ -76,7 +80,7 @@ export function useSiweAuth() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' })
     } catch {
-      // ignore — clear local state regardless
+      // ignore: clear local state regardless
     }
     setSessionAddress(null)
     setStatus('unauthenticated')

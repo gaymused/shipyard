@@ -4,63 +4,27 @@ description: Verify and publish a GenLayer Intelligent Contract's source on Ship
 allowed-tools: Read, WebFetch, Bash
 ---
 
-# Verify a contract's source on Shipyard
+# Match recorded deployment source
 
-Publish a contract's source so the registry shows it as **verified**, and optionally **attribute**
-it to the user's wallet. This is **gasless** — the only signature is an off-chain SIWE sign-in.
+Fetch `GET /api/verify?address=...&network=...&environmentId=...` for the exact
+recorded deployment. Source matching, proven deployer, runtime compatibility and
+security review are separate facts. Do not describe a source hash as a security
+certification or normalize meaningful Python string contents.
 
-> **Trust boundary.** Verify is **not** a chain transaction. Authenticity is proven by the
-> server comparing your source to the on-chain/deploy-tx code. The only auth is a **gasless SIWE
-> sign-in** (a `personal_sign` message, no gas). Attribution requires the **deployer's** wallet.
-> See [reference/trust-boundary.md](../../reference/trust-boundary.md).
+When the user requests source publication, register a version 2 handoff using
+`POST /api/handoff/requests`: `operation: "register"`, `v: 2`, and parameters
+containing `action: "verify"`, `network`, `address`, exact encoded `source`, and
+optional `deployTx`. Source uses LZString `compressToEncodedURIComponent`.
 
-## 1. Check current status (autonomous)
+Follow [reviewed wallet handoff](../../reference/wallet-handoff.md), present the
+returned clickable `reviewUrl`, and open that exact URL. The user initiates the
+operation. SIWE may request an authentication signature from their own wallet;
+source matching does not submit a chain transaction. Never request private keys,
+seed phrases or signing credentials. Source belongs in the registration body.
 
-```
-GET https://genshipyard.com/api/verify?address=<addr>&network=<id>
-```
-Returns `{ verified, deployer, source }`. If already `verified: true` with the right `deployer`,
-there's nothing to do.
-
-## 2. Verify (wallet popup, gasless)
-
-Go through the handoff ([reference/wallet-handoff.md](../../reference/wallet-handoff.md)) with
-`action=verify`:
-
-```
-https://genshipyard.com/handoff?action=verify&network=<id>&state=<token>&address=<contract>&source=<lz>[&deployTx=<hash>]&callback=http://127.0.0.1:<port>/cb
-```
-
-- `source` — the raw `.py`, LZString-encoded (`compressToEncodedURIComponent`; see the handoff
-  reference). Must match what's deployed, or authenticity fails.
-- `deployTx` *(optional)* — the deploy transaction hash. Provide it to let the **deployer's
-  wallet** claim attribution.
-- The page runs the SIWE sign-in **only if** there's no active session, then `POST /api/verify`.
-  The user approves a **sign-in message** (no gas). Result: `{ verified, attributed }`.
-
-**Always lead with the link (MUST):** output this URL as a clickable link first — every time,
-including any relaunch — never just say "the page is open." See *Presenting the handoff* in
-[reference/wallet-handoff.md](../../reference/wallet-handoff.md).
-
-## 3. Interpreting the result
-
-- `verified: true` — the source is authentic and now published.
-- `attributed: true` — the signed-in wallet equals the deployer, so the contract is credited to
-  it. `attributed: false` with `verified: true` is a **valid, graceful outcome**: anyone can
-  verify authenticity; only the deployer earns attribution.
-
-## Verify your result
-
-- Re-run step 1: `GET /api/verify` should now show `verified: true` (and `deployer` set when
-  attributed).
-- The contract's registry entry flips to verified (see [shipyard-registry](../shipyard-registry/SKILL.md)).
-
-## Anti-patterns
-
-| Don't | Do |
-|---|---|
-| Treat verify as an on-chain/gas tx | It's a gasless SIWE sign-in + server POST |
-| Submit source that differs from deployed | Authenticity compares against on-chain/deploy-tx code |
-| Expect attribution from a non-deployer wallet | Authenticity yes; attribution needs the deployer |
-| Ask for a private key/seed to "sign in" | Never — SIWE is a wallet popup the user approves |
-| Say "the page is open" without showing the URL | Always print the clickable handoff link first, every time. |
+Poll using the independent capability and validate the envelope's request ID and
+action. Re-read the server's exact-environment source evidence independently after
+completion. `verified: true` means a source match under the endpoint's evidence
+rules, not arbitrary contract correctness. Attribution requires confirmed deployment
+identity and the recorded deploying wallet. Matching source from another wallet
+must not create deployer credit. A transport result alone is not acceptance evidence.

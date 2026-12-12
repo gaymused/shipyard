@@ -5,7 +5,7 @@ Canonical-Site: https://genshipyard.com/
 LLM-Guide: https://genshipyard.com/llms.txt
 Robots-Policy: https://genshipyard.com/robots.txt
 Sitemap: https://genshipyard.com/sitemap.xml
-Source: https://github.com/luch91/shipyard
+Source: https://github.com/gaymused/shipyard
 
 Shipyard welcomes discovery and citation of its public, crawlable pages by
 search engines and AI retrieval systems. Access permissions are governed by

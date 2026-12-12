@@ -13,16 +13,22 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Audit (fail on high or critical)
+        run: npm audit --audit-level=high
+      - run: npm run check:copy
+      - run: npm run check:secrets
+      - run: node scripts/build-template-sources.mjs --check
+      - run: node scripts/build-social-font.mjs --check
+      - run: python3 -m unittest discover -s tests -p template_behavior.py -v
       - run: npm run lint
       - run: npm test
+      - run: npm run typecheck
       - run: npm run build
-      # Fail only on CRITICAL advisories. The repo currently carries known
-      # moderate/high transitive vulns in the wallet + eslint toolchains whose
-      # fixes require breaking major bumps (tracked separately), so gating on
-      # those would keep CI permanently red. Criticals are currently zero, so
-      # this catches any newly-introduced critical without blocking day to day.
-      - name: Audit (fail on critical)
-        run: npm audit --audit-level=critical
+      # Compile the same Workers artifact that is deployed by Wrangler. This is
+      # intentionally build-only: production deployment remains a manual,
+      # approval-gated operation.
+      - run: npm run build:vinext
+      - run: npx wrangler deploy --dry-run --config dist/server/wrangler.json

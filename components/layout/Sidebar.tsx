@@ -86,7 +86,7 @@ function NavItem({
   )
 }
 
-// ── Main Sidebar (desktop only — mobile uses BottomNav) ─────────────────────────
+// ── Main Sidebar (desktop only: mobile uses BottomNav) ─────────────────────────
 
 export default function Sidebar() {
   const pathname          = usePathname()
@@ -94,7 +94,7 @@ export default function Sidebar() {
   const [count, setCount] = useState(0)
   const { showNew, markSeen } = useNavNew()
 
-  // Read deployment count from localStorage only — no database
+  // Read deployment count from localStorage only: no database
   useEffect(() => {
     const loadCount = () => {
       try {
@@ -124,7 +124,7 @@ export default function Sidebar() {
   return (
     <aside
       className={clsx(
-        // Desktop only — collapsible. Mobile navigation is handled by BottomNav.
+        // Desktop only: collapsible. Mobile navigation is handled by BottomNav.
         'relative hidden shrink-0 flex-col border-r border-white/[0.06] sidebar-glow',
         'lg:flex lg:transition-all lg:duration-200',
         open ? 'lg:w-60' : 'lg:w-16'

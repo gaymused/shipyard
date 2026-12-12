@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "network": "studionet",
+  "measuredAt": "2026-12-11T04:17:08Z",
+  "chainId": 61999,
+  "deploy": {
+    "leaderTimeunitsAllocation": "125",
+    "validatorTimeunitsAllocation": "250",
+    "executionBudgetPerRound": "98311250000000",
+    "totalMessageFees": "0",
+    "rotationsPerRound": "0"
+  },
+  "methods": {
+    "contribute": {
+      "leaderTimeunitsAllocation": "125",
+      "validatorTimeunitsAllocation": "250",
+      "executionBudgetPerRound": "98286562500000",
+      "totalMessageFees": "0",
+      "rotationsPerRound": "0"
+    },
+    "finalize": {
+      "leaderTimeunitsAllocation": "125",
+      "validatorTimeunitsAllocation": "250",
+      "executionBudgetPerRound": "98285312500000",
+      "totalMessageFees": "0",
+      "rotationsPerRound": "0"
+    }
+  },
+  "sourceHash": "0xb23dc934a5424bbe118e2fc41a017855850eaf48d42f64a6fb5d0a72c47ad3d5",
+  "observationScope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+}

@@ -1,11 +1,11 @@
 import { getRedis } from './redis'
 
 // Shared fixed-window rate limiter. Uses Upstash Redis when configured so the
-// limit is GLOBAL across serverless instances; falls back to a per-instance
-// in-memory window when Redis is absent or errors — it must never hard-fail the
-// caller (matches the app's degrade-without-Redis contract).
+// limit is global across instances. Sensitive and cost-bearing callers request
+// durable enforcement and fail closed when Redis is unavailable. Best-effort
+// public telemetry may use the bounded per-instance fallback.
 
-export type RateResult = { allowed: boolean; remaining: number; retryAfter: number }
+export type RateResult = { allowed: boolean; remaining: number; retryAfter: number; unavailable?: boolean }
 
 const memory = new Map<string, { count: number; resetAt: number }>()
 
@@ -13,6 +13,10 @@ function memoryLimit(key: string, limit: number, windowSeconds: number): RateRes
   const now = Date.now()
   const entry = memory.get(key)
   if (!entry || now > entry.resetAt) {
+    if (memory.size >= 4096) {
+      for (const [storedKey, stored] of memory) if (stored.resetAt <= now) memory.delete(storedKey)
+      if (memory.size >= 4096) memory.delete(memory.keys().next().value!)
+    }
     memory.set(key, { count: 1, resetAt: now + windowSeconds * 1000 })
     return { allowed: true, remaining: limit - 1, retryAfter: windowSeconds }
   }
@@ -26,38 +30,39 @@ function memoryLimit(key: string, limit: number, windowSeconds: number): RateRes
 
 /**
  * Increment the counter for `key` and report whether it is within `limit` for the
- * current `windowSeconds` bucket. Fixed-window (one Redis INCR + first-hit EXPIRE).
+ * current window. Increment and expiry are one atomic Redis operation.
  */
 export async function rateLimit(
   key: string,
   limit: number,
-  windowSeconds: number
+  windowSeconds: number,
+  options: { requireDurable?: boolean } = {}
 ): Promise<RateResult> {
   const redis = getRedis()
-  if (!redis) return memoryLimit(key, limit, windowSeconds)
+  const unavailable = () => options.requireDurable ? { allowed: false, remaining: 0, retryAfter: 30, unavailable: true } : memoryLimit(key, limit, windowSeconds)
+  if (!redis) return unavailable()
   try {
     const redisKey = `ratelimit:${key}`
-    const count = await redis.incr(redisKey)
-    if (count === 1) await redis.expire(redisKey, windowSeconds)
-    let retryAfter = windowSeconds
-    if (count > limit) {
-      const ttl = await redis.ttl(redisKey)
-      if (ttl > 0) retryAfter = ttl
-    }
+    const result: unknown = await redis.eval(`local count = redis.call('INCR', KEYS[1]); local ttl = redis.call('TTL', KEYS[1]); if count == 1 or ttl < 0 then redis.call('EXPIRE', KEYS[1], ARGV[1]); ttl = tonumber(ARGV[1]); end; return {count, ttl}`, [redisKey], [windowSeconds])
+    if (!Array.isArray(result) || result.length !== 2) throw new Error('Invalid rate-limit response')
+    const [count, ttl] = result
+    if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(ttl)) throw new Error('Invalid rate-limit response')
+    const retryAfter = Math.max(1, ttl)
     return { allowed: count <= limit, remaining: Math.max(0, limit - count), retryAfter }
   } catch {
-    // Transient Redis failure — degrade to the in-memory window rather than 500.
-    return memoryLimit(key, limit, windowSeconds)
+    return unavailable()
   }
 }
 
 /**
- * The real client IP. On Vercel the edge appends the true client IP as the LAST
+ * The real client IP. Cloudflare supplies `CF-Connecting-IP`; on Vercel the edge appends the true client IP as the LAST
  * `x-forwarded-for` entry and mirrors it in `x-real-ip`, so neither is spoofable
- * by a client-supplied header — unlike the leftmost `x-forwarded-for` value, which
+ * by a client-supplied header: unlike the leftmost `x-forwarded-for` value, which
  * the client controls. Prefer `x-real-ip`, then the last forwarded entry.
  */
 export function getClientIp(req: Request): string {
+  const cloudflareIp = req.headers.get('cf-connecting-ip')?.trim()
+  if (cloudflareIp) return cloudflareIp
   const realIp = req.headers.get('x-real-ip')?.trim()
   if (realIp) return realIp
   const xff = req.headers.get('x-forwarded-for')

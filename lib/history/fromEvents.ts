@@ -1,8 +1,8 @@
 import type { DeploymentRecord, NetworkId } from '@/types'
 
-// Maps deployment_succeeded analytics rows onto the DeploymentRecord shape the
-// history UI already renders for localStorage entries, so server-synced and local
-// history merge without the client caring where a row came from.
+// Legacy analytics conversion retained for compatibility tests. Its inferred
+// fields are not confirmed deployment evidence. The live history route reads
+// receipt-backed records and never uses this formatter.
 
 export type DeploymentEventRow = {
   network?: string | null
@@ -17,7 +17,7 @@ const DEFAULT_CONTRACT_NAME = 'Contract'
 /**
  * Rows must arrive newest-first: the first occurrence of an address wins, so a
  * re-deploy to the same address keeps its latest record. Rows without an address
- * are dropped — there is nothing to link or interact with.
+ * are dropped: there is nothing to link or interact with.
  */
 export function deploymentsFromEvents(
   rows: DeploymentEventRow[],

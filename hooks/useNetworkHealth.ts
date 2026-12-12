@@ -1,46 +1,33 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { NetworkId } from '@/types'
-import { NETWORKS } from '@/lib/genlayer/networks'
+import { getAllNetworks } from '@/lib/genlayer/networks'
+import { verifyNetwork } from '@/lib/genlayer/capabilities'
 
 export type HealthStatus = 'loading' | 'up' | 'slow' | 'down'
-
-const SLOW_MS = 1500
-const TIMEOUT_MS = 5000
-
-async function ping(rpcUrl: string): Promise<HealthStatus> {
-  const t0 = Date.now()
-  try {
-    const res = await fetch(rpcUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_blockNumber', id: 1 }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
-    const data = await res.json()
-    if (!data.result) return 'down'
-    return Date.now() - t0 >= SLOW_MS ? 'slow' : 'up'
-  } catch {
-    return 'down'
-  }
-}
-
+const initial = () => Object.fromEntries(getAllNetworks().map(network => [network.id, network.writeEnabled ? 'loading' : 'down'])) as Record<NetworkId, HealthStatus>
 export function useNetworkHealth(): Record<NetworkId, HealthStatus> {
-  const [health, setHealth] = useState<Record<NetworkId, HealthStatus>>({
-    'testnet-bradbury': 'loading',
-    'testnet-asimov': 'loading',
-    studionet: 'loading',
-    localnet: 'loading',
-  })
-
+  const [health, setHealth] = useState(initial)
   useEffect(() => {
-    for (const id of Object.keys(NETWORKS) as NetworkId[]) {
-      ping(NETWORKS[id].rpcUrl).then((status) =>
-        setHealth((prev) => ({ ...prev, [id]: status }))
-      )
+    const controller = new AbortController()
+    let running = false
+    async function refresh() {
+      if (running) return
+      running = true
+      try {
+      await Promise.all(getAllNetworks().filter(network => network.writeEnabled).map(async network => {
+        const started = Date.now()
+        let status: HealthStatus
+        try { await verifyNetwork(network.id, controller.signal); status = Date.now() - started > 2000 ? 'slow' : 'up' }
+        catch { status = 'down' }
+        if (!controller.signal.aborted) setHealth(previous => ({ ...previous, [network.id]: status }))
+      }))
+      } finally { running = false }
     }
+    void refresh()
+    const timer = setInterval(() => void refresh(), 60_000)
+    return () => { clearInterval(timer); controller.abort() }
   }, [])
-
   return health
 }

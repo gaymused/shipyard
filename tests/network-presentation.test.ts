@@ -1,24 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import {
-  getAllNetworks,
-  getLiveNetworks,
-  TOTAL_NETWORK_COUNT,
-  UPCOMING_NETWORKS,
-} from '../lib/genlayer/networks'
+import { DEFAULT_NETWORK, getSelectableNetworks, getRegistryNetworks, isNetworkId, NETWORKS, TOTAL_NETWORK_COUNT } from '@/lib/genlayer/networks'
 
-describe('network presentation model', () => {
-  it('keeps four selectable targets including Localnet', () => {
-    expect(getAllNetworks().map((network) => network.id)).toEqual([
-      'testnet-bradbury',
-      'testnet-asimov',
-      'studionet',
-      'localnet',
-    ])
+describe('environment registry', () => {
+  it('retains historical Asimov without offering new deployments', () => {
+    expect(NETWORKS['testnet-asimov'].status).toBe('retired')
+    expect(getSelectableNetworks().some(network => network.id === 'testnet-asimov')).toBe(false)
+    expect(getRegistryNetworks().some(network => network.id === 'testnet-asimov')).toBe(true)
   })
-
-  it('counts Clarke as the fifth product network without making it selectable', () => {
-    expect(getLiveNetworks()).toHaveLength(3)
-    expect(UPCOMING_NETWORKS.map((network) => network.id)).toEqual(['testnet-clarke'])
-    expect(TOTAL_NETWORK_COUNT).toBe(5)
+  it('keeps separate deployment identities for shared wallet chains', () => {
+    expect(NETWORKS['testnet-clarke'].chainId).toBe(NETWORKS['testnet-bradbury'].chainId)
+    expect(NETWORKS['testnet-clarke'].deploymentId).not.toBe(NETWORKS['testnet-bradbury'].deploymentId)
+    expect(NETWORKS['testnet-clarke'].addressManager).not.toBe(NETWORKS['testnet-bradbury'].addressManager)
+  })
+  it('uses explicit preview identity and excludes unconfigured targets from supported counts', () => {
+    expect(DEFAULT_NETWORK).toBe('studionet')
+    expect(NETWORKS['studio-dev'].chainId).toBe(61997)
+    expect(NETWORKS.studionet.chainId).toBe(61999)
+    expect(TOTAL_NETWORK_COUNT).toBe(getSelectableNetworks().length)
+    expect(getSelectableNetworks().every(network => Boolean(network.rpcUrl))).toBe(true)
+  })
+  it('rejects inherited property names as network identifiers', () => {
+    expect(isNetworkId('__proto__')).toBe(false)
+    expect(isNetworkId('constructor')).toBe(false)
+    expect(isNetworkId('studionet')).toBe(true)
   })
 })

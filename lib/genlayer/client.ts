@@ -1,119 +1,113 @@
+import { createClient } from 'genlayer-js'
+import type { CalldataEncodable, TransactionHash } from 'genlayer-js/types'
+import { getAddress, isAddress } from 'viem'
+import { resolveSdkChain } from './chains'
+import { asWalletProvider } from './provider'
+import { encodeSchemaInvocation } from './schema'
+import { readWithDeadline } from './deadline'
+import { decodeContractCode } from './code-bytes'
 import type { NetworkId } from '@/types'
 
-// ─── Type shims ───────────────────────────────────────────────────────────────
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type GenLayerClient = any
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type GenLayerChain = any
-
-// ─── Network → SDK chain mapping ─────────────────────────────────────────────
-
-async function getChain(networkId: NetworkId): Promise<GenLayerChain> {
-  const { chains } = await import('genlayer-js')
-  const map: Record<NetworkId, GenLayerChain> = {
-    'testnet-bradbury': chains.testnetBradbury,
-    'testnet-asimov': chains.testnetAsimov,
-    studionet: chains.studionet,
-    localnet: chains.localnet,
+type SdkClient = ReturnType<typeof createClient>
+export type GenLayerClient = SdkClient & {
+  getContractCodeBytes: (address: `0x${string}`) => Promise<Uint8Array>
+}
+function boundedReads(client: SdkClient): GenLayerClient {
+  return {
+    ...client,
+    getContractCodeBytes: (address) =>
+      readWithDeadline(async () => {
+        const request = client.request as (args: {
+          method: 'gen_getContractCode'
+          params: unknown[]
+        }) => Promise<unknown>
+        return decodeContractCode(
+          await request({
+            method: 'gen_getContractCode',
+            params: client.chain?.isStudio
+              ? [checkedAddress(address)]
+              : [{ address: checkedAddress(address) }]
+          })
+        )
+      }),
+    getContractCode: (address) =>
+      readWithDeadline(() => client.getContractCode(checkedAddress(address))),
+    getContractSchema: (address) =>
+      readWithDeadline(() => client.getContractSchema(checkedAddress(address))),
+    getContractSchemaForCode: (code) =>
+      readWithDeadline(() => client.getContractSchemaForCode(code)),
+    getTransaction: (args) => readWithDeadline(() => client.getTransaction(args)),
+    estimateTransactionFees: (args) => readWithDeadline(() => client.estimateTransactionFees(args)),
+    getCurrentFeePolicy: () => readWithDeadline(() => client.getCurrentFeePolicy())
   }
-  return map[networkId]
 }
-
-// ─── Client Factory ───────────────────────────────────────────────────────────
-
-/**
- * Read-only client — no signer. Use for balance checks and contract reads.
- */
-export async function createReadClient(networkId: NetworkId): Promise<GenLayerClient> {
-  const { createClient } = await import('genlayer-js')
-  const chain = await getChain(networkId)
-  return createClient({ chain })
+export function checkedAddress(value: string): `0x${string}` {
+  if (!isAddress(value)) throw new Error('Enter a valid contract or wallet address.')
+  return getAddress(value)
 }
-
-/**
- * Signer client backed by an EIP-1193 provider (e.g. MetaMask via wagmi connector).
- * Uses eth_sendTransaction so MetaMask shows a confirmation popup.
- * The wallet must already be on the correct chain before calling.
- */
+export function checkedHash(value: string): TransactionHash {
+  if (!/^0x[0-9a-f]{64}$/i.test(value))
+    throw new Error('Enter a valid 32-byte GenLayer transaction ID.')
+  return value as TransactionHash
+}
+export async function createReadClient(
+  networkId: NetworkId,
+  account?: string
+): Promise<GenLayerClient> {
+  return boundedReads(
+    createClient({
+      chain: await resolveSdkChain(networkId),
+      ...(account ? { account: checkedAddress(account) } : {})
+    })
+  )
+}
 export async function createSignerClientWithProvider(
   networkId: NetworkId,
   address: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  provider: any
+  provider: unknown
 ): Promise<GenLayerClient> {
-  const { createClient } = await import('genlayer-js')
-  const chain = await getChain(networkId)
-  return createClient({ chain, account: address as `0x${string}`, provider })
+  return boundedReads(
+    createClient({
+      chain: await resolveSdkChain(networkId),
+      account: checkedAddress(address),
+      provider: asWalletProvider(provider)
+    })
+  )
 }
-
-// ─── Convenience Wrappers ─────────────────────────────────────────────────────
-
 export async function readContractMethod(
   networkId: NetworkId,
   contractAddress: string,
   methodName: string,
-  args: unknown[] = []
+  args: CalldataEncodable[] = [],
+  account?: string,
+  kwargs: Record<string, CalldataEncodable> = {}
 ): Promise<unknown> {
-  const client = await createReadClient(networkId)
-  return client.readContract({
-    address: contractAddress as `0x${string}`,
-    functionName: methodName,
-    args: args as unknown[],
-  })
+  const client = await createReadClient(networkId, account)
+  const contract = checkedAddress(contractAddress)
+  const schema = await client.getContractSchema(contract)
+  if (!Object.hasOwn(schema.methods, methodName) || !schema.methods[methodName].readonly)
+    throw new Error('The selected method is not a public read method in the deployed schema.')
+  const encoded = encodeSchemaInvocation(args, kwargs, schema.methods[methodName])
+  return readWithDeadline(() =>
+    client.readContract({ address: contract, functionName: methodName, ...encoded })
+  )
 }
-
-export async function writeContractMethodWithProvider(
-  networkId: NetworkId,
-  address: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  provider: any,
-  contractAddress: string,
-  methodName: string,
-  args: unknown[] = [],
-  value: bigint = BigInt(0)
-): Promise<string> {
-  const client = await createSignerClientWithProvider(networkId, address, provider)
-  const hash = await client.writeContract({
-    address: contractAddress as `0x${string}`,
-    functionName: methodName,
-    args,
-    value,
-  })
-  return hash as string
-}
-
-// ─── Verification reads ───────────────────────────────────────────────────────
-
-/** The deployed contract's on-chain code (source) — used to verify authenticity. */
 export async function getOnChainCode(networkId: NetworkId, address: string): Promise<string> {
-  const client = await createReadClient(networkId)
-  return (await client.getContractCode(address as `0x${string}`)) as string
+  return (await createReadClient(networkId)).getContractCode(checkedAddress(address))
 }
-
-/**
- * Deployer + created-contract address for a deploy transaction — used to confirm
- * that the signed-in wallet actually deployed this contract (strict attribution).
- */
 export async function getDeployTx(
   networkId: NetworkId,
   hash: string
 ): Promise<{ from?: string; contractAddress?: string; isDeploy: boolean; code?: string }> {
-  const client = await createReadClient(networkId)
-  const tx = await client.getTransaction({ hash: hash as `0x${string}` })
-  // The tx shape differs across networks:
-  //  - Studio (studionet/localnet): info lives under tx.data (data.contract_code).
-  //  - Testnets (bradbury/asimov): decoded fields live under tx.txDataDecoded
-  //    ({ code, type: 'deploy', contractAddress }), and the deployer is tx.sender.
-  // Read both so attribution/verification work everywhere.
-  const data = tx?.data as { contract_code?: unknown } | undefined
-  const decoded = tx?.txDataDecoded as
-    | { type?: string; contractAddress?: string; code?: string }
-    | undefined
-  const codeFromData = typeof data?.contract_code === 'string' ? data.contract_code : undefined
+  const tx = await (await createReadClient(networkId)).getTransaction({ hash: checkedHash(hash) })
+  const decoded = tx.txDataDecoded
+  const deployed = decoded && 'contractAddress' in decoded ? decoded : undefined
   return {
-    from: (tx?.from_address ?? tx?.sender) as string | undefined,
-    contractAddress: (tx?.recipient ?? tx?.to_address ?? decoded?.contractAddress) as string | undefined,
-    isDeploy: !!data?.contract_code || decoded?.type === 'deploy',
-    code: decoded?.code ?? codeFromData,
+    from: tx.from_address ?? tx.sender,
+    contractAddress: deployed?.contractAddress ?? tx.recipient ?? tx.to_address,
+    isDeploy: Boolean(deployed || tx.data?.contract_code),
+    code:
+      deployed?.code ??
+      (typeof tx.data?.contract_code === 'string' ? tx.data.contract_code : undefined)
   }
 }

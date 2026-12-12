@@ -2,26 +2,20 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { headers } from 'next/headers'
 import { Toaster } from 'react-hot-toast'
-import Header from '@/components/layout/Header'
-import MobileTopBar from '@/components/layout/MobileTopBar'
-import Sidebar from '@/components/layout/Sidebar'
-import BottomNav from '@/components/layout/BottomNav'
-import AppMain from '@/components/layout/AppMain'
-import PoweredByGenLayer from '@/components/layout/PoweredByGenLayer'
+import { ThemeProvider, THEME_BOOTSTRAP } from '@/components/providers/ThemeProvider'
 import { AnalyticsPageView } from '@/components/providers/AnalyticsPageView'
-import { SidebarProvider } from '@/components/providers/SidebarContext'
-import { Web3Provider } from '@/components/providers/Web3Provider'
-import { SiweAuthProvider } from '@/components/providers/SiweAuthProvider'
+import { ApplicationBoundary } from '@/components/providers/ApplicationBoundary'
 import {
   absoluteUrl,
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
   SITE_NAME,
   SITE_URL,
-  SOCIAL_IMAGE_PATH,
+  SOCIAL_IMAGE_PATH
 } from '@/lib/metadata/site'
-import '@rainbow-me/rainbowkit/styles.css'
 import './globals.css'
+import './design-tokens.css'
+import '@/components/landing/reference/reference.css'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -32,8 +26,8 @@ const jsonLd = {
       name: SITE_NAME,
       url: SITE_URL,
       logo: absoluteUrl('/icon.svg'),
-      sameAs: ['https://github.com/luch91/shipyard'],
-      description: 'Browser-based deployment and management platform for GenLayer Intelligent Contracts',
+      sameAs: ['https://github.com/gaymused/shipyard'],
+      description: DEFAULT_DESCRIPTION
     },
     {
       '@type': 'WebSite',
@@ -42,7 +36,7 @@ const jsonLd = {
       name: SITE_NAME,
       description: DEFAULT_DESCRIPTION,
       publisher: { '@id': `${SITE_URL}/#organization` },
-      inLanguage: 'en',
+      inLanguage: 'en'
     },
     {
       '@type': 'WebApplication',
@@ -50,25 +44,26 @@ const jsonLd = {
       name: 'Shipyard',
       url: SITE_URL,
       description:
-        'No-CLI deployment platform for GenLayer Intelligent Contracts. Deploy to Bradbury, Asimov, Studionet, or Localnet directly from the browser, with Clarke coming soon.',
-      applicationCategory: 'DeveloperApplication',
+        'Discover and use GenLayer applications, save deployments, publish reviewed releases, and manage recorded operations.',
+      applicationCategory: 'ProductivityApplication',
       operatingSystem: 'Any',
-      browserRequirements: 'Requires a modern browser; wallet features require a compatible browser wallet.',
+      browserRequirements:
+        'Requires a modern browser; wallet features require a compatible browser wallet.',
       isPartOf: { '@id': `${SITE_URL}/#website` },
       publisher: { '@id': `${SITE_URL}/#organization` },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: [
-        'Browser-based Intelligent Contract deployment',
-        'No CLI required for hosted networks',
-        'Contract template library',
-        'Multi-network support (Bradbury, Asimov, Studionet, Localnet, with Clarke coming soon)',
-        'Network comparison deployment',
-        'On-chain contract registry',
-        'Contract interaction interface',
-        'Real-time deployment logs',
-      ],
-    },
-  ],
+        'Discovery with publisher categories and maintenance status',
+        'Reviewed application actions and wallet fee review',
+        'Private saved deployments, collections, and alerts',
+        'Private publisher workspaces and immutable source-bound releases',
+        'Intelligent Contract deployment and qualified template examples',
+        'Recorded transaction outcomes, decision receipts, and recovery guidance',
+        'Private community reports and publisher replies',
+        'Registered agent handoff bound to a consensus environment'
+      ]
+    }
+  ]
 }
 
 export const metadata: Metadata = {
@@ -76,29 +71,41 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: {
     default: DEFAULT_TITLE,
-    template: '%s — Shipyard',
+    template: '%s: Shipyard'
   },
   description: DEFAULT_DESCRIPTION,
-  keywords: ['GenLayer', 'Intelligent Contracts', 'smart contract deployment', 'Web3', 'Python smart contracts', 'testnet deployment'],
-  authors: [{ name: 'Shipyard contributors', url: 'https://github.com/luch91/shipyard/graphs/contributors' }],
+  keywords: [
+    'GenLayer',
+    'Intelligent Contracts',
+    'smart contract deployment',
+    'Web3',
+    'Python smart contracts',
+    'testnet deployment'
+  ],
+  authors: [
+    {
+      name: 'Shipyard contributors',
+      url: 'https://github.com/gaymused/shipyard/graphs/contributors'
+    }
+  ],
   creator: 'Shipyard contributors',
   publisher: SITE_NAME,
-  category: 'Developer tools',
+  category: 'Productivity',
   referrer: 'strict-origin-when-cross-origin',
   formatDetection: {
     telephone: false,
     address: false,
-    email: false,
+    email: false
   },
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    shortcut: ['/icon.svg'],
+    shortcut: ['/icon.svg']
   },
   alternates: {
     types: {
-      'application/rss+xml': absoluteUrl('/feed.xml'),
-    },
+      'application/rss+xml': absoluteUrl('/feed.xml')
+    }
   },
   robots: {
     index: true,
@@ -108,8 +115,8 @@ export const metadata: Metadata = {
       follow: true,
       'max-image-preview': 'large',
       'max-snippet': -1,
-      'max-video-preview': -1,
-    },
+      'max-video-preview': -1
+    }
   },
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
@@ -126,66 +133,56 @@ export const metadata: Metadata = {
         url: absoluteUrl(SOCIAL_IMAGE_PATH),
         width: 1200,
         height: 630,
-        alt: 'Shipyard — GenLayer Intelligent Contract deployment',
-      },
-    ],
+        alt: 'Shipyard: GenLayer Intelligent Contract deployment'
+      }
+    ]
   },
   twitter: {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: [absoluteUrl(SOCIAL_IMAGE_PATH)],
-  },
+    images: [absoluteUrl(SOCIAL_IMAGE_PATH)]
+  }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const cookie = headers().get('cookie')
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookie = (await headers()).get('cookie')
 
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-neutral-950 font-sans antialiased">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script id="shipyard-appearance" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
+      <body className="min-h-screen antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Web3Provider cookie={cookie}>
-        <SiweAuthProvider>
-        <SidebarProvider>
-        <Suspense><AnalyticsPageView /></Suspense>
-        <Header />
-        <MobileTopBar />
-        <div className="flex min-h-screen">
-          <Sidebar />
-          {/* Mobile padding clears BottomNav; the standalone admin shell omits both. */}
-          <AppMain>{children}</AppMain>
-        </div>
+        <ThemeProvider>
+          <Suspense>
+            <AnalyticsPageView />
+          </Suspense>
+          <ApplicationBoundary cookie={cookie}>{children}</ApplicationBoundary>
 
-        {/* Mobile bottom navigation — hidden on lg where the Sidebar is shown */}
-        <BottomNav />
-
-        <PoweredByGenLayer />
-
-        <Toaster
-          position="bottom-center"
-          toastOptions={{
-            style: {
-              background: '#171717',
-              color: '#e5e5e5',
-              border: '1px solid #262626',
-              fontFamily: 'Syne, sans-serif',
-              fontSize: '13px',
-            },
-            success: {
-              iconTheme: { primary: '#34d399', secondary: '#171717' },
-            },
-            error: {
-              iconTheme: { primary: '#f87171', secondary: '#171717' },
-            },
-          }}
-        />
-        </SidebarProvider>
-        </SiweAuthProvider>
-        </Web3Provider>
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              style: {
+                background: 'var(--sy-surface)',
+                color: 'var(--sy-text)',
+                border: '1px solid var(--sy-line)',
+                fontFamily: 'var(--sy-font)',
+                fontSize: '13px'
+              },
+              success: {
+                iconTheme: { primary: 'var(--sy-text)', secondary: 'var(--sy-bg)' }
+              },
+              error: {
+                iconTheme: { primary: 'var(--sy-signal)', secondary: 'var(--sy-bg)' }
+              }
+            }}
+          />
+        </ThemeProvider>
       </body>
     </html>
   )

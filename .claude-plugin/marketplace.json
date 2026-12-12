@@ -5,7 +5,7 @@
     "url": "https://genshipyard.com"
   },
   "metadata": {
-    "description": "Shipyard skills — deploy, discover, interact with, and verify GenLayer Intelligent Contracts straight from your CLI."
+    "description": "Shipyard skills: deploy, discover, interact with, and verify GenLayer Intelligent Contracts straight from your CLI."
   },
   "plugins": [
     {

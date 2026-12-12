@@ -42,7 +42,7 @@ describe('public discovery resources', () => {
     const data = manifest()
 
     expect(data.id).toBe('/')
-    expect(data.start_url).toBe('/')
+    expect(data.start_url).toBe('/dashboard')
     expect(data.scope).toBe('/')
     expect(data.name).toContain('Shipyard')
     expect(data.icons).toEqual(

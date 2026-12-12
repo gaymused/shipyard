@@ -1,12 +1,7 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Fira Code — monospace */
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap');
-/* Inter — interface; Syne — brand display */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -21,13 +16,13 @@
 
   html {
     @apply bg-neutral-950 text-white;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--sy-font);
   }
 
   code,
   pre,
   .font-mono {
-    font-family: 'Fira Code', ui-monospace, monospace;
+    font-family: var(--sy-mono);
   }
 
   /* Custom scrollbar */
@@ -131,7 +126,7 @@
 
 /* ─── Shipyard App Glass System ─────────────────────────────────────────────── */
 
-/* Glass card — applied via Card.tsx, replaces flat neutral-900 */
+/* Glass card: applied via Card.tsx, replaces flat neutral-900 */
 .glass-card {
   background: var(--shipyard-surface);
   border: 1px solid var(--shipyard-border);
@@ -143,20 +138,20 @@
   border-color: var(--shipyard-border-strong);
 }
 
-/* Emerald glass — for active/selected/highlighted states */
+/* Emerald glass: for active/selected/highlighted states */
 .glass-card-emerald {
   border-color: rgba(52, 211, 153, 0.2);
   background: #101814;
   box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.06);
 }
 
-/* Glass input — subtle depth on form fields */
+/* Glass input: subtle depth on form fields */
 .glass-input {
   background: #0c100d;
   border: 1px solid var(--shipyard-border);
   border-radius: 6px;
   color: #ffffff;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--sy-mono);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -182,7 +177,7 @@
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
 }
 
-/* Step badge — deploy page step labels (01 / 02 / 03) */
+/* Step badge: deploy page step labels (01 / 02 / 03) */
 .step-badge {
   display: inline-flex;
   align-items: center;
@@ -193,9 +188,42 @@
   border-radius: 6px;
   background: rgba(52, 211, 153, 0.08);
   border: 1px solid rgba(52, 211, 153, 0.2);
-  font-family: 'Fira Code', monospace;
+  font-family: var(--sy-mono);
   font-size: 10px;
   font-weight: 700;
   color: #34d399;
   flex-shrink: 0;
 }
+/* Transaction components remain independent of the scheduled application redesign. */
+.transaction-review, .transaction-panel {
+  --transaction-surface: #171717;
+  --transaction-text: #f5f5f5;
+  --transaction-border: #525252;
+  background: var(--transaction-surface);
+  color: var(--transaction-text);
+  border: 1px solid var(--transaction-border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  font-family: var(--sy-font);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.transaction-review { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.transaction-review::backdrop { background: rgb(0 0 0 / 55%); }
+.transaction-review h2, .transaction-panel h2 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.75rem; }
+.transaction-review p, .transaction-panel p { margin: 0.75rem 0; }
+.transaction-review label { display: block; font-weight: 600; margin-top: 1rem; }
+.transaction-review select, .transaction-review input { width: 100%; margin: 0.5rem 0; padding: 0.5rem; background: var(--transaction-surface); color: var(--transaction-text); border: 1px solid var(--transaction-border); border-radius: 4px; }
+.transaction-facts { margin: 0.75rem 0; }
+.transaction-facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--transaction-border); }
+.transaction-facts dt, .transaction-facts dd { overflow-wrap: anywhere; }
+.transaction-facts dd { text-align: right; }
+.transaction-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.transaction-actions button { padding: 0.5rem 0.875rem; border: 1px solid var(--transaction-border); border-radius: 4px; font-weight: 600; }
+.transaction-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+.transaction-review :focus-visible, .transaction-panel :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-color-scheme: light) {
+  .transaction-review, .transaction-panel { --transaction-surface: #fff; --transaction-text: #171717; --transaction-border: #d4d4d4; }
+}
+[data-theme="light"] .transaction-review, [data-theme="light"] .transaction-panel { --transaction-surface: #fff; --transaction-text: #171717; --transaction-border: #d4d4d4; }
+[data-theme="dark"] .transaction-review, [data-theme="dark"] .transaction-panel { --transaction-surface: #171717; --transaction-text: #f5f5f5; --transaction-border: #525252; }

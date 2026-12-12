@@ -8,7 +8,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   resolve: {
-    alias: { '@': rootDir },
+    alias: { '@': rootDir, 'server-only': path.join(rootDir, 'tests/fixtures/server-only.ts') },
   },
   test: {
     environment: 'node',

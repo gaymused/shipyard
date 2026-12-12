@@ -1,7 +1,7 @@
 // Startup environment diagnostic. Runs once at server boot via instrumentation.ts.
 //
 // It does NOT throw. Supabase, Redis, OpenRouter, analytics, CRON, and
-// WalletConnect are all optional by design — the app degrades gracefully without
+// WalletConnect are all optional by design: the app degrades gracefully without
 // them (see lib/redis.ts, lib/supabase/server.ts, etc.), so a hard boot failure
 // would be wrong. Instead we log a one-time summary so a misconfigured deploy is
 // obvious in the server logs rather than surfacing later as a runtime 500 or a
@@ -20,9 +20,8 @@ const ENV_VARS: EnvVar[] = [
   { name: 'UPSTASH_REDIS_REST_URL', required: false, note: 'rate limits fall back to per-instance memory; handoff relay disabled' },
   { name: 'UPSTASH_REDIS_REST_TOKEN', required: false, note: 'rate limits fall back to per-instance memory; handoff relay disabled' },
   { name: 'OPENROUTER_API_KEY', required: false, note: 'AI contract generation returns 500' },
-  { name: 'ANALYTICS_SALT', required: false, note: 'wallet hashing fails closed — events store no wallet attribution' },
+  { name: 'ANALYTICS_SALT', required: false, note: 'wallet hashing fails closed: events store no wallet attribution' },
   { name: 'CRON_SECRET', required: false, note: 'analytics rollup cron is unavailable (401)' },
-  { name: 'ADMIN_PASSWORD', required: false, note: 'password login for /admin disabled; use an admin wallet' },
   { name: 'NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID', required: false, note: 'WalletConnect (mobile / QR) disabled; injected wallets still work' },
 ]
 
@@ -32,7 +31,7 @@ export function checkEnv(): void {
 
   for (const v of ENV_VARS) {
     if (!process.env[v.name]?.trim()) {
-      ;(v.required ? missingRequired : missingOptional).push(`${v.name} — ${v.note}`)
+      ;(v.required ? missingRequired : missingOptional).push(`${v.name}: ${v.note}`)
     }
   }
 

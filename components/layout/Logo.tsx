@@ -2,7 +2,7 @@ import Link from 'next/link'
 import clsx from 'clsx'
 
 // Single source of truth for the Shipyard brand lockup so the Header, Sidebar,
-// and Footer can never drift apart. `showMark` toggles the icon.svg badge — the
+// and Footer can never drift apart. `showMark` toggles the icon.svg badge: the
 // Sidebar uses the wordmark only.
 export default function Logo({
   showMark = true,

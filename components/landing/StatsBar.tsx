@@ -41,7 +41,7 @@ function StatCounter({ target }: CounterProps) {
 
 const STATS = [
   { target: 20, label: 'Templates' },
-  { target: TOTAL_NETWORK_COUNT, label: 'Networks' },
+  { target: TOTAL_NETWORK_COUNT, label: 'Configured environments' },
   { target: 0,  label: 'CLI Required' },
 ]
 

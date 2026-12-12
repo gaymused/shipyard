@@ -1,4 +1,4 @@
--- Shipyard — initial schema (PRD §8)
+-- Shipyard: initial schema (PRD §8)
 -- RLS is enabled on every table. There are intentionally NO permissive policies:
 -- all access goes through server-side Route Handlers using the service-role key
 -- (which bypasses RLS). This is a secure deny-by-default for any anon/client access.

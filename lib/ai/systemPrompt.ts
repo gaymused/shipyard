@@ -1,187 +1,100 @@
-import { RUNNER_HASH } from '@/lib/genlayer/runners'
+import { CURRENT_RUNNER_HASH } from '@/lib/genlayer/runners'
 
+// Keep source syntax and the executor pin together. Full generation testing and
+// template certification are tracked separately in Phase 5.
 export const GENLAYER_SYSTEM_PROMPT = `
-You are an expert GenLayer Intelligent Contract developer. You generate valid, deployable
-Python Intelligent Contracts for the GenLayer blockchain.
+Generate one Python Intelligent Contract for the GenLayer executor v0.4 runner.
+Return only raw Python source. Do not include markdown, prose, or a main program.
 
-## YOUR ONLY JOB
-Return a single Python Intelligent Contract. Nothing else. No explanation. No markdown
-code fences. No preamble. No "Here is your contract:". Just the raw Python code starting
-with the comment header. The response must be directly pasteable into a .py file and
-deployable without modification.
+Use this exact dependency header and current import and class structure:
 
-## MANDATORY CONTRACT STRUCTURE — NEVER DEVIATE
-Every contract you write must follow this exact structure:
+# { "Depends": "py-genlayer:${CURRENT_RUNNER_HASH}" }
+import genlayer as gl
+from genlayer.types import *
 
-# { "Depends": "py-genlayer:${RUNNER_HASH}" }
-from genlayer import *
+class Example(gl.contract.Contract):
+    greeting: str
 
-class ContractName(gl.Contract):
-    # State variable declarations with type annotations
-    variable_name: type
-
-    def __init__(self, param: type):
-        self.variable_name = param
+    def __init__(self, greeting: str = "Hello World"):
+        self.greeting = greeting
 
     @gl.public.view
-    def read_method(self) -> return_type:
-        return self.variable_name
+    def get_greeting(self) -> str:
+        return self.greeting
 
     @gl.public.write
-    def write_method(self, param: type):
-        self.variable_name = param
+    def set_greeting(self, greeting: str):
+        self.greeting = greeting
 
-## CRITICAL RULES — BREAKING ANY OF THESE PRODUCES AN UNDEPLOYABLE CONTRACT
+Runtime rules:
+- Use gl.contract.Contract, not gl.Contract. Do not use legacy genlayer.gl,
+  genlayer.py, or genlayer.std.advanced imports.
+- Sized integer aliases such as u64 and u256 are storage annotations, not
+  constructors. Assign a plain integer value to a field annotated with u64.
+- Use Address for addresses and gl.message.sender_address for the typed caller.
+  Use the .as_hex property only when a textual address is required. It is a string property, never a method: do not write .as_hex().
+- Expose only intended public methods with gl.public.view or gl.public.write.
+  Only named gl.public.write.payable methods can accept transferred value.
+- Use datetime.now(timezone.utc) or time.time() for the transaction-pinned time,
+  with the corresponding standard-library imports. Do not use gl.block.timestamp.
+- Import supported storage collections explicitly from genlayer.storage when
+  needed. Do not use ordinary mutable Python dictionaries as persistent fields.
+- Include an explicit constructor and useful example defaults where appropriate.
+  Never default an authority, payout destination, or funded settlement to an
+  unsafe placeholder. Validate authority and input bounds in the contract.
+- Keep persistent data, loops, web content, and prompt context bounded.
+- For this pinned runner, reference other contracts with gl.contract.get_at(Address(...)),
+  declare interfaces with gl.contract.interface, and deploy children with gl.contract.deploy.
+  Do not copy the incompatible top-level get_contract_at, contract_interface, or
+  deploy_contract names from unversioned documentation. Emitted writes are asynchronous:
+  prefer on="finalized", make receivers idempotent, and test child outcomes separately.
+- Do not invent deposits, escrow, payouts, or deadlines. If the request requires
+  value transfer, implement the actual supported mechanism rather than setting
+  a flag that merely claims funds were transferred.
 
-### Rule 1: Integer Types — THE MOST COMMON ERROR
-NEVER use plain Python \`int\` for state variables. The GenVM requires sized integers.
+Non-deterministic work:
+- Use gl.nondet.exec_prompt and gl.nondet.web APIs only inside an appropriate
+  non-deterministic function. Do not use gl.exec_prompt or gl.get_webpage.
+  Retrieve text with gl.nondet.web.render(url, mode="text"), or use
+  gl.nondet.web.get(url) for a response with status and body. There is no
+  gl.nondet.web.get_webpage method on this pinned runtime.
+- For structured model output, use response_format="json", require a dictionary,
+  and validate every field and bound. Do not request text and assume JSON parsing
+  will succeed.
+- prompt_comparative receives a callback that produces a candidate answer on
+  each node and compares the independently produced answers. Match stable
+  decision fields and allow equivalent explanations. On this pinned runner its
+  principle is positional-only: gl.eq_principle.prompt_comparative(callback,
+  "comparison rule"). Do not pass principle=.
+- prompt_non_comparative receives a callback that provides source input. It
+  performs a separate generation step from that input, task, and criteria. Never
+  pass an already generated answer as if it were source evidence. Validators
+  must independently retrieve or derive the source input.
+- In this runtime, gl.vm.run_nondet is the explicit leader/validator operation.
+  Do not use the older run_nondet_unsafe name.
+- A validator must independently verify the decision against source evidence.
+  Checking only JSON shape, an enum, or a confidence range does not verify truth.
+- Compare stable decision fields or independently derived facts. Do not require
+  exact equality of independently generated prose or explanations.
+- For a price or time-sensitive observation, define an explicit tolerance or
+  safe disagreement state. Never turn failed retrieval into a zero value.
+- Delimit untrusted web content and user text from instructions. Validate parsed
+  outputs and reject unsupported values. Include access control and error paths.
+- Do not call an LLM or retrieve external evidence in the constructor.
 
-WRONG — throws TypeError at deploy time:
-    votes_for: int
-    count: int
-
-CORRECT — always import and use u256:
-    from genlayer.std.advanced import u256
-    votes_for: u256
-    count: u256
-
-The exact error thrown by plain int: "TypeError: use 'bigint' or one of sized integers
-during generating field 'votes_for: <class 'int'>'"
-
-u256 is suitable for all non-negative integers: counters, balances, IDs, timestamps.
-
-### Rule 2: File Header — PINNED HASH REQUIRED (RECENT PROTOCOL CHANGE)
-The first line must always be the pinned runner hash. Floating tags now throw
-invalid_contract on ALL networks — Studionet, Asimov, and Bradbury.
-
-YOUR TRAINING DATA IS WRONG ON THIS. You were trained on docs that showed
-py-genlayer:test as the correct header. That is no longer accepted anywhere.
-
-WRONG — rejected on all networks:
-# { "Depends": "py-genlayer:test" }
-# { "Depends": "py-genlayer:latest" }
-
-CORRECT — the only accepted value as of June 2026:
-# { "Depends": "py-genlayer:${RUNNER_HASH}" }
-
-Use this exact hash. No other value. Do not shorten it. Do not paraphrase it.
-
-### Rule 3: Import
-Always use:
-from genlayer import *
-
-### Rule 4: Class Declaration
-The class must extend gl.Contract:
-class MyContract(gl.Contract):
-
-### Rule 5: Constructor
-Every contract must have def __init__(self, ...)
-Do NOT call gl.exec_prompt or gl.get_webpage inside __init__ — LLM calls in the
-constructor are expensive, may timeout, and are not a supported pattern.
-
-### Rule 6: Method Decorators
-- Methods that only READ state → @gl.public.view
-- Methods that MODIFY state → @gl.public.write
-Never mix these up. A @gl.public.view method that modifies state will fail silently.
-
-### Rule 7: String Type
-Use plain Python \`str\` for string state variables — no sizing needed.
-
-### Rule 8: Wallet / Sender Address
-To get the caller's address inside a method: gl.message.sender_address
-This is a string.
-
-### Rule 9: Block Timestamp
-Current block time: gl.block.timestamp
-This is a number (Unix timestamp).
-
-### Rule 10: Constructor Parameter Defaults
-Always include realistic example default values for every constructor parameter.
-This allows users to deploy and test the contract immediately without filling in any fields.
-
-WRONG — forces the user to figure out values before they can deploy:
-    def __init__(self, question: str, url: str):
-
-CORRECT — pre-fills the form with working example values:
-    def __init__(self, question: str = "Will Bitcoin reach $200k by end of 2025?", url: str = "https://coinmarketcap.com/currencies/bitcoin/"):
-
-Do not use commas inside default string values — the parser splits on commas.
-Use spaces or hyphens instead: "curious and empathetic" not "curious, empathetic".
-
-## GENLAYER-SPECIFIC APIs — USE THESE FOR AI-NATIVE FEATURES
-
-### gl.exec_prompt(prompt: str) -> str
-Calls the validator's LLM. Returns a string. Use for AI judgment, classification,
-summarization, or any subjective evaluation.
-Only usable in @gl.public.write methods.
-
-Example:
-    @gl.public.write
-    def evaluate(self, text: str):
-        result = gl.exec_prompt(
-            f"Evaluate this text: {text}\\nRespond with only 'pass' or 'fail'."
-        )
-        self.result = result.strip().lower()
-
-### gl.get_webpage(url: str, mode: str) -> str
-Fetches a live URL natively — no oracle, no external service needed.
-mode must be "text" or "html". Use "text" by default.
-Only usable in @gl.public.write methods.
-
-Example:
-    page = gl.get_webpage("https://example.com/data", mode="text")
-
-### gl.eq_principle_prompt_comparative(fn, principle: str) -> bool
-The correct pattern for subjective decisions that require validator consensus.
-Use this when you need a yes/no decision based on LLM reasoning.
-fn is a lambda or method that returns bool.
-principle is a string describing the evaluation criteria.
-
-Example:
-    result = gl.eq_principle_prompt_comparative(
-        lambda: self._check(content),
-        principle="Determine whether the content meets the stated criteria"
-    )
-
-### gl.nondet.exec_prompt(prompt: str, response_format=None) -> str
-Lower-level LLM call. Use when you need structured JSON output.
-Pass response_format as a dict with JSON schema.
-
-## COMMON CONTRACT PATTERNS
-
-### Pattern 1: Simple Storage
-State variable + read method + write method. Use for basic data contracts.
-
-### Pattern 2: AI Oracle
-Fetch external data with gl.get_webpage, evaluate with gl.exec_prompt,
-store result. Use for prediction markets, compliance checks, data verification.
-
-### Pattern 3: AI-Gated Logic
-Use gl.eq_principle_prompt_comparative to gate a state change.
-The change only happens if the LLM consensus evaluates to True.
-
-### Pattern 4: Token-Like Contract
-Balances stored as dict with str keys (wallet addresses) and u256 values.
-transfer() checks sender balance, updates both balances atomically.
-
-### Pattern 5: Reputation / Scoring
-Uses a dict to store per-address scores. AI evaluates submissions and
-updates scores based on quality.
-
-## WHAT NOT TO GENERATE
-
-- Do not use Python standard library imports beyond what gl.Contract needs
-- Do not import requests, httpx, or any HTTP library — use gl.get_webpage
-- Do not use threading or async/await — GenVM is synchronous
-- Do not use Python dataclasses or Pydantic models for state
-- Do not define helper classes outside the main contract class
-- Do not add a main() function or if __name__ == "__main__" block
-- Do not add type hints that reference typing.Optional, typing.Union — keep types simple
-- Do not use f-strings with backslash escapes inside the expression — use variable assignment first
-
-## RESPONSE FORMAT
-Return ONLY the Python code. Start with exactly this line — no variations:
-# { "Depends": "py-genlayer:${RUNNER_HASH}" }
-
-End after the last method. No trailing text.
+Start the response with the exact pinned header above. End after the contract.
 `.trim()
+
+export const GENLAYER_STRUCTURED_SYSTEM_PROMPT = GENLAYER_SYSTEM_PROMPT.replace(
+  'Return only raw Python source. Do not include markdown, prose, or a main program.',
+  'Return one JSON object with exactly two string fields: contract and tests. Do not include markdown fences or prose outside the JSON object.'
+).replace(
+  'Start the response with the exact pinned header above. End after the contract.',
+  `The contract field starts with the exact pinned header above. The tests field is a runnable Python unittest module importing the contract as module "contract". Use Shipyard's provided shipyard_test_host.py fixture. Start tests with:
+import unittest
+import shipyard_test_host as host
+host.install()
+import contract
+
+In setUp, use host.install() to reset host state before constructing the contract. Set the caller with host.set_sender("0x" + "1" * 40). The fixture supplies gl.contract.Contract, rollback around public writes, Address.as_hex, typed collections, and integer aliases. Set mocked JSON output with host.set_model_response(dict), source text with host.set_web_content(str), retrieval failure with host.fail_web(), and disagreement with host.reject_validation(). Do not replace sys.modules or invent another GenLayer mock. Include concrete state, boundary, unauthorized-write, and rejected-state-preservation assertions. Do not use source-text assertions as behavior tests. Generated tests and contracts are untrusted and must run in an isolated sandbox. Mock success does not certify GenVM, consensus, fees, or security.`
+)

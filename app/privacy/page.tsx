@@ -5,30 +5,26 @@ export const metadata: Metadata = createPageMetadata({
   title: 'Privacy Policy',
   description:
     'Privacy Policy for Shipyard, a browser-based deployment platform for GenLayer Intelligent Contracts.',
-  path: '/privacy',
+  path: '/privacy'
 })
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-mono text-sm font-semibold uppercase tracking-[0.08em] text-emerald-400">
-        {title}
-      </h2>
-      <div className="flex flex-col gap-3 text-sm leading-relaxed text-neutral-400">{children}</div>
+    <section>
+      <h2>{title}</h2>
+      <div>{children}</div>
     </section>
   )
 }
 
 export default function PrivacyPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-[Syne] text-3xl font-bold text-white">Privacy Policy</h1>
-      <p className="mt-2 font-mono text-xs text-neutral-500">Last updated: July 27, 2026</p>
-      <p className="mt-1 text-xs text-amber-400/80">
-        This policy describes the data that Shipyard processes through genshipyard.com.
-      </p>
+    <article className="sy-prose">
+      <h1>Privacy Policy</h1>
+      <p>Last updated: December 11, 2026</p>
+      <p>This policy describes the data that Shipyard processes through genshipyard.com.</p>
 
-      <div className="mt-10 flex flex-col gap-8">
+      <div>
         <Section title="1. Scope">
           <p>
             This policy applies to the Shipyard website and service at genshipyard.com. It describes
@@ -36,36 +32,50 @@ export default function PrivacyPage() {
             their own privacy policies.
           </p>
           <p>
-            Shipyard is an open-source project. The project repository is public. Do not post personal
-            data, private keys, seed phrases, or passwords in public issues or pull requests.
+            Shipyard is an open-source project. The project repository is public. Do not post
+            personal data, private keys, seed phrases, or passwords in public issues or pull
+            requests.
           </p>
         </Section>
 
         <Section title="2. Data You Provide">
-          <ul className="flex list-disc flex-col gap-1.5 pl-5">
+          <ul>
             <li>
-              <span className="text-neutral-300">Wallet data</span> when you connect a wallet or use
-              sign-in with Ethereum. The service receives your public wallet address and signature
-              request data. It does not receive your private key or seed phrase.
+              <span>Wallet data</span> when you connect a wallet or use sign-in with Ethereum. The
+              service receives your public wallet address and signature request data. It does not
+              receive your private key or seed phrase.
             </li>
             <li>
-              <span className="text-neutral-300">AI prompts</span> when you use contract generation.
-              The prompt and selected model are sent to OpenRouter through the Shipyard server.
+              <span>AI prompts</span> when you use contract generation. The prompt and selected
+              model are sent to OpenRouter through the Shipyard server.
             </li>
             <li>
-              <span className="text-neutral-300">Contract and transaction data</span> when you deploy,
-              verify, or publish a contract. This can include an address, network, source, template,
-              transaction hash, and deployment time.
+              <span>Contract and transaction data</span> when you deploy, verify, or publish a
+              contract. This can include an address, network, source, template, transaction hash,
+              and deployment time.
+            </li>
+            <li>
+              Workspace names, application descriptions, release documentation, membership wallet
+              addresses, and operational audit events when you maintain an application. Workspace
+              membership restricts access to project records; it does not make public blockchain
+              data private.
+            </li>
+            <li>
+              Registered agent requests when you use a review link. The bounded source and arguments
+              are stored in Redis for at most ten minutes, with separate review and polling
+              capabilities. Never include secrets in a request. An unclaimed request can be reviewed
+              again until it expires; a claimed request cannot be executed again through the same
+              registration.
             </li>
           </ul>
         </Section>
 
         <Section title="3. Data Stored In Your Browser">
           <p>Shipyard stores some data in browser storage:</p>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5">
+          <ul>
             <li>
-              Deployment history, including contract addresses, networks, names, and cached source
-              where the application saves it.
+              Transaction recovery records, contract references, imported archives, cached source,
+              and your appearance preference where the application saves them.
             </li>
             <li>A session identifier in sessionStorage for first-party analytics.</li>
             <li>Wallet connection state managed by the wallet and application libraries.</li>
@@ -80,35 +90,45 @@ export default function PrivacyPage() {
           <p>
             Sign-in with Ethereum uses first-party, httpOnly cookies. A short-lived nonce cookie
             supports sign-in. A session cookie supports a signed-in wallet session for up to seven
-            days. The admin area can use a separate signed admin session cookie for up to seven days.
+            days. The operations dashboard at /admin does not require sign-in.
           </p>
           <p>
-            The cookies use the secure flag in production and use the same-site policy. Shipyard does
-            not use advertising cookies.
+            The cookies use the secure flag in production and use the same-site policy. Shipyard
+            does not use advertising cookies.
           </p>
         </Section>
 
         <Section title="5. Analytics and Security Data">
           <p>
+            The operations dashboard and its analytics and supported record-maintenance APIs are
+            public. Anyone with the URL can view the reported events and aggregates and request
+            receipt-based reconciliation. Earlier records may contain fields collected under
+            previous versions. Salted wallet hashes are pseudonymous, not anonymous; the public
+            address search can associate a supplied address with its observation hash.
+          </p>
+          <p>
             Shipyard sends first-party event data for page views and feature events. An event can
-            include the event name, path, network, template, contract address, limited metadata, a
-            session identifier, and a user agent.
+            include an allowed event name, route pattern, network, template, bounded metadata, and a
+            browser session identifier. New analytics events exclude query strings, raw contract
+            addresses, user agents, prompts, source code, and arbitrary error text.
           </p>
           <p>
-            When a wallet address is included, the server hashes it with a server-side salt before it
-            stores the event. The raw wallet address is not stored in the analytics event record. If
-            the salt is not configured, the event has no wallet attribution.
+            When a signed-in session is present, the server derives its address from the session
+            cookie and hashes it with a server-side salt before storing the event. Client-supplied
+            address claims are not used for attribution. The raw wallet address is not stored in the
+            analytics event record. If the salt is not configured, the event has no wallet
+            attribution.
           </p>
           <p>
-            Selected API endpoints receive a client IP address for rate limiting and abuse prevention.
-            The application uses this value in rate-limit keys. The analytics event record does not
-            store the raw client IP address. Hosting and service providers may process IP addresses
-            in their own logs.
+            Selected API endpoints receive a client IP address for rate limiting and abuse
+            prevention. The application uses this value in rate-limit keys. The analytics event
+            record does not store the raw client IP address. Hosting and service providers may
+            process IP addresses in their own logs.
           </p>
         </Section>
 
         <Section title="6. Why We Process Data">
-          <ul className="flex list-disc flex-col gap-1.5 pl-5">
+          <ul>
             <li>to provide wallet sign-in and transaction features;</li>
             <li>to generate contracts when you request the AI feature;</li>
             <li>to show public contract and deployment information;</li>
@@ -121,17 +141,23 @@ export default function PrivacyPage() {
 
         <Section title="7. Service Providers">
           <p>Shipyard uses service providers to operate the application:</p>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5">
-            <li>Vercel for hosting and deployment;</li>
+          <ul>
+            <li>
+              Cloudflare for the configured production Worker, and Vercel where a deployment remains
+              configured;
+            </li>
             <li>Supabase for database storage when configured;</li>
             <li>Upstash Redis for rate limits and short-lived relay data when configured;</li>
             <li>OpenRouter for optional AI contract generation;</li>
-            <li>wallet providers and WalletConnect for wallet connection; and</li>
+            <li>
+              wallet providers, Reown AppKit, and WalletConnect for wallet discovery and connection;
+              and
+            </li>
             <li>GenLayer networks and RPC providers for blockchain operations.</li>
           </ul>
           <p>
-            Each provider processes data under its own terms and privacy policy. Review those policies
-            before you use the related feature.
+            Each provider processes data under its own terms and privacy policy. Review those
+            policies before you use the related feature.
           </p>
         </Section>
 
@@ -145,14 +171,70 @@ export default function PrivacyPage() {
 
         <Section title="9. Retention and Deletion">
           <p>
-            Browser data remains until you clear it or the application removes it. Server data remains
-            according to the configuration of Shipyard and its service providers. The current
-            application does not publish one fixed retention period for all server records.
+            Application concerns retain the reporting wallet, exact deployment, category, explanation,
+            status and immutable update history. These records are visible to the reporter, recorded
+            publisher and appointed moderators. They are not public analytics or proof of wrongdoing.
+            Withdrawal closes a report and preserves its history. No automatic report-history deletion
+            is configured. Do not submit secrets or private personal information in a report.
           </p>
           <p>
-            Contact the project through the repository for a privacy question or a request about data
-            held by the service. We may need information that identifies the relevant record. Do not
-            send private keys, passwords, or other sensitive information.
+            Private workspace incident reports can contain a title, description, severity, publisher
+            assignment, linked application or release, and recorded transaction evidence. Updates
+            and privileged workspace changes are retained in immutable history accessible to current
+            members. No automatic incident or audit-history deletion schedule is configured. History
+            export provides bounded files with explicit coverage; removing membership stops future
+            access and does not erase earlier reports or updates.
+          </p>
+          <p>
+            Workspace webhooks send selected release and recorded transaction facts to receivers
+            registered by a workspace publisher. Receiver URLs, selected events, and delivery
+            outcomes are visible to workspace members. Signing secrets are encrypted and shown in
+            plaintext only during creation. Delivery and attempt history is eligible for removal
+            after thirty days through scheduled cleanup. Removed receiver settings are eligible for
+            deletion after thirty days once their delivery history is removed. Pausing skips new
+            events; removing a receiver stops queued delivery and clears its encrypted secret.
+            Neither action recalls requests already in flight or data retained by a receiver.
+          </p>
+          <p>
+            Public decision receipts can retain transaction calldata, result bytes, transferred
+            value, and qualified aggregate fee settlement. At most eight distinct terminal receipt
+            snapshots are kept per transaction. They remain with the transaction record; no
+            automatic receipt deletion schedule is currently configured. Complete validator
+            receipts, reasoning, configuration, and contract storage snapshots are excluded.
+          </p>
+          <p>
+            Saved collections and watch preferences are associated with your signed-in wallet.
+            In-app alerts cover terminal transaction evidence recorded by Shipyard for watched
+            deployment identities. They are visible for ninety days, with a limit of five hundred
+            retained records per wallet and fifty new alerts per hour. Delivery-limit suppression is
+            counted and disclosed in the inbox. Older alert records are removed when new watched
+            observations are processed and by configured scheduled cleanup; scheduling is qualified
+            separately. Stopping a watch prevents future matching delivery and does not recall
+            existing alerts. These alerts are not email or webhook subscriptions.
+          </p>
+          <p>
+            Registered handoff payloads and capability records expire after at most ten minutes. On
+            completion, the stored request payload and review capability are removed; the public
+            result is removed when consumed or when the original expiry is reached. A review
+            capability may also remain in this tab’s session storage until the tab or its site data
+            is cleared.
+          </p>
+          <p>
+            Application releases and workspace audit entries are append only. They remain stored
+            until a documented retention or deletion process is applied. The current interface
+            exports recent records and does not offer self-service deletion of immutable release
+            history. Removing membership stops future access and does not delete earlier audit
+            entries or blockchain records.
+          </p>
+          <p>
+            Browser data remains until you clear it or the application removes it. Server data
+            remains according to the configuration of Shipyard and its service providers. The
+            current application does not publish one fixed retention period for all server records.
+          </p>
+          <p>
+            Contact the project through the repository for a privacy question or a request about
+            data held by the service. We may need information that identifies the relevant record.
+            Do not send private keys, passwords, or other sensitive information.
           </p>
         </Section>
 
@@ -163,40 +245,36 @@ export default function PrivacyPage() {
             private keys or seed phrases.
           </p>
           <p>
-            Privacy laws in your location may give you rights to access, correct, delete, restrict, or
-            object to some processing. The available rights and response requirements depend on the
-            applicable law and on the data involved.
+            Privacy laws in your location may give you rights to access, correct, delete, restrict,
+            or object to some processing. The available rights and response requirements depend on
+            the applicable law and on the data involved.
           </p>
         </Section>
 
         <Section title="11. Children">
           <p>
-            Shipyard is a developer tool. It is not directed to children. Do not use the service if
-            you are not allowed to use it under the law that applies to you.
+            Shipyard is an application for working with GenLayer contracts. It is not directed to
+            children. Do not use the service if you are not allowed to use it under the law that
+            applies to you.
           </p>
         </Section>
 
         <Section title="12. Changes">
           <p>
             We may update this policy when the service or its data practices change. The date above
-            shows when we last updated the policy. Review this page before you use the service after a
-            change.
+            shows when we last updated the policy. Review this page before you use the service after
+            a change.
           </p>
         </Section>
 
         <Section title="13. Contact">
-          <p>
-            Send privacy questions through the project repository:
-          </p>
-          <a
-            href="https://github.com/luch91/shipyard"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-emerald-400 hover:underline"
-          >
-            github.com/luch91/shipyard
+          <p>Send privacy questions through the project repository:</p>
+          <a href="https://github.com/gaymused/shipyard" target="_blank" rel="noopener noreferrer">
+            github.com/gaymused/shipyard
           </a>
-          <p>Do not post private keys, passwords, or other sensitive information in a public issue.</p>
+          <p>
+            Do not post private keys, passwords, or other sensitive information in a public issue.
+          </p>
         </Section>
       </div>
     </article>

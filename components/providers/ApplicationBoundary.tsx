@@ -1,0 +1,29 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { usePathname } from 'next/navigation'
+
+const ApplicationFrame = dynamic(() => import('./ApplicationFrame'))
+
+/** Public reading pages do not initialize wallets, signing, or application state.
+ * The application frame persists across application routes and owns its config. */
+export function ApplicationBoundary({
+  children,
+  cookie
+}: {
+  children: React.ReactNode
+  cookie?: string | null
+}) {
+  const pathname = usePathname() ?? '/'
+  const standalone =
+    pathname === '/' ||
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/') ||
+    pathname === '/privacy' ||
+    pathname === '/terms'
+  return standalone ? (
+    <main id="app-main">{children}</main>
+  ) : (
+    <ApplicationFrame cookie={cookie}>{children}</ApplicationFrame>
+  )
+}

@@ -2,12 +2,12 @@ import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { createPageMetadata } from '@/lib/metadata/site'
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { address: string }
-}): Metadata {
-  const address = params.address
+  params: Promise<{ address: string }>
+}): Promise<Metadata> {
+  const { address } = await params
   const shortAddress =
     address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address
 

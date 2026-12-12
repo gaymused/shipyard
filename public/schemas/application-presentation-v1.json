@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://genshipyard.com/schemas/application-presentation-v1.json",
+  "title": "Shipyard publisher application presentation version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "purpose",
+    "category",
+    "maintenance",
+    "maintenanceNote",
+    "actions"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "purpose": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "maintenance": {
+      "enum": [
+        "active",
+        "maintenance",
+        "retired"
+      ]
+    },
+    "maintenanceNote": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "label",
+          "description",
+          "readonly",
+          "inputs"
+        ],
+        "properties": {
+          "method": {
+            "type": "string",
+            "pattern": "^[A-Za-z_]\\w*$",
+            "maxLength": 100
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "label",
+                "help"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_]\\w*$",
+                  "maxLength": 100
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "help": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "example": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

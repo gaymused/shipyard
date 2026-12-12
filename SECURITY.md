@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately through
-[GitHub Security Advisories](https://github.com/luch91/shipyard/security/advisories/new).
+[GitHub Security Advisories](https://github.com/gaymused/shipyard/security/advisories/new).
 Do not include vulnerability details, credentials, wallet secrets, or exploit
 steps in a public issue.
 

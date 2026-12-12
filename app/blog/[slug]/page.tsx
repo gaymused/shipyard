@@ -12,7 +12,7 @@ import {
 import { absoluteUrl, createPageMetadata, SITE_NAME } from '@/lib/metadata/site'
 
 interface BlogPostPageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 const PILLAR_CONTEXT: Record<BlogPillar, string[]> = {
@@ -80,8 +80,8 @@ export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }))
 }
 
-export function generateMetadata({ params }: BlogPostPageProps): Metadata {
-  const post = getBlogPost(params.slug)
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const post = getBlogPost((await params).slug)
   if (!post) return {}
 
   const metadata = createPageMetadata({
@@ -102,8 +102,8 @@ export function generateMetadata({ params }: BlogPostPageProps): Metadata {
   }
 }
 
-export default function BlogPostPage({ params }: BlogPostPageProps) {
-  const post = getBlogPost(params.slug)
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const post = getBlogPost((await params).slug)
   if (!post) notFound()
 
   const articleUrl = absoluteUrl(`/blog/${post.slug}`)
@@ -137,50 +137,50 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
+    <article className="sy-prose">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       <Link
         href="/blog"
-        className="inline-flex min-h-10 items-center text-sm font-medium text-neutral-500 hover:text-emerald-300"
+
       >
-        <span aria-hidden="true" className="mr-2">
+        <span aria-hidden="true" >
           ←
         </span>
         All guides
       </Link>
 
-      <header className="mt-6 border-b border-white/[0.08] pb-8">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-400">
+      <header >
+        <p >
           {post.pillar}
         </p>
-        <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-5xl">
+        <h1 >
           {post.title}
         </h1>
       </header>
 
-      <p className="mt-10 text-lg leading-8 text-neutral-300">{post.answer}</p>
-      {contextualLinks.length > 0 && <p className="mt-4 text-base leading-8 text-neutral-400">
+      <p >{post.answer}</p>
+      {contextualLinks.length > 0 && <p >
           For the AI retrieval context, read{' '}
           <a
             href={contextualLinks[0].href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-400 underline decoration-emerald-400/30 underline-offset-4 hover:text-emerald-300"
+
           >
             {contextualLinks[0].title}
           </a>
           . This resource explains how machines assess related public signals.
         </p>}
 
-      <section className="mt-10" aria-labelledby="scope">
-        <h2 id="scope" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="scope">
+        <h2 id="scope" >
           Scope and decision boundary
         </h2>
-        <div className="mt-4 space-y-4 text-base leading-8 text-neutral-300">
+        <div >
           {PILLAR_CONTEXT[post.pillar].map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -194,11 +194,11 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
           </p>
           <p>
             This subject also connects to{' '}
-            <Link className="text-emerald-400 underline decoration-emerald-400/30 underline-offset-4 hover:text-emerald-300" href={`/blog/${relatedPosts[0].slug}`}>
+            <Link  href={`/blog/${relatedPosts[0].slug}`}>
               {relatedPosts[0].title}
             </Link>{' '}
             and{' '}
-            <Link className="text-emerald-400 underline decoration-emerald-400/30 underline-offset-4 hover:text-emerald-300" href={`/blog/${relatedPosts[1].slug}`}>
+            <Link  href={`/blog/${relatedPosts[1].slug}`}>
               {relatedPosts[1].title}
             </Link>. Read those guides together when the decision crosses trust,
             retrieval, or execution boundaries.
@@ -206,15 +206,15 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
       </section>
 
-      <section className="mt-10" aria-labelledby="key-points">
-        <h2 id="key-points" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="key-points">
+        <h2 id="key-points" >
           What changes in practice
         </h2>
-        <div className="mt-4 space-y-6 text-base leading-8 text-neutral-300">
+        <div >
           {post.keyPoints.map((point, index) => (
             <div key={point}>
-              <p className="text-neutral-200">{point}</p>
-              <p className="mt-2 text-neutral-400">
+              <p >{point}</p>
+              <p >
                 {index === 0
                   ? 'Treat this point as a design requirement. Record the input and the expected result before implementation.'
                   : index === 1
@@ -224,13 +224,13 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           ))}
         </div>
-        {contextualLinks.length > 1 && <p className="mt-5 text-base leading-8 text-neutral-400">
+        {contextualLinks.length > 1 && <p >
           SiteNexis provides more context in{' '}
           <a
             href={contextualLinks[1].href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-400 underline decoration-emerald-400/30 underline-offset-4 hover:text-emerald-300"
+
           >
             {contextualLinks[1].title}
           </a>
@@ -238,28 +238,28 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         </p>}
       </section>
 
-      <section className="mt-10" aria-labelledby="design-guidance">
-        <h2 id="design-guidance" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="design-guidance">
+        <h2 id="design-guidance" >
           Implementation in practice
         </h2>
-        <div className="mt-4 space-y-6 text-base leading-8 text-neutral-300">
+        <div >
           {post.guidance.map((item, index) => (
             <div key={item}>
               <p>{item}</p>
-              <p className="mt-2 text-neutral-500">
+              <p >
                   Document the owner, input, output, failure response, and test
                   evidence for this control.
               </p>
             </div>
           ))}
         </div>
-        {contextualLinks.length > 2 && <p className="mt-5 text-base leading-8 text-neutral-400">
+        {contextualLinks.length > 2 && <p >
           The guide{' '}
           <a
             href={contextualLinks[2].href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-400 underline decoration-emerald-400/30 underline-offset-4 hover:text-emerald-300"
+
           >
             {contextualLinks[2].title}
           </a>{' '}
@@ -269,28 +269,28 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
       </section>
 
       {example && (
-        <section className="mt-10" aria-labelledby="example-scenario">
-          <h2 id="example-scenario" className="text-2xl font-semibold text-neutral-100">
+        <section  aria-labelledby="example-scenario">
+          <h2 id="example-scenario" >
             {example.title}
           </h2>
-          <div className="mt-4 space-y-4 text-base leading-8 text-neutral-300">
+          <div >
             {example.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </section>
       )}
 
-      <section className="mt-10" aria-labelledby="verification-procedure">
-        <h2 id="verification-procedure" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="verification-procedure">
+        <h2 id="verification-procedure" >
           Verification procedure
         </h2>
-        <p className="mt-4 text-base leading-8 text-neutral-300">
+        <p >
           Use this procedure before deployment. Keep the test evidence with the
           contract version and network configuration.
         </p>
-        <ol className="mt-5 space-y-4">
+        <ol >
           {VERIFICATION_STEPS.map((step, index) => (
-            <li key={step} className="flex gap-4 text-base leading-7 text-neutral-300">
-              <span className="font-mono text-sm text-emerald-400">
+            <li key={step} >
+              <span >
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span>{step}</span>
@@ -299,19 +299,19 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         </ol>
       </section>
 
-      <section className="mt-10" aria-labelledby="design-review">
-        <h2 id="design-review" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="design-review">
+        <h2 id="design-review" >
           Design review questions
         </h2>
-        <p className="mt-4 text-base leading-8 text-neutral-300">
+        <p >
           A reviewer must answer these questions before the contract handles a
           high-impact decision.
         </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ul >
           {REVIEW_QUESTIONS.map((question) => (
             <li
               key={question}
-              className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4 text-sm leading-6 text-neutral-300"
+
             >
               {question}
             </li>
@@ -319,49 +319,49 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         </ul>
       </section>
 
-      <section className="mt-10" aria-labelledby="evidence-record">
-        <h2 id="evidence-record" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="evidence-record">
+        <h2 id="evidence-record" >
           Evidence record
         </h2>
-        <p className="mt-4 text-base leading-8 text-neutral-300">
+        <p >
           Keep enough evidence to reproduce the application decision. Do not
           store private input in a public contract record.
         </p>
-        <dl className="mt-5 divide-y divide-white/[0.06] rounded-lg border border-white/[0.07]">
+        <dl >
           {EVIDENCE_RECORD_FIELDS.map((field, index) => (
-            <div key={field} className="grid gap-1 p-4 sm:grid-cols-[8rem_1fr] sm:gap-4">
-              <dt className="font-mono text-xs uppercase tracking-wide text-neutral-600">
+            <div key={field} >
+              <dt >
                 Field {index + 1}
               </dt>
-              <dd className="text-sm leading-6 text-neutral-300">{field}</dd>
+              <dd >{field}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="mt-10" aria-labelledby="operations">
-        <h2 id="operations" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="operations">
+        <h2 id="operations" >
           Operational monitoring
         </h2>
-        <p className="mt-4 text-base leading-8 text-neutral-300">
+        <p >
           Deployment is not the end of verification. Monitor the complete
           decision path and investigate changes in behavior.
         </p>
-        <ul className="mt-5 space-y-3">
+        <ul >
           {OPERATIONAL_CHECKS.map((check) => (
-            <li key={check} className="flex gap-3 text-base leading-7 text-neutral-300">
-              <span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+            <li key={check} >
+              <span aria-hidden="true"  />
               <span>{check}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-10" aria-labelledby="release-criteria">
-        <h2 id="release-criteria" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="release-criteria">
+        <h2 id="release-criteria" >
           Release criteria
         </h2>
-        <div className="mt-4 space-y-4 text-base leading-8 text-neutral-300">
+        <div >
           <p>
             Release the contract only when the team can explain each input,
             validation rule, state change, failure response, and authority boundary.
@@ -381,27 +381,27 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
       </section>
 
-      <section className="mt-10" aria-labelledby="limits">
-        <h2 id="limits" className="text-2xl font-semibold text-neutral-100">
+      <section  aria-labelledby="limits">
+        <h2 id="limits" >
           Limits
         </h2>
-        <ul className="mt-4 space-y-3">
+        <ul >
           {post.limits.map((limit) => (
-            <li key={limit} className="flex gap-3 text-base leading-7 text-neutral-300">
-              <span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+            <li key={limit} >
+              <span aria-hidden="true"  />
               <span>{limit}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-8" aria-labelledby="primary-sources">
-        <h2 id="primary-sources" className="text-lg font-semibold text-neutral-100">
+      <section  aria-labelledby="primary-sources">
+        <h2 id="primary-sources" >
           Primary GenLayer sources
         </h2>
-        <ul className="mt-3 space-y-2">
+        <ul >
           {post.sources.map((source, index) => (
-            <li key={source.href} className="text-sm leading-7 text-neutral-400">
+            <li key={source.href} >
               {index === 0
                 ? 'Use the official '
                 : 'Compare the implementation with '}
@@ -409,7 +409,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
                 href={source.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-neutral-400 underline decoration-neutral-700 underline-offset-4 hover:text-neutral-200"
+
               >
                 {source.title}
               </a>
@@ -419,7 +419,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-sm leading-7 text-neutral-500">
+        <p >
           Check the source pages again before production deployment. Protocol,
           network, and software requirements can change.
         </p>

@@ -6,7 +6,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-white/[0.07] py-10">
-      {/* Top row: brand left, links right — single baseline */}
+      {/* Top row: brand left, links right: single baseline */}
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-between sm:gap-4">
         {/* Brand */}
         <Logo className="text-lg" />

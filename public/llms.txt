@@ -1,35 +1,39 @@
 # Shipyard
 
-> Shipyard is a browser-based deployment and management platform for GenLayer
-> Intelligent Contracts. Developers can upload or generate Python contracts,
-> configure constructor parameters, deploy them, inspect live logs, and interact
-> with deployed contracts without using a CLI.
+> Shipyard helps people discover, use, publish, and maintain GenLayer applications.
+> Users can open configured application actions without editing Python. Publishers
+> can maintain private workspaces, immutable releases, deployment evidence,
+> recorded operations, incidents, and decision receipts. Contract development,
+> templates, and reviewed wallet deployment remain supported workflows.
 
 Shipyard is open source and available at https://genshipyard.com. It supports
-four selectable environments: Testnet Bradbury, Testnet Asimov, Studionet, and
-Localnet. Testnet Clarke is represented as coming soon and is not selectable.
+Studionet, a separate Studio development preview, and compatible Localnet instances.
+Clarke and Bradbury require qualified Intelligent Contract node configuration.
+Asimov is retained for historical access, with new transactions disabled.
+Query /api/networks for the deployed catalog and availability.
 
 ## Primary resources
 
 - [Shipyard home](https://genshipyard.com/): Product overview and supported workflow.
 - [Deploy](https://genshipyard.com/deploy): Upload, generate, configure, and deploy an Intelligent Contract.
-- [Templates](https://genshipyard.com/templates): Ready-to-deploy Python Intelligent Contract examples.
+- [Templates](https://genshipyard.com/templates): Python Intelligent Contract examples requiring review and runtime checks.
 - [Contract registry](https://genshipyard.com/registry): Public contracts and recent verified activity.
 - [Builders](https://genshipyard.com/builders): Builder reputation and verified deployment profiles.
 - [Network comparison](https://genshipyard.com/compare): Compare contract deployment across supported testnets.
 - [Shipyard skills](https://genshipyard.com/skills): Agent-oriented deployment, discovery, interaction, and verification workflows.
 - [GenLayer Knowledge Center](https://genshipyard.com/blog): Technical guides about Intelligent Contracts, AI consensus, machine trust, and agent-ready applications.
-- [Source repository](https://github.com/luch91/shipyard): Application source and developer documentation.
+- [Source repository](https://github.com/gaymused/shipyard): Application source and developer documentation.
 
 ## Product facts
 
 - Intelligent Contracts are Python-based contracts for GenLayer.
 - Hosted targets do not require a local GenLayer stack.
 - Localnet requires a local GenLayer node at `localhost:4000`.
+- Fee deposits and transferred GEN are reviewed separately. Submitted IDs remain recoverable in the browser.
 - Wallet transactions are approved in the user's connected wallet.
 - Shipyard never requests or stores private keys or seed phrases.
 - Public wallet authentication uses SIWE.
-- The admin console uses a separate password session, with an optional allowlisted-wallet fallback.
+- The operations dashboard, analytics, and supported record-maintenance actions are public by owner choice. No password or wallet sign-in is required. Rate limits and independent receipt verification still apply.
 
 ## Discovery resources
 

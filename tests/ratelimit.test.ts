@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { getClientIp } from '@/lib/ratelimit'
 
 // getClientIp is what every rate limit keys on. If it can be spoofed, the limits
-// (incl. the OpenRouter cost cap) are meaningless — so its header handling is
+// (incl. the OpenRouter cost cap) are meaningless: so its header handling is
 // security-relevant, not cosmetic.
 
 function reqWith(headers: Record<string, string>): Request {
@@ -10,6 +10,13 @@ function reqWith(headers: Record<string, string>): Request {
 }
 
 describe('getClientIp', () => {
+  it('prefers the Cloudflare-authenticated connecting IP', () => {
+    expect(getClientIp(reqWith({
+      'cf-connecting-ip': '203.0.113.8',
+      'x-real-ip': '198.51.100.2',
+    }))).toBe('203.0.113.8')
+  })
+
   it('prefers x-real-ip', () => {
     expect(getClientIp(reqWith({ 'x-real-ip': '203.0.113.7' }))).toBe('203.0.113.7')
   })

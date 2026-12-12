@@ -33,7 +33,7 @@ const STEPS = [
     icon: Rocket,
     title: 'Deploy to any network',
     description:
-      'Choose Bradbury, Asimov, Studionet, or Localnet, with Clarke coming soon. One click deploys and streams live logs.',
+      'Select a compatible environment, review the fee quote, and approve the transaction in your wallet.',
   },
 ]
 
@@ -85,8 +85,8 @@ export default function HowItWorksSection() {
             stroke="#34d399"
             strokeWidth="1"
             strokeDasharray="6 4"
-            initial={{ pathLength: 0, opacity: 0 }}
-            whileInView={{ pathLength: 1, opacity: shouldReduce ? 0 : 0.4 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: shouldReduce ? 0 : 0.4 }}
             viewport={{ once: true }}
             transition={{ duration: 1.2, ease: 'easeInOut' }}
           />

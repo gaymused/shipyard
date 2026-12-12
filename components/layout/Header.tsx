@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import GithubIcon from '@/components/ui/GithubIcon'
-import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { ConnectButton } from '@/components/wallet/ConnectButton'
 import Logo from './Logo'
 
 export default function Header() {
@@ -30,7 +30,7 @@ export default function Header() {
           </Link>
 
           <a
-            href="https://github.com/luch91/shipyard"
+            href="https://github.com/gaymused/shipyard"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden items-center gap-1 text-sm font-medium text-neutral-400 transition-colors hover:text-white sm:flex"

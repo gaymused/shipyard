@@ -1,5 +1,6 @@
 # dependencies
 node_modules/
+.qualification/
 .pnp
 .pnp.js
 
@@ -42,3 +43,12 @@ skills/PLAN.md
 # Generated launch-video artifacts (/brag)
 brag-output/
 brag-output-*/
+/dist/
+.vinext/
+.cloudflare/
+.wrangler/
+.dev.vars*
+
+# Python qualification bytecode
+__pycache__/
+*.pyc

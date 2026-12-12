@@ -11,10 +11,9 @@ safe to deploy.
 4. Run the required checks:
 
    ```bash
-   npm run lint
-   npm test
-   npx tsc --noEmit
+   npm run check
    npm run build
+   npm run build:vinext
    ```
 
 5. Open a pull request using the repository template.
@@ -47,13 +46,37 @@ Examples:
 ```text
 feat(deploy): add Localnet target
 fix(admin): prevent mobile table overflow
-docs: document the five network environments
+docs: document environment readiness requirements
 chore(deps): update Supabase client
 ```
 
 Keep the subject under 72 characters where practical. Use the commit body to
 explain motivation, risk, or migration details. Do not mix unrelated changes
 in one commit.
+
+Use direct, professional language. Describe the behavior being changed, not the
+conversation that led to it. Avoid slogans, exaggerated claims, emojis, and
+unsupported promises. Review unpublished messages before publishing; do not
+rewrite published history as part of routine implementation work.
+
+## Product writing and interface work
+
+Use complete, concise sentences and consistent product terms. Distinguish a
+submitted transaction, successful execution, and final settlement. State unknown
+fees or availability explicitly rather than showing zero or claiming success.
+
+Owned source and rendered copy must not contain em-dash characters or their
+encoded equivalents. Rewrite the sentence using normal punctuation. Run
+`npm run check:copy` before submission. Preserve externally supplied source bytes
+and user content used as verification evidence.
+
+The interface is scheduled for a complete redesign. Keep transaction and data
+logic independent of components. New controls use neutral, opaque surfaces and
+accessible behavior in light and dark appearance. Do not add glass styling,
+decorative terminal chrome, bright accent palettes, or unnecessary motion.
+
+Runtime and network definitions come from the compatibility manifests. Do not
+duplicate a network list or enable writes based on chain ID alone.
 
 ## Pull requests
 
@@ -62,6 +85,8 @@ in one commit.
 - Describe user impact and testing evidence.
 - Call out environment, schema, security, or deployment changes explicitly.
 - Do not merge with failing required checks.
+- Run `npm run check:copy` and `npm run check:secrets`.
+- Build the Cloudflare artifact with `npm run build:vinext`.
 
 ## Security
 

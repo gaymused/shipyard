@@ -2,9 +2,11 @@
 
 import { useState } from 'react'
 import { Wallet } from 'lucide-react'
-import { useAccount } from 'wagmi'
-import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { useConnection } from 'wagmi'
+import { ConnectButton } from '@/components/wallet/ConnectButton'
 import { parseEther } from 'viem'
+import { orderedArgs } from '@/lib/genlayer/arguments'
+import TransactionStatus from '@/components/transactions/TransactionStatus'
 import type { ContractMethod } from '@/types'
 import { useWriteMethod } from '@/hooks/useContract'
 import Card from '@/components/ui/Card'
@@ -18,26 +20,16 @@ function WriteMethodCard({
   method: ContractMethod
   contractAddress: string
 }) {
-  const { execute, loading, txHash, error } = useWriteMethod(contractAddress, method.name)
-  const { isConnected } = useAccount()
+  const { execute, loading, txHash, error, transaction, reviewPanel } = useWriteMethod(contractAddress, method.name)
+  const { isConnected } = useConnection()
   const [args, setArgs] = useState<Record<string, string>>({})
   const [value, setValue] = useState('')
   const [valueError, setValueError] = useState<string | null>(null)
 
   const handleExecute = () => {
-    const argsArray = method.params.map((p) => {
-      const raw = args[p.name] ?? ''
-      switch (p.type) {
-        case 'int': return raw === '' ? 0 : parseInt(raw, 10)
-        case 'float': return raw === '' ? 0.0 : parseFloat(raw)
-        case 'bool': return raw === 'true' || raw === 'True' || raw === '1'
-        case 'list':
-        case 'dict':
-          try { return JSON.parse(raw || (p.type === 'list' ? '[]' : '{}')) }
-          catch { return p.type === 'list' ? [] : {} }
-        default: return raw
-      }
-    })
+    let argsArray
+    try { argsArray = orderedArgs(args, method.params); setValueError(null) }
+    catch (cause) { setValueError(cause instanceof Error ? cause.message : 'Invalid arguments.'); return }
     let valueWei = BigInt(0)
     if (method.payable) {
       try {
@@ -55,6 +47,8 @@ function WriteMethodCard({
 
   return (
     <Card>
+      {reviewPanel}
+      {transaction && <TransactionStatus transaction={transaction} />}
       <div className="mb-3 flex items-center gap-2">
         <span className="font-mono text-sm font-semibold text-white">{method.name}</span>
         <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[11px] text-amber-400">

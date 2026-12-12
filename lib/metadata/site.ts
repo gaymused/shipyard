@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 
 export const SITE_NAME = 'Shipyard'
 export const SITE_URL = 'https://genshipyard.com'
-export const DEFAULT_TITLE = 'Shipyard — Deploy Intelligent Contracts on GenLayer'
+export const DEFAULT_TITLE = 'Shipyard: Applications on GenLayer'
 export const DEFAULT_DESCRIPTION =
-  'Browser-based deployment platform for GenLayer Intelligent Contracts. Deploy to Bradbury, Asimov, Studionet, or Localnet, with Clarke coming soon.'
+  'Discover GenLayer contracts, inspect supported actions, review fees, and follow transaction outcomes with your own wallet.'
 export const SOCIAL_IMAGE_PATH = '/opengraph-image'
 
 export function absoluteUrl(path = '/'): string {
@@ -27,7 +27,7 @@ export function createPageMetadata({
   noIndex = false,
 }: PageMetadataOptions): Metadata {
   const canonical = absoluteUrl(path)
-  const socialTitle = absoluteTitle ? title : `${title} — ${SITE_NAME}`
+  const socialTitle = absoluteTitle ? title : `${title}: ${SITE_NAME}`
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -50,7 +50,7 @@ export function createPageMetadata({
           url: absoluteUrl(SOCIAL_IMAGE_PATH),
           width: 1200,
           height: 630,
-          alt: `${SITE_NAME} — GenLayer Intelligent Contract deployment`,
+          alt: `${SITE_NAME}: Intelligence, put to work`,
         },
       ],
     },

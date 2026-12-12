@@ -3,7 +3,6 @@
 import { ExternalLink } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Network, NetworkId } from '@/types'
-import { UPCOMING_NETWORKS } from '@/lib/genlayer/networks'
 import type { NETWORK_COLOR_CLASSES } from '@/lib/genlayer/networks'
 
 interface Props {
@@ -46,7 +45,7 @@ export default function NetworkStatus({ networks, colorClasses }: Props) {
           className="mt-3 font-semibold tracking-[-0.03em] text-white"
           style={{ fontSize: 'clamp(24px, 3vw, 36px)' }}
         >
-          Five networks. One platform.
+          Choose the right environment.
         </motion.h2>
       </motion.div>
 
@@ -77,29 +76,13 @@ export default function NetworkStatus({ networks, colorClasses }: Props) {
               <p className="text-xs leading-5 text-neutral-400">{network.description}</p>
               {!network.isLive && (
                 <span className="mt-3 inline-flex rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px] font-medium text-neutral-400">
-                  Local environment
+                  {network.status === 'retired' ? 'Historical access' : network.status === 'unavailable' ? 'Configuration required' : 'Local environment'}
                 </span>
               )}
             </motion.div>
           )
         })}
 
-        {UPCOMING_NETWORKS.map((network) => (
-          <motion.div
-            key={network.id}
-            variants={fadeUp}
-            className="relative rounded-lg border border-sky-500/15 bg-[#101411] px-4 py-4 opacity-75"
-          >
-            <div className="mb-2 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-sky-400 opacity-40" />
-              <span className="text-sm font-semibold text-sky-400">{network.name}</span>
-            </div>
-            <p className="mb-2.5 text-xs font-semibold leading-relaxed text-neutral-400">{network.description}</p>
-            <span className="rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold bg-sky-500/10 text-sky-400">
-              Coming Soon
-            </span>
-          </motion.div>
-        ))}
       </motion.div>
 
       {/* Faucet links */}
@@ -111,7 +94,7 @@ export default function NetworkStatus({ networks, colorClasses }: Props) {
           rel="noopener noreferrer"
           className="flex items-center gap-1 text-emerald-500 hover:text-emerald-400 hover:underline"
         >
-          Bradbury / Asimov Faucet
+          GenLayer testnet faucet
           <ExternalLink size={11} />
         </a>
         <a

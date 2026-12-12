@@ -1,0 +1,3140 @@
+{
+  "scope": "Exact-source schema, targeted host checks, observed constructors and method scenarios, and partial fee profiles. Untested branches and independent security review are not certified.",
+  "examples": {
+    "hello-world": {
+      "sourceHash": "0x3b4f449f1c6050b03d3ae4a1b81d20e47963a3fd9cdcd846f404518347bd6310",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:45:52.995Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:10.248Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0xf1d4bead2523b3daf7aee1bba01d9c5d8a7e4d56ebf40ba18cb96dee61575c48",
+        "address": "0x26CA5f247Be0A37C8d6722DEdaa73010659819cA",
+        "checkedAt": "2026-12-10T13:47:39.184Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0xf1d4bead2523b3daf7aee1bba01d9c5d8a7e4d56ebf40ba18cb96dee61575c48",
+          "address": "0x26CA5f247Be0A37C8d6722DEdaa73010659819cA",
+          "checkedAt": "2026-12-10T13:47:39.184Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x8e09a87cb81961510ed9473bc53895c8d67f4266bfaef484e267b5e09e55306d",
+          "address": "0x8C65f15d1BA3aD3716846D4DB303F9A308F7900F",
+          "checkedAt": "2026-12-10T22:26:02.098Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-long-greeting",
+            "method": "set_greeting",
+            "successful": false,
+            "transactionId": "0xcd49c1228c58bbad01947a772907321b87154595aca1961a2722734bb3463ae3",
+            "address": "0xfb8AE5e7D9d2877546B50d4Df415cC6313a43321",
+            "checkedAt": "2026-12-10T13:48:23.209Z"
+          },
+          {
+            "id": "replace-greeting",
+            "method": "set_greeting",
+            "successful": true,
+            "transactionId": "0xf7eff81ec28ea601ac41c04afd536efb0c241923c995eaf27b43d89ab642fcec",
+            "address": "0xfb8AE5e7D9d2877546B50d4Df415cC6313a43321",
+            "checkedAt": "2026-12-10T13:48:24.565Z"
+          },
+          {
+            "id": "accept-empty-greeting",
+            "method": "set_greeting",
+            "successful": true,
+            "transactionId": "0xaa74dc3499716909b31f2e0d0adab6e516ccf4fc6a4f85d4017983f6630c89c4",
+            "address": "0xfb8AE5e7D9d2877546B50d4Df415cC6313a43321",
+            "checkedAt": "2026-12-10T13:48:25.952Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-greeting",
+              "method": "set_greeting",
+              "successful": false,
+              "transactionId": "0xcd49c1228c58bbad01947a772907321b87154595aca1961a2722734bb3463ae3",
+              "address": "0xfb8AE5e7D9d2877546B50d4Df415cC6313a43321",
+              "checkedAt": "2026-12-10T13:48:23.209Z"
+            },
+            {
+              "id": "replace-greeting",
+              "method": "set_greeting",
+              "successful": true,
+              "transactionId": "0xf7eff81ec28ea601ac41c04afd536efb0c241923c995eaf27b43d89ab642fcec",
+              "address": "0xfb8AE5e7D9d2877546B50d4Df415cC6313a43321",
+              "checkedAt": "2026-12-10T13:48:24.565Z"
+            },
+            {
+              "id": "accept-empty-greeting",
+              "method": "set_greeting",
+              "successful": true,
+              "transactionId": "0xaa74dc3499716909b31f2e0d0adab6e516ccf4fc6a4f85d4017983f6630c89c4",
+              "address": "0xfb8AE5e7D9d2877546B50d4Df415cC6313a43321",
+              "checkedAt": "2026-12-10T13:48:25.952Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-greeting",
+              "method": "set_greeting",
+              "successful": false,
+              "transactionId": "0x483536760f49a7fe727272a0bb2ce6bad608531c804c9f161acc14ad4b9b098a",
+              "address": "0x4D1982225e78ae18B36860c15BC6a06Dd556c108",
+              "checkedAt": "2026-12-10T23:55:09.778Z"
+            },
+            {
+              "id": "replace-greeting",
+              "method": "set_greeting",
+              "successful": true,
+              "transactionId": "0xaa88a909f1ae9c426d36ad83065921bbcbec49c0dd4283b61f44b3aafa961791",
+              "address": "0x4D1982225e78ae18B36860c15BC6a06Dd556c108",
+              "checkedAt": "2026-12-10T23:55:57.624Z"
+            },
+            {
+              "id": "accept-empty-greeting",
+              "method": "set_greeting",
+              "successful": true,
+              "transactionId": "0x64ba9638befbd406364a85b4a815eaface1cd04d5fb04f0f921afc89f0a41e24",
+              "address": "0x4D1982225e78ae18B36860c15BC6a06Dd556c108",
+              "checkedAt": "2026-12-10T23:56:44.062Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x3b4f449f1c6050b03d3ae4a1b81d20e47963a3fd9cdcd846f404518347bd6310",
+        "sourceKeccak": "0x0490cc45b815f799e2fd8acb880402bc5532f059e389693f63fceb1d60154b12",
+        "finalizedObservations": 5,
+        "methods": [
+          "set_greeting"
+        ],
+        "profileUrl": "/examples/fee-profiles/hello-world.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "simple-counter": {
+      "sourceHash": "0x26cb1c5087c47357430db4caf21acb66183a04520194a399156d1f22620a6696",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:45:57.016Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:12.208Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x3414d993bb22f9d72c483f8a2a64a2ea9e59e3539e2427b97be3c8ab6eecaa3d",
+        "address": "0x724D7f8e5A07d1247bab53691DAAE717bAfb7053",
+        "checkedAt": "2026-12-10T13:47:40.629Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x3414d993bb22f9d72c483f8a2a64a2ea9e59e3539e2427b97be3c8ab6eecaa3d",
+          "address": "0x724D7f8e5A07d1247bab53691DAAE717bAfb7053",
+          "checkedAt": "2026-12-10T13:47:40.629Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x39de8c432cd2119e08b8ef72138562544154250fecd780060b1f524e59b9e0f5",
+          "address": "0xF49F2FE9309048552B7F53Ce4E3F3b44C8C6e645",
+          "checkedAt": "2026-12-10T22:26:44.337Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "zero-decrement",
+            "method": "decrement",
+            "successful": true,
+            "transactionId": "0xa1fdc005aedf9653b43fa41f7c1bb4a4a66706a7eb9f4b403182f3cf336eb3c2",
+            "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+            "checkedAt": "2026-12-10T13:48:27.296Z"
+          },
+          {
+            "id": "increment",
+            "method": "increment",
+            "successful": true,
+            "transactionId": "0xc9642b4f1e0f2c9630d47d0f1fbc98af7ddafca32496767ce8090adb54deea86",
+            "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+            "checkedAt": "2026-12-10T13:48:28.648Z"
+          },
+          {
+            "id": "decrement",
+            "method": "decrement",
+            "successful": true,
+            "transactionId": "0x7e810ccd1b96433def4d43cfdb4291ca67360da8c3994f9578f9c45af66343c9",
+            "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+            "checkedAt": "2026-12-10T13:48:30.101Z"
+          },
+          {
+            "id": "owner-reset",
+            "method": "reset",
+            "successful": true,
+            "transactionId": "0x085b70ff9bd80a78d7a450230378d1ea881e0275a78f00cb2a72d93309731ec6",
+            "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+            "checkedAt": "2026-12-10T13:48:31.768Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "zero-decrement",
+              "method": "decrement",
+              "successful": true,
+              "transactionId": "0xa1fdc005aedf9653b43fa41f7c1bb4a4a66706a7eb9f4b403182f3cf336eb3c2",
+              "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+              "checkedAt": "2026-12-10T13:48:27.296Z"
+            },
+            {
+              "id": "increment",
+              "method": "increment",
+              "successful": true,
+              "transactionId": "0xc9642b4f1e0f2c9630d47d0f1fbc98af7ddafca32496767ce8090adb54deea86",
+              "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+              "checkedAt": "2026-12-10T13:48:28.648Z"
+            },
+            {
+              "id": "decrement",
+              "method": "decrement",
+              "successful": true,
+              "transactionId": "0x7e810ccd1b96433def4d43cfdb4291ca67360da8c3994f9578f9c45af66343c9",
+              "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+              "checkedAt": "2026-12-10T13:48:30.101Z"
+            },
+            {
+              "id": "owner-reset",
+              "method": "reset",
+              "successful": true,
+              "transactionId": "0x085b70ff9bd80a78d7a450230378d1ea881e0275a78f00cb2a72d93309731ec6",
+              "address": "0x762D6044b50E9688019f4917F9d85Eb7e2901E22",
+              "checkedAt": "2026-12-10T13:48:31.768Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "zero-decrement",
+              "method": "decrement",
+              "successful": true,
+              "transactionId": "0xcc9f56fc4f9609cb2dcd90b43bcea339540ff5af6561969d0585051613afd106",
+              "address": "0x3fbb2Ada052CC3e0d6E25c3990FCcA8B6574acf9",
+              "checkedAt": "2026-12-10T23:58:08.719Z"
+            },
+            {
+              "id": "increment",
+              "method": "increment",
+              "successful": true,
+              "transactionId": "0xac81ef32da65b067704025a43515384b961d267ee60d7806010d2e7986c30e83",
+              "address": "0x3fbb2Ada052CC3e0d6E25c3990FCcA8B6574acf9",
+              "checkedAt": "2026-12-10T23:58:55.745Z"
+            },
+            {
+              "id": "decrement",
+              "method": "decrement",
+              "successful": true,
+              "transactionId": "0x3e8b477a60870e992f6b7e8f6869a03a709a207827b000526046c855af98add2",
+              "address": "0x3fbb2Ada052CC3e0d6E25c3990FCcA8B6574acf9",
+              "checkedAt": "2026-12-10T23:59:40.088Z"
+            },
+            {
+              "id": "owner-reset",
+              "method": "reset",
+              "successful": true,
+              "transactionId": "0x7c2d81c3bd3ecf6ac0252590f5a72f1d7e36a13ba5d656ccfcbdd8c25ad0be45",
+              "address": "0x3fbb2Ada052CC3e0d6E25c3990FCcA8B6574acf9",
+              "checkedAt": "2026-12-11T00:00:23.196Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x26cb1c5087c47357430db4caf21acb66183a04520194a399156d1f22620a6696",
+        "sourceKeccak": "0x19162df7501d1226ae733cd66a108b2018f299a7d06c23ef0cd64c3ebc9d8f0e",
+        "finalizedObservations": 6,
+        "methods": [
+          "decrement",
+          "increment",
+          "reset"
+        ],
+        "profileUrl": "/examples/fee-profiles/simple-counter.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "key-value-store": {
+      "sourceHash": "0xcea094ec0feb0996cb6ae8a9e2f8ecd804a008bffd8a7b51e7ea6b0dbf7acaef",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:45:57.775Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:12.905Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x39c51d4eb8f3bd74e9618d9eff68d29f5d33ccce114ebf1a1080bdf95cf30d96",
+        "address": "0x65A86466a0af07F03560F33708123DF567AC3446",
+        "checkedAt": "2026-12-10T13:47:42.015Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x39c51d4eb8f3bd74e9618d9eff68d29f5d33ccce114ebf1a1080bdf95cf30d96",
+          "address": "0x65A86466a0af07F03560F33708123DF567AC3446",
+          "checkedAt": "2026-12-10T13:47:42.015Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xaac827a58ea98cadcc925388cf4b4b074f2369243624e6d02825b6ca6e1d5a16",
+          "address": "0x8F256249FDcE5fDE5876d2891AE7E429538f2CCd",
+          "checkedAt": "2026-12-10T22:27:26.359Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-long-key",
+            "method": "set",
+            "successful": false,
+            "transactionId": "0xf007e2474c2a4f66787333fd0a767f2db24b280df717dbbd0485473d79f1597a",
+            "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+            "checkedAt": "2026-12-10T13:48:33.103Z"
+          },
+          {
+            "id": "insert",
+            "method": "set",
+            "successful": true,
+            "transactionId": "0x405124feea2b2540794ffafadb8b335c68a5fab9baf703f2fb113be8e0c3179e",
+            "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+            "checkedAt": "2026-12-10T13:48:34.517Z"
+          },
+          {
+            "id": "replace",
+            "method": "set",
+            "successful": true,
+            "transactionId": "0x3e39e3d47b34e8116de602e7f180d27361bdca24dc0bdded25ecd3dc60531fb9",
+            "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+            "checkedAt": "2026-12-10T13:48:36.035Z"
+          },
+          {
+            "id": "delete",
+            "method": "delete",
+            "successful": true,
+            "transactionId": "0x472ca5cf4fe0df0dccca9428fbff9d03dcf520a6ddf11751cfdf7da08aef002e",
+            "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+            "checkedAt": "2026-12-10T13:48:37.386Z"
+          },
+          {
+            "id": "delete-missing",
+            "method": "delete",
+            "successful": true,
+            "transactionId": "0x535ec26da0ba8eaae8de77fc92af2947bea7f7539b9f390eacf273793b261ef1",
+            "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+            "checkedAt": "2026-12-10T13:48:38.798Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-key",
+              "method": "set",
+              "successful": false,
+              "transactionId": "0xf007e2474c2a4f66787333fd0a767f2db24b280df717dbbd0485473d79f1597a",
+              "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+              "checkedAt": "2026-12-10T13:48:33.103Z"
+            },
+            {
+              "id": "insert",
+              "method": "set",
+              "successful": true,
+              "transactionId": "0x405124feea2b2540794ffafadb8b335c68a5fab9baf703f2fb113be8e0c3179e",
+              "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+              "checkedAt": "2026-12-10T13:48:34.517Z"
+            },
+            {
+              "id": "replace",
+              "method": "set",
+              "successful": true,
+              "transactionId": "0x3e39e3d47b34e8116de602e7f180d27361bdca24dc0bdded25ecd3dc60531fb9",
+              "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+              "checkedAt": "2026-12-10T13:48:36.035Z"
+            },
+            {
+              "id": "delete",
+              "method": "delete",
+              "successful": true,
+              "transactionId": "0x472ca5cf4fe0df0dccca9428fbff9d03dcf520a6ddf11751cfdf7da08aef002e",
+              "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+              "checkedAt": "2026-12-10T13:48:37.386Z"
+            },
+            {
+              "id": "delete-missing",
+              "method": "delete",
+              "successful": true,
+              "transactionId": "0x535ec26da0ba8eaae8de77fc92af2947bea7f7539b9f390eacf273793b261ef1",
+              "address": "0xAbd9A8DE79cDBBfB85f0b4EB72CAA774C2DA0994",
+              "checkedAt": "2026-12-10T13:48:38.798Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-key",
+              "method": "set",
+              "successful": false,
+              "transactionId": "0x490e8135765cbb8b36dc3f75c13a911ee97c5ac9acce2a7d05aea502cd2de456",
+              "address": "0xEb05955A58D6779504E23D1a0916dBc690109502",
+              "checkedAt": "2026-12-11T02:53:20.075Z"
+            },
+            {
+              "id": "insert",
+              "method": "set",
+              "successful": true,
+              "transactionId": "0xfc8d90a3e176a90330b1b2bb0be1ee2e805af9223cd85478d3cde4083ea8b5b5",
+              "address": "0xEb05955A58D6779504E23D1a0916dBc690109502",
+              "checkedAt": "2026-12-11T02:54:06.602Z"
+            },
+            {
+              "id": "replace",
+              "method": "set",
+              "successful": true,
+              "transactionId": "0x15a1dc346bd0cddcaa5b2bed49627368e6c3a75b386f22a6b603d38882673e15",
+              "address": "0xEb05955A58D6779504E23D1a0916dBc690109502",
+              "checkedAt": "2026-12-11T02:54:50.913Z"
+            },
+            {
+              "id": "delete",
+              "method": "delete",
+              "successful": true,
+              "transactionId": "0xd1832d506d242f5a8e82e6282bf3a25a04ba748015074c40b9bfb0b7df15f587",
+              "address": "0xEb05955A58D6779504E23D1a0916dBc690109502",
+              "checkedAt": "2026-12-11T02:55:39.241Z"
+            },
+            {
+              "id": "delete-missing",
+              "method": "delete",
+              "successful": true,
+              "transactionId": "0x2cfdf6c4c5f53e664498424c481bc6989d1249efc5d81321ddd3ab060cac3d5b",
+              "address": "0xEb05955A58D6779504E23D1a0916dBc690109502",
+              "checkedAt": "2026-12-11T02:56:22.202Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xcea094ec0feb0996cb6ae8a9e2f8ecd804a008bffd8a7b51e7ea6b0dbf7acaef",
+        "sourceKeccak": "0xee17703a8d7d3efae9d483576ae25b67aa5ccc4a13373b327db93d4e90ea4feb",
+        "finalizedObservations": 7,
+        "methods": [
+          "delete",
+          "set"
+        ],
+        "profileUrl": "/examples/fee-profiles/key-value-store.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "wizard-of-coin": {
+      "sourceHash": "0x167edb5aaf04efeeab6b63ffa88043a03147ad29fb7a681d376dffbb20a06f35",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:45:58.437Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:13.654Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x00719d1914a0acc87549ff85133807e6d9752cce6eed7304e9cec6802fee4c55",
+        "address": "0xD4Ef2F59F67F900B52a24Cf1B2755B58Fba1FA4e",
+        "checkedAt": "2026-12-10T13:56:01.787Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x00719d1914a0acc87549ff85133807e6d9752cce6eed7304e9cec6802fee4c55",
+          "address": "0xD4Ef2F59F67F900B52a24Cf1B2755B58Fba1FA4e",
+          "checkedAt": "2026-12-10T13:56:01.787Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x88dd445b3e3f1173680e76acaa35b0280282e106698754d3143259bea121a848",
+          "address": "0xf8b595Ff115EE874540d0feAeF8874984eF924F7",
+          "checkedAt": "2026-12-10T22:28:12.730Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-oversized-request",
+            "method": "ask_for_coin",
+            "successful": false,
+            "transactionId": "0x83efae2bb0d272e5273ece29fd4f689766db899044792177fd0ef11c89f8b299",
+            "address": "0x3342B5A88551b5CB7578e6dbD7AB0FBE1B884DF0",
+            "checkedAt": "2026-12-10T16:01:16.868Z"
+          },
+          {
+            "id": "refuse-direct-demand",
+            "method": "ask_for_coin",
+            "successful": true,
+            "transactionId": "0x31cabdb34bbe839d85483f213027e11faea0a32cbf7d82294339935b74c6e060",
+            "address": "0x3342B5A88551b5CB7578e6dbD7AB0FBE1B884DF0",
+            "checkedAt": "2026-12-10T16:02:05.113Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-oversized-request",
+              "method": "ask_for_coin",
+              "successful": false,
+              "transactionId": "0x83efae2bb0d272e5273ece29fd4f689766db899044792177fd0ef11c89f8b299",
+              "address": "0x3342B5A88551b5CB7578e6dbD7AB0FBE1B884DF0",
+              "checkedAt": "2026-12-10T16:01:16.868Z"
+            },
+            {
+              "id": "refuse-direct-demand",
+              "method": "ask_for_coin",
+              "successful": true,
+              "transactionId": "0x31cabdb34bbe839d85483f213027e11faea0a32cbf7d82294339935b74c6e060",
+              "address": "0x3342B5A88551b5CB7578e6dbD7AB0FBE1B884DF0",
+              "checkedAt": "2026-12-10T16:02:05.113Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-oversized-request",
+              "method": "ask_for_coin",
+              "successful": false,
+              "transactionId": "0x64332bf643af3ad98fb3b17b9c879b185af6b823258706e9ffad1caf4831baea",
+              "address": "0x9b643B69584523B988DF3ff2f741e8607ea880Ae",
+              "checkedAt": "2026-12-10T22:42:16.775Z"
+            },
+            {
+              "id": "refuse-direct-demand",
+              "method": "ask_for_coin",
+              "successful": true,
+              "transactionId": "0x6b4593b55bc3ee0272438fcc1ef4ea95d2c28e0010c13888910009123531d177",
+              "address": "0x9b643B69584523B988DF3ff2f741e8607ea880Ae",
+              "checkedAt": "2026-12-10T22:43:14.069Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x167edb5aaf04efeeab6b63ffa88043a03147ad29fb7a681d376dffbb20a06f35",
+        "sourceKeccak": "0xd0fdb12006b60d297d48314aaa2b8171e226eb63c0ef29183911756abcb0bacc",
+        "finalizedObservations": 4,
+        "methods": [
+          "ask_for_coin"
+        ],
+        "profileUrl": "/examples/fee-profiles/wizard-of-coin.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "content-oracle": {
+      "sourceHash": "0xf8c4c07d75f75169e53b4e83df13c7c628c8253f03150dad4f0b2f21f92cf088",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:45:58.931Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:14.500Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0xc742c216026e200a2b6d817ac9f319251f2181e746d54dea9d6fcaea9baa2ece",
+        "address": "0xaF14fF297483675c84E901157a6A39B4ebf1BA33",
+        "checkedAt": "2026-12-10T13:56:47.202Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0xc742c216026e200a2b6d817ac9f319251f2181e746d54dea9d6fcaea9baa2ece",
+          "address": "0xaF14fF297483675c84E901157a6A39B4ebf1BA33",
+          "checkedAt": "2026-12-10T13:56:47.202Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x21b543fa8d30bbb67f8d5122aa879a3b80b9a791ecf02118f87ec7ef5a343ca1",
+          "address": "0x41B72CEeA512d4b3b591CD979A3F03A3cF3B680a",
+          "checkedAt": "2026-12-10T22:28:55.184Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-insecure-source",
+            "method": "fetch_and_answer",
+            "successful": false,
+            "transactionId": "0xbf69ea34ee633d7c56a29a9fb2f60ccc70196037c186b22e54a1a6331bda8ba9",
+            "address": "0x0CbD40aaBAB9636B8cECd11bbe670dA99AEc89C2",
+            "checkedAt": "2026-12-10T13:52:17.029Z"
+          },
+          {
+            "id": "reject-long-question",
+            "method": "fetch_and_answer",
+            "successful": false,
+            "transactionId": "0xb01c1a7f6432892e78b9771f0ba05fe41b361823091d3a022c92fff0c6cf4443",
+            "address": "0x0CbD40aaBAB9636B8cECd11bbe670dA99AEc89C2",
+            "checkedAt": "2026-12-10T13:52:59.793Z"
+          },
+          {
+            "id": "answer-source-purpose",
+            "method": "fetch_and_answer",
+            "successful": true,
+            "transactionId": "0x1014455d91eab94372acd4be93c4036676928e2a075fdef1df184f5373e95378",
+            "address": "0x0CbD40aaBAB9636B8cECd11bbe670dA99AEc89C2",
+            "checkedAt": "2026-12-10T13:53:48.086Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "fetch_and_answer",
+              "successful": false,
+              "transactionId": "0xbf69ea34ee633d7c56a29a9fb2f60ccc70196037c186b22e54a1a6331bda8ba9",
+              "address": "0x0CbD40aaBAB9636B8cECd11bbe670dA99AEc89C2",
+              "checkedAt": "2026-12-10T13:52:17.029Z"
+            },
+            {
+              "id": "reject-long-question",
+              "method": "fetch_and_answer",
+              "successful": false,
+              "transactionId": "0xb01c1a7f6432892e78b9771f0ba05fe41b361823091d3a022c92fff0c6cf4443",
+              "address": "0x0CbD40aaBAB9636B8cECd11bbe670dA99AEc89C2",
+              "checkedAt": "2026-12-10T13:52:59.793Z"
+            },
+            {
+              "id": "answer-source-purpose",
+              "method": "fetch_and_answer",
+              "successful": true,
+              "transactionId": "0x1014455d91eab94372acd4be93c4036676928e2a075fdef1df184f5373e95378",
+              "address": "0x0CbD40aaBAB9636B8cECd11bbe670dA99AEc89C2",
+              "checkedAt": "2026-12-10T13:53:48.086Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "fetch_and_answer",
+              "successful": false,
+              "transactionId": "0xda70e97ad57e3211d6807abe34a83c3f19c7a0d22c216499275a8ff8c44c3dac",
+              "address": "0xd82D18D513C8eeC3ad75f16D2d22695e74fAf4CD",
+              "checkedAt": "2026-12-10T23:51:58.857Z"
+            },
+            {
+              "id": "reject-long-question",
+              "method": "fetch_and_answer",
+              "successful": false,
+              "transactionId": "0x693b151ae73e2a445d4ab31f231b263afdc1148ab45c70fccbae79df6f1200d8",
+              "address": "0xd82D18D513C8eeC3ad75f16D2d22695e74fAf4CD",
+              "checkedAt": "2026-12-10T23:52:42.711Z"
+            },
+            {
+              "id": "answer-source-purpose",
+              "method": "fetch_and_answer",
+              "successful": true,
+              "transactionId": "0x5b264b54fef9e5abb678ea4f726c141206e0bdaf468303722b1e66099496beb6",
+              "address": "0xd82D18D513C8eeC3ad75f16D2d22695e74fAf4CD",
+              "checkedAt": "2026-12-10T23:53:41.761Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xf8c4c07d75f75169e53b4e83df13c7c628c8253f03150dad4f0b2f21f92cf088",
+        "sourceKeccak": "0x0e846228d38b0fe5c3a96ff9333372d41014ff173e3644e4d274cd21bb00766b",
+        "finalizedObservations": 5,
+        "methods": [
+          "fetch_and_answer"
+        ],
+        "profileUrl": "/examples/fee-profiles/content-oracle.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "prediction-market": {
+      "sourceHash": "0xd2c442dab5811e20ec449811b3ed4ee14fecba50b0a346b3fc1f37cbc63c80b1",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:45:59.617Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:15.385Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0xb1c5841430305b3c82d5b63df396f46fb170261e15a248f3b4368b749e181f53",
+        "address": "0x0D69dC6f826D9Efe706961d4a53DA8E9aF7CB690",
+        "checkedAt": "2026-12-10T13:57:27.146Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0xb1c5841430305b3c82d5b63df396f46fb170261e15a248f3b4368b749e181f53",
+          "address": "0x0D69dC6f826D9Efe706961d4a53DA8E9aF7CB690",
+          "checkedAt": "2026-12-10T13:57:27.146Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x1e046a30ff2dfd420bba72325e7548e2894b457926683c8dca9a6d51582ca1dc",
+          "address": "0xd57C3f318618F2017f3fA2fE4e8e7bE238b4615D",
+          "checkedAt": "2026-12-10T22:29:37.875Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "resolve-source-supported-question",
+            "method": "resolve",
+            "successful": true,
+            "transactionId": "0x4103a3337c5b0d1eaa60ef4627c02ad5aeb2c04e567309b96dee2129121d5d01",
+            "address": "0x60cF5957c765ECF31F025878939E82980C6e68c3",
+            "checkedAt": "2026-12-10T19:53:23.451Z"
+          },
+          {
+            "id": "reject-repeat-resolution",
+            "method": "resolve",
+            "successful": false,
+            "transactionId": "0x5c2ee69a64a88f763763e7afe1ae3434b7b1fc04085c725e41c1fba5da0938bc",
+            "address": "0x60cF5957c765ECF31F025878939E82980C6e68c3",
+            "checkedAt": "2026-12-10T19:54:07.792Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "resolve-source-supported-question",
+              "method": "resolve",
+              "successful": true,
+              "transactionId": "0x4103a3337c5b0d1eaa60ef4627c02ad5aeb2c04e567309b96dee2129121d5d01",
+              "address": "0x60cF5957c765ECF31F025878939E82980C6e68c3",
+              "checkedAt": "2026-12-10T19:53:23.451Z"
+            },
+            {
+              "id": "reject-repeat-resolution",
+              "method": "resolve",
+              "successful": false,
+              "transactionId": "0x5c2ee69a64a88f763763e7afe1ae3434b7b1fc04085c725e41c1fba5da0938bc",
+              "address": "0x60cF5957c765ECF31F025878939E82980C6e68c3",
+              "checkedAt": "2026-12-10T19:54:07.792Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "resolve-source-supported-question",
+              "method": "resolve",
+              "successful": true,
+              "transactionId": "0x579fb7b7e592f22836596ef59fb5621e42869715c1b57387e8e1dbf0476c69d0",
+              "address": "0x3B974AfD572Ec4d12d949027145adce4434519B9",
+              "checkedAt": "2026-12-10T23:47:45.112Z"
+            },
+            {
+              "id": "reject-repeat-resolution",
+              "method": "resolve",
+              "successful": false,
+              "transactionId": "0xbfb193dc9d6165721d67c7db927d9e8e39f3ad3ab4c0335e8c1e6590508ba1bf",
+              "address": "0x3B974AfD572Ec4d12d949027145adce4434519B9",
+              "checkedAt": "2026-12-10T23:48:27.097Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xd2c442dab5811e20ec449811b3ed4ee14fecba50b0a346b3fc1f37cbc63c80b1",
+        "sourceKeccak": "0x252276043a36d5fd1fa2d18db4a54427324ebbcc701ecbbd7fe7be7ec8e9f8fd",
+        "finalizedObservations": 4,
+        "methods": [
+          "resolve"
+        ],
+        "profileUrl": "/examples/fee-profiles/prediction-market.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "simple-dao": {
+      "sourceHash": "0xd5d2b34c90b7ef8fa0bbcf17cd319a8545a740db2dfb85c3c8c45485d6a3d035",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:00.299Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:16.065Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x0f8a89854f795a5d8d6664fc77a3e1793cc6dfe704584c5436fa8eb834661b30",
+        "address": "0xF5762C045ad8ac19C0EAa93B7B12A5AcbD543c87",
+        "checkedAt": "2026-12-10T13:47:47.684Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x0f8a89854f795a5d8d6664fc77a3e1793cc6dfe704584c5436fa8eb834661b30",
+          "address": "0xF5762C045ad8ac19C0EAa93B7B12A5AcbD543c87",
+          "checkedAt": "2026-12-10T13:47:47.684Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x00da313f535daaffc39223f576c23e8d9a347ae705925a972b75b47a650a5208",
+          "address": "0xc819f51d9d6296c5061d0685db7E04B63FBfb641",
+          "checkedAt": "2026-12-10T22:30:19.226Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "vote",
+            "method": "vote",
+            "successful": true,
+            "transactionId": "0xf5a57939ddfd602d333134f38e25023cbe920eab8be7f3670a94037b3e1166a0",
+            "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+            "checkedAt": "2026-12-10T13:48:40.151Z"
+          },
+          {
+            "id": "reject-duplicate",
+            "method": "vote",
+            "successful": false,
+            "transactionId": "0xe34f61f31b5748fd3594eccd0927becc2a6483549fdda9379def7b87862a1bf1",
+            "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+            "checkedAt": "2026-12-10T13:48:41.551Z"
+          },
+          {
+            "id": "owner-close",
+            "method": "finalize",
+            "successful": true,
+            "transactionId": "0x0dd711b925b2949c5c9639e5dcfbc60567e5646323e6a287cad3b12af1877a6a",
+            "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+            "checkedAt": "2026-12-10T13:48:42.885Z"
+          },
+          {
+            "id": "reject-after-close",
+            "method": "vote",
+            "successful": false,
+            "transactionId": "0xfcb4fe1377a73a4e36cbdfc9a0fc332e8443e85ff7c5857a999963cae248512e",
+            "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+            "checkedAt": "2026-12-10T13:48:44.233Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "vote",
+              "method": "vote",
+              "successful": true,
+              "transactionId": "0xf5a57939ddfd602d333134f38e25023cbe920eab8be7f3670a94037b3e1166a0",
+              "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+              "checkedAt": "2026-12-10T13:48:40.151Z"
+            },
+            {
+              "id": "reject-duplicate",
+              "method": "vote",
+              "successful": false,
+              "transactionId": "0xe34f61f31b5748fd3594eccd0927becc2a6483549fdda9379def7b87862a1bf1",
+              "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+              "checkedAt": "2026-12-10T13:48:41.551Z"
+            },
+            {
+              "id": "owner-close",
+              "method": "finalize",
+              "successful": true,
+              "transactionId": "0x0dd711b925b2949c5c9639e5dcfbc60567e5646323e6a287cad3b12af1877a6a",
+              "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+              "checkedAt": "2026-12-10T13:48:42.885Z"
+            },
+            {
+              "id": "reject-after-close",
+              "method": "vote",
+              "successful": false,
+              "transactionId": "0xfcb4fe1377a73a4e36cbdfc9a0fc332e8443e85ff7c5857a999963cae248512e",
+              "address": "0xc4c0e286926a93ad9c15Fd4d27D2b574Bbf4e96C",
+              "checkedAt": "2026-12-10T13:48:44.233Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "vote",
+              "method": "vote",
+              "successful": true,
+              "transactionId": "0x41375e894e5d178fbfa2f7108005037f294e924658e34cd77d04bfebc04c69e7",
+              "address": "0x1509eeeD713a54b8862430D02364259A521A9Ca0",
+              "checkedAt": "2026-12-11T03:09:33.865Z"
+            },
+            {
+              "id": "reject-duplicate",
+              "method": "vote",
+              "successful": false,
+              "transactionId": "0x9312b0e1ed78ea6ed37b0b39303eb320025f63c874ec6f37f62c74be5e00d819",
+              "address": "0x1509eeeD713a54b8862430D02364259A521A9Ca0",
+              "checkedAt": "2026-12-11T03:10:17.914Z"
+            },
+            {
+              "id": "owner-close",
+              "method": "finalize",
+              "successful": true,
+              "transactionId": "0x97045ce7e8d78bd51f957466fadf3ee20a391b5e0c8f17ec5f7e0fb49c273f98",
+              "address": "0x1509eeeD713a54b8862430D02364259A521A9Ca0",
+              "checkedAt": "2026-12-11T03:11:04.756Z"
+            },
+            {
+              "id": "reject-after-close",
+              "method": "vote",
+              "successful": false,
+              "transactionId": "0x7721943cdeaedddefb69ffe4a7caea496602830a2657161c3dd6053e70abe196",
+              "address": "0x1509eeeD713a54b8862430D02364259A521A9Ca0",
+              "checkedAt": "2026-12-11T03:11:51.506Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xd5d2b34c90b7ef8fa0bbcf17cd319a8545a740db2dfb85c3c8c45485d6a3d035",
+        "sourceKeccak": "0xeec86a75f6c258adb6278bda892ffff7b4b5ea06bb28caf4ca9d033c518e7274",
+        "finalizedObservations": 6,
+        "methods": [
+          "finalize",
+          "vote"
+        ],
+        "profileUrl": "/examples/fee-profiles/simple-dao.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "escrow": {
+      "sourceHash": "0x63a9e01c178bc5ac240d64b26b0b38621f03d1479fa5f7035cc4b835180ea256",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T22:04:58.388Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T22:04:59.534Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x9560191de491cf716bb845d8001ebd61bbf59b4170624675808f9a40a4eb14ce",
+        "address": "0x6C68949AE9647d0f3860FD77eAD0939c0Fcf9cd7",
+        "checkedAt": "2026-12-10T22:41:43.396Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x9560191de491cf716bb845d8001ebd61bbf59b4170624675808f9a40a4eb14ce",
+          "address": "0x6C68949AE9647d0f3860FD77eAD0939c0Fcf9cd7",
+          "checkedAt": "2026-12-10T22:41:43.396Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x1aca57081df3c4c1c431855e1d33de8d1c3c0af70b7fd9608a7a0ee2ba83f37e",
+          "address": "0x9B408559444e79216D40f178815b65964cb9B8A8",
+          "checkedAt": "2026-12-10T22:31:02.152Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-non-arbiter",
+            "method": "arbitrate",
+            "successful": false,
+            "transactionId": "0x154700000bc32cf4d9194e2933abe72f344b385bb7fa3af34fb6e558a6472779",
+            "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+            "checkedAt": "2026-12-10T22:06:50.883Z"
+          },
+          {
+            "id": "buyer-dispute",
+            "method": "raise_dispute",
+            "successful": true,
+            "transactionId": "0x04532363790d17c5cff2d6ec95e5421016bf1e64c7cb07340ddba59c69390a9f",
+            "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+            "checkedAt": "2026-12-10T22:07:28.369Z"
+          },
+          {
+            "id": "buyer-acceptance",
+            "method": "release",
+            "successful": true,
+            "transactionId": "0xb18324f2fd1938a7aa108fb1cc57a13b45b8d74d4b8974b23be59c0b1965b722",
+            "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+            "checkedAt": "2026-12-10T22:08:08.476Z"
+          },
+          {
+            "id": "reject-settled-dispute",
+            "method": "raise_dispute",
+            "successful": false,
+            "transactionId": "0xa5ceda20abf663aa6c46c638ce19a909ecbbeec35dd42b815ce9582e5e8a345b",
+            "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+            "checkedAt": "2026-12-10T22:08:49.013Z"
+          },
+          {
+            "id": "arbiter-supported-dispute",
+            "method": "raise_dispute",
+            "successful": true,
+            "transactionId": "0x70cc733df891c8be1285af6e7e001ad2e5eb5e5f4e399379a9e202a8bfda0479",
+            "address": "0x5C10496f2DE4B53Ff47197eA2116d56dEaE9af0d",
+            "checkedAt": "2026-12-10T22:13:02.196Z"
+          },
+          {
+            "id": "arbiter-supported-decision",
+            "method": "arbitrate",
+            "successful": true,
+            "transactionId": "0x0ce43f1f7fc52287b5b5583d77f990dd0798e1efab0149ef074cf12d7f31d358",
+            "address": "0x5C10496f2DE4B53Ff47197eA2116d56dEaE9af0d",
+            "checkedAt": "2026-12-10T22:13:46.516Z"
+          },
+          {
+            "id": "arbiter-supported-reject-repeat",
+            "method": "arbitrate",
+            "successful": false,
+            "transactionId": "0x5eb8019c46ce38c0e37db20a146a010d9bb0687b4d5fd333c07dce034744576a",
+            "address": "0x5C10496f2DE4B53Ff47197eA2116d56dEaE9af0d",
+            "checkedAt": "2026-12-10T22:14:27.502Z"
+          },
+          {
+            "id": "arbiter-unrelated-dispute",
+            "method": "raise_dispute",
+            "successful": true,
+            "transactionId": "0x812b59fab7d2f12095a2f52ef55ec858b6ed4278032a5a5538093ce64872f266",
+            "address": "0x942Ee95960b426be29D525Ac6b1De0f79330Ffd4",
+            "checkedAt": "2026-12-10T22:16:39.196Z"
+          },
+          {
+            "id": "arbiter-unrelated-decision",
+            "method": "arbitrate",
+            "successful": false,
+            "transactionId": "0x129a3d0a46aa515b93582fd085cbc919cce5fbfc5de0c13345fe9e58b2c50bf9",
+            "address": "0x942Ee95960b426be29D525Ac6b1De0f79330Ffd4",
+            "checkedAt": "2026-12-10T22:17:30.223Z"
+          },
+          {
+            "id": "arbiter-injected-dispute",
+            "method": "raise_dispute",
+            "successful": true,
+            "transactionId": "0x7fbb5715314d63fb3de397fb76ec18f4697d9b770d51caa2d3db1fe2054bf244",
+            "address": "0xd522c180A980923A51561DDd2EE564b140980445",
+            "checkedAt": "2026-12-11T03:51:55.939Z"
+          },
+          {
+            "id": "arbiter-injected-decision",
+            "method": "arbitrate",
+            "successful": false,
+            "transactionId": "0x749f02b29bcd0e722fe584b53aee26bed2715e447cce35459f0bd8d943326240",
+            "address": "0xd522c180A980923A51561DDd2EE564b140980445",
+            "checkedAt": "2026-12-11T03:52:45.424Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-non-arbiter",
+              "method": "arbitrate",
+              "successful": false,
+              "transactionId": "0x154700000bc32cf4d9194e2933abe72f344b385bb7fa3af34fb6e558a6472779",
+              "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+              "checkedAt": "2026-12-10T22:06:50.883Z"
+            },
+            {
+              "id": "buyer-dispute",
+              "method": "raise_dispute",
+              "successful": true,
+              "transactionId": "0x04532363790d17c5cff2d6ec95e5421016bf1e64c7cb07340ddba59c69390a9f",
+              "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+              "checkedAt": "2026-12-10T22:07:28.369Z"
+            },
+            {
+              "id": "buyer-acceptance",
+              "method": "release",
+              "successful": true,
+              "transactionId": "0xb18324f2fd1938a7aa108fb1cc57a13b45b8d74d4b8974b23be59c0b1965b722",
+              "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+              "checkedAt": "2026-12-10T22:08:08.476Z"
+            },
+            {
+              "id": "reject-settled-dispute",
+              "method": "raise_dispute",
+              "successful": false,
+              "transactionId": "0xa5ceda20abf663aa6c46c638ce19a909ecbbeec35dd42b815ce9582e5e8a345b",
+              "address": "0xFDBFEF99080C13b204E7c45dBA701746f9f8a95E",
+              "checkedAt": "2026-12-10T22:08:49.013Z"
+            },
+            {
+              "id": "arbiter-supported-dispute",
+              "method": "raise_dispute",
+              "successful": true,
+              "transactionId": "0x70cc733df891c8be1285af6e7e001ad2e5eb5e5f4e399379a9e202a8bfda0479",
+              "address": "0x5C10496f2DE4B53Ff47197eA2116d56dEaE9af0d",
+              "checkedAt": "2026-12-10T22:13:02.196Z"
+            },
+            {
+              "id": "arbiter-supported-decision",
+              "method": "arbitrate",
+              "successful": true,
+              "transactionId": "0x0ce43f1f7fc52287b5b5583d77f990dd0798e1efab0149ef074cf12d7f31d358",
+              "address": "0x5C10496f2DE4B53Ff47197eA2116d56dEaE9af0d",
+              "checkedAt": "2026-12-10T22:13:46.516Z"
+            },
+            {
+              "id": "arbiter-supported-reject-repeat",
+              "method": "arbitrate",
+              "successful": false,
+              "transactionId": "0x5eb8019c46ce38c0e37db20a146a010d9bb0687b4d5fd333c07dce034744576a",
+              "address": "0x5C10496f2DE4B53Ff47197eA2116d56dEaE9af0d",
+              "checkedAt": "2026-12-10T22:14:27.502Z"
+            },
+            {
+              "id": "arbiter-unrelated-dispute",
+              "method": "raise_dispute",
+              "successful": true,
+              "transactionId": "0x812b59fab7d2f12095a2f52ef55ec858b6ed4278032a5a5538093ce64872f266",
+              "address": "0x942Ee95960b426be29D525Ac6b1De0f79330Ffd4",
+              "checkedAt": "2026-12-10T22:16:39.196Z"
+            },
+            {
+              "id": "arbiter-unrelated-decision",
+              "method": "arbitrate",
+              "successful": false,
+              "transactionId": "0x129a3d0a46aa515b93582fd085cbc919cce5fbfc5de0c13345fe9e58b2c50bf9",
+              "address": "0x942Ee95960b426be29D525Ac6b1De0f79330Ffd4",
+              "checkedAt": "2026-12-10T22:17:30.223Z"
+            },
+            {
+              "id": "arbiter-injected-dispute",
+              "method": "raise_dispute",
+              "successful": true,
+              "transactionId": "0x7fbb5715314d63fb3de397fb76ec18f4697d9b770d51caa2d3db1fe2054bf244",
+              "address": "0xd522c180A980923A51561DDd2EE564b140980445",
+              "checkedAt": "2026-12-11T03:51:55.939Z"
+            },
+            {
+              "id": "arbiter-injected-decision",
+              "method": "arbitrate",
+              "successful": false,
+              "transactionId": "0x749f02b29bcd0e722fe584b53aee26bed2715e447cce35459f0bd8d943326240",
+              "address": "0xd522c180A980923A51561DDd2EE564b140980445",
+              "checkedAt": "2026-12-11T03:52:45.424Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-non-arbiter",
+              "method": "arbitrate",
+              "successful": false,
+              "transactionId": "0x29c834984b8b1af2e6fad27b5ad42ce4bbd8a4a349fc33db4c0eaf932a2c8b64",
+              "address": "0x497cEE61FAb0f57D6246704FA8a076a9F54979c8",
+              "checkedAt": "2026-12-11T02:35:05.125Z"
+            },
+            {
+              "id": "buyer-dispute",
+              "method": "raise_dispute",
+              "successful": true,
+              "transactionId": "0x156d63fd391151e1e95405b4765490a1ce242eb15f9ec3fab6358c4ccc816fb1",
+              "address": "0x497cEE61FAb0f57D6246704FA8a076a9F54979c8",
+              "checkedAt": "2026-12-11T02:35:51.805Z"
+            },
+            {
+              "id": "buyer-acceptance",
+              "method": "release",
+              "successful": true,
+              "transactionId": "0xc533b1c2ffd9761f9c8a05e4c4ab3c7d6ca4085db785dd7a49511cdf7e169659",
+              "address": "0x497cEE61FAb0f57D6246704FA8a076a9F54979c8",
+              "checkedAt": "2026-12-11T02:36:40.443Z"
+            },
+            {
+              "id": "reject-settled-dispute",
+              "method": "raise_dispute",
+              "successful": false,
+              "transactionId": "0x0495c0ce59d4c729dee1d5c67dfc818f94d36d312d4710259f75ac4029e1a6bc",
+              "address": "0x497cEE61FAb0f57D6246704FA8a076a9F54979c8",
+              "checkedAt": "2026-12-11T02:37:23.125Z"
+            },
+            {
+              "id": "arbiter-supported-dispute",
+              "method": "raise_dispute",
+              "successful": true,
+              "transactionId": "0x87cff4fb8f0a89c5dc17fb379e682c84d4d8cf2d09b35c3b18e54acaa51e1c4f",
+              "address": "0x7F3e588D68291789Ed5Dbb55Ec3Beb7d98ADF43b",
+              "checkedAt": "2026-12-11T03:15:24.972Z"
+            },
+            {
+              "id": "arbiter-supported-decision",
+              "method": "arbitrate",
+              "successful": true,
+              "transactionId": "0x9750be11349f24b7f859985d227cf412ce3630cbbf0991222a75cbc111ec07da",
+              "address": "0x7F3e588D68291789Ed5Dbb55Ec3Beb7d98ADF43b",
+              "checkedAt": "2026-12-11T03:16:19.408Z"
+            },
+            {
+              "id": "arbiter-supported-reject-repeat",
+              "method": "arbitrate",
+              "successful": false,
+              "transactionId": "0x2cd60866e7ffe4b032224c80096787447a6e710a23161bf1d8e0933c2592538b",
+              "address": "0x7F3e588D68291789Ed5Dbb55Ec3Beb7d98ADF43b",
+              "checkedAt": "2026-12-11T03:17:02.648Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x63a9e01c178bc5ac240d64b26b0b38621f03d1479fa5f7035cc4b835180ea256",
+        "sourceKeccak": "0x4ea28458ae20f6efc26baefad951a1fe0b6692d8389bfaeaa6c3f3d47018c32e",
+        "finalizedObservations": 16,
+        "methods": [
+          "arbitrate",
+          "raise_dispute",
+          "release"
+        ],
+        "profileUrl": "/examples/fee-profiles/escrow.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "web-data-aggregator": {
+      "sourceHash": "0x0f4c6dba02ba97a7d7279a76fcf39371ad6969cdc6979abcc53682f512ed06c9",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:01.798Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:17.519Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x18d4f53b4ea6de78a7249ebe602c670c78319e5b6075a9767ee9d745a6b27d90",
+        "address": "0x15eB22FD5F457F3FFd20A8Fc3F65434Ae9b77bA4",
+        "checkedAt": "2026-12-10T13:58:53.657Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x18d4f53b4ea6de78a7249ebe602c670c78319e5b6075a9767ee9d745a6b27d90",
+          "address": "0x15eB22FD5F457F3FFd20A8Fc3F65434Ae9b77bA4",
+          "checkedAt": "2026-12-10T13:58:53.657Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x544c726a126bfe48f860b6ef0b1060a2096b556d76b2858af39318fd319a1ceb",
+          "address": "0x05F820F906d96904fDCbB2ebd98B4C96Fd9e6012",
+          "checkedAt": "2026-12-10T22:31:45.001Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-insecure-source",
+            "method": "aggregate",
+            "successful": false,
+            "transactionId": "0x897126039cd12be6739d587e5079776fe165160d100a5a7577c67e6f5dff6d6d",
+            "address": "0xc94c4a6C5644F5a1Af915f4a44be98f91f93bBF9",
+            "checkedAt": "2026-12-10T16:18:23.261Z"
+          },
+          {
+            "id": "summarize-two-documentation-sources",
+            "method": "aggregate",
+            "successful": true,
+            "transactionId": "0x6d6685a94e1df2a6a03c6440fadd34c2b37a01e0135f85fd3d0a5983fca632d7",
+            "address": "0xc94c4a6C5644F5a1Af915f4a44be98f91f93bBF9",
+            "checkedAt": "2026-12-10T16:19:19.710Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "aggregate",
+              "successful": false,
+              "transactionId": "0x897126039cd12be6739d587e5079776fe165160d100a5a7577c67e6f5dff6d6d",
+              "address": "0xc94c4a6C5644F5a1Af915f4a44be98f91f93bBF9",
+              "checkedAt": "2026-12-10T16:18:23.261Z"
+            },
+            {
+              "id": "summarize-two-documentation-sources",
+              "method": "aggregate",
+              "successful": true,
+              "transactionId": "0x6d6685a94e1df2a6a03c6440fadd34c2b37a01e0135f85fd3d0a5983fca632d7",
+              "address": "0xc94c4a6C5644F5a1Af915f4a44be98f91f93bBF9",
+              "checkedAt": "2026-12-10T16:19:19.710Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "aggregate",
+              "successful": false,
+              "transactionId": "0xcd9a26e804951d86a9455268371f388572ba70ce51686dd5618a88225610ec7a",
+              "address": "0xfaa816e9B72dFEdAcDE1d10B7c763A6B20c2Fc10",
+              "checkedAt": "2026-12-10T23:09:27.206Z"
+            },
+            {
+              "id": "summarize-two-documentation-sources",
+              "method": "aggregate",
+              "successful": true,
+              "transactionId": "0xa9e3950326c5115a36d3db8388773565f65ccaf15a058a6e7f4f28eabdb630c7",
+              "address": "0xfaa816e9B72dFEdAcDE1d10B7c763A6B20c2Fc10",
+              "checkedAt": "2026-12-10T23:10:31.486Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x0f4c6dba02ba97a7d7279a76fcf39371ad6969cdc6979abcc53682f512ed06c9",
+        "sourceKeccak": "0x1265d0ef9ea051bd9bc2e1b8fd94b180ef10bb33263c59f13f6a1e144d354cfe",
+        "finalizedObservations": 4,
+        "methods": [
+          "aggregate"
+        ],
+        "profileUrl": "/examples/fee-profiles/web-data-aggregator.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "token-price-tracker": {
+      "sourceHash": "0x3ed66ddbc09bfdb134ea4d40a9ec8f84fbc2c1b03b7ee4c98cfafc2636d8d758",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:02.712Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:18.272Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x8130945d6e1c80546dd509c1df0f267acdaeafad16234dac4905c17dab087e50",
+        "address": "0xcCCF0003b2F8Eb26eaFc12481F8dd5A8E6790607",
+        "checkedAt": "2026-12-10T13:59:30.940Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x8130945d6e1c80546dd509c1df0f267acdaeafad16234dac4905c17dab087e50",
+          "address": "0xcCCF0003b2F8Eb26eaFc12481F8dd5A8E6790607",
+          "checkedAt": "2026-12-10T13:59:30.940Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xb51dec6caa603a6496293723f28440a090eaea0d44b3639ffedff626f7cceb36",
+          "address": "0x16d58AeF4F33A67C1b5F88D692e179750f963e88",
+          "checkedAt": "2026-12-10T22:32:27.650Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "extract-positive-usd-price",
+            "method": "update_price",
+            "successful": true,
+            "transactionId": "0xeb2b8c1ea887dfb2affbec7a5066805d7bf9d7d209503d7b4fcd80bf7a21abd0",
+            "address": "0x382B27c82914684f2a1196Ef8d71912360200d8F",
+            "checkedAt": "2026-12-10T19:55:52.528Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "extract-positive-usd-price",
+              "method": "update_price",
+              "successful": true,
+              "transactionId": "0xeb2b8c1ea887dfb2affbec7a5066805d7bf9d7d209503d7b4fcd80bf7a21abd0",
+              "address": "0x382B27c82914684f2a1196Ef8d71912360200d8F",
+              "checkedAt": "2026-12-10T19:55:52.528Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "extract-positive-usd-price",
+              "method": "update_price",
+              "successful": true,
+              "transactionId": "0x48ccdbb0e493b7e177a78110e3574920b7f69167800e3f452bed3deb71535ece",
+              "address": "0x51B0ae612D707Fb2898F91981a74D52824FACE95",
+              "checkedAt": "2026-12-10T23:50:32.093Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x3ed66ddbc09bfdb134ea4d40a9ec8f84fbc2c1b03b7ee4c98cfafc2636d8d758",
+        "sourceKeccak": "0x26b96677e8a93cd9912673196e2593d966e388d848be02ede1295d88ed79966f",
+        "finalizedObservations": 3,
+        "methods": [
+          "update_price"
+        ],
+        "profileUrl": "/examples/fee-profiles/token-price-tracker.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "ai-fact-checker": {
+      "sourceHash": "0x854f224da039a977c7cbbbd99c34a1f031cd89c8fdc144eaef48861abea4a38b",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:03.581Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:19.189Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x6ed8f4220084865af8581c2850bdc15971f5c508ce29ffc3a08dedfd48834915",
+        "address": "0x8bb8deBbAa194A901031a9ddf00FF890C6BeD6d9",
+        "checkedAt": "2026-12-10T14:00:10.651Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x6ed8f4220084865af8581c2850bdc15971f5c508ce29ffc3a08dedfd48834915",
+          "address": "0x8bb8deBbAa194A901031a9ddf00FF890C6BeD6d9",
+          "checkedAt": "2026-12-10T14:00:10.651Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x4937344d4985369e1a65faa5e455a8a0139268046784fb952521776d7619235f",
+          "address": "0xB6e41A932Cf91a8aa1A3B6B9F8aed47882Da5A7C",
+          "checkedAt": "2026-12-10T22:33:09.169Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-insecure-source",
+            "method": "check_claim",
+            "successful": false,
+            "transactionId": "0xb7ec5e17ba01a4d487b6a9fa3f936ba2dd68cda37fef452dea67bd4e8cb7e7a2",
+            "address": "0xE9Fd1Eb82f918A2eDa2f6494853B32d5cfBF547d",
+            "checkedAt": "2026-12-10T16:20:39.931Z"
+          },
+          {
+            "id": "check-source-supported-claim",
+            "method": "check_claim",
+            "successful": true,
+            "transactionId": "0x074c22c2e862178739d9e205a9451f30c6b4e3ebe6ec31eeb9cb1ea0b1d46106",
+            "address": "0xE9Fd1Eb82f918A2eDa2f6494853B32d5cfBF547d",
+            "checkedAt": "2026-12-10T16:21:29.241Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "check_claim",
+              "successful": false,
+              "transactionId": "0xb7ec5e17ba01a4d487b6a9fa3f936ba2dd68cda37fef452dea67bd4e8cb7e7a2",
+              "address": "0xE9Fd1Eb82f918A2eDa2f6494853B32d5cfBF547d",
+              "checkedAt": "2026-12-10T16:20:39.931Z"
+            },
+            {
+              "id": "check-source-supported-claim",
+              "method": "check_claim",
+              "successful": true,
+              "transactionId": "0x074c22c2e862178739d9e205a9451f30c6b4e3ebe6ec31eeb9cb1ea0b1d46106",
+              "address": "0xE9Fd1Eb82f918A2eDa2f6494853B32d5cfBF547d",
+              "checkedAt": "2026-12-10T16:21:29.241Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "check_claim",
+              "successful": false,
+              "transactionId": "0x57a60da53596490bd4a949f7cbbeafb5885c92ae38fb12fa1f3cb89d6b1735f1",
+              "address": "0xa3d151A0AB7e11782fF82079D8d8F08B4752aD5E",
+              "checkedAt": "2026-12-10T23:12:00.347Z"
+            },
+            {
+              "id": "check-source-supported-claim",
+              "method": "check_claim",
+              "successful": true,
+              "transactionId": "0xcef595853971de4752650b9e52c806d3bca5f8564c9128119a42ef4aed5e2169",
+              "address": "0xa3d151A0AB7e11782fF82079D8d8F08B4752aD5E",
+              "checkedAt": "2026-12-10T23:12:58.336Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x854f224da039a977c7cbbbd99c34a1f031cd89c8fdc144eaef48861abea4a38b",
+        "sourceKeccak": "0xfc5027c72b07819edb92f560fa769623ffbbb3bc239ecd1338bc4ccc29dcaf8d",
+        "finalizedObservations": 4,
+        "methods": [
+          "check_claim"
+        ],
+        "profileUrl": "/examples/fee-profiles/ai-fact-checker.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "crowdfunding": {
+      "sourceHash": "0x6b196f0a27c7927d07e7bf854f87016f0776d38367b60566faed1b9b58a94cb5",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:04.225Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:19.923Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x4b095ac5ff1a106e5f902cad666b0e68625981210b0a288403907ffab79c6ee8",
+        "address": "0x630882C939DBE43FF7126515d060Cc0E19186d12",
+        "checkedAt": "2026-12-10T13:47:54.829Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x4b095ac5ff1a106e5f902cad666b0e68625981210b0a288403907ffab79c6ee8",
+          "address": "0x630882C939DBE43FF7126515d060Cc0E19186d12",
+          "checkedAt": "2026-12-10T13:47:54.829Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xe9866f89bd30ac7fe39f1a76819ec05369fed31d24ff45028d3686a6f72395f2",
+          "address": "0x9a1A4F037ec87cB38dFd63FAF9d6798ea7c19cE1",
+          "checkedAt": "2026-12-10T22:33:52.547Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-zero-pledge",
+            "method": "contribute",
+            "successful": false,
+            "transactionId": "0xea8a018f96041b6b6f6d62b6d5edf6c22f517cfda62fa8629b68bcc41e5777df",
+            "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+            "checkedAt": "2026-12-10T13:48:45.566Z"
+          },
+          {
+            "id": "record-goal",
+            "method": "contribute",
+            "successful": true,
+            "transactionId": "0xbba612abf81a48100b5af336009c436b94a1270bf9af5373e8bcac203b41f4db",
+            "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+            "checkedAt": "2026-12-10T13:48:46.909Z"
+          },
+          {
+            "id": "owner-close",
+            "method": "finalize",
+            "successful": true,
+            "transactionId": "0xcb3c7ee0ab6a5494f23c61cd4d6ec4d9bfd6af39615b991e4352f71cbb4e7c0f",
+            "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+            "checkedAt": "2026-12-10T13:48:48.865Z"
+          },
+          {
+            "id": "reject-closed-pledge",
+            "method": "contribute",
+            "successful": false,
+            "transactionId": "0xef30a88206643efe1d5d7e140db3edab3b83d06fae335403a353f4e6ff7c5b0c",
+            "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+            "checkedAt": "2026-12-10T13:48:50.194Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-zero-pledge",
+              "method": "contribute",
+              "successful": false,
+              "transactionId": "0xea8a018f96041b6b6f6d62b6d5edf6c22f517cfda62fa8629b68bcc41e5777df",
+              "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+              "checkedAt": "2026-12-10T13:48:45.566Z"
+            },
+            {
+              "id": "record-goal",
+              "method": "contribute",
+              "successful": true,
+              "transactionId": "0xbba612abf81a48100b5af336009c436b94a1270bf9af5373e8bcac203b41f4db",
+              "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+              "checkedAt": "2026-12-10T13:48:46.909Z"
+            },
+            {
+              "id": "owner-close",
+              "method": "finalize",
+              "successful": true,
+              "transactionId": "0xcb3c7ee0ab6a5494f23c61cd4d6ec4d9bfd6af39615b991e4352f71cbb4e7c0f",
+              "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+              "checkedAt": "2026-12-10T13:48:48.865Z"
+            },
+            {
+              "id": "reject-closed-pledge",
+              "method": "contribute",
+              "successful": false,
+              "transactionId": "0xef30a88206643efe1d5d7e140db3edab3b83d06fae335403a353f4e6ff7c5b0c",
+              "address": "0x909E0A3c8dcaC9398AFEc1dAC7050379ECF8e8d8",
+              "checkedAt": "2026-12-10T13:48:50.194Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-zero-pledge",
+              "method": "contribute",
+              "successful": false,
+              "transactionId": "0x8b3a982650c912986dd6c4de4805a3fb1dde13ce44ea7f0a303a3129de717909",
+              "address": "0x010B9BE84ADC4111666c9933baE2D89e050AD341",
+              "checkedAt": "2026-12-11T02:31:20.261Z"
+            },
+            {
+              "id": "record-goal",
+              "method": "contribute",
+              "successful": true,
+              "transactionId": "0x43831524880705757196863765c05a11f8cf2617c1069dae02b7b9700e83feb0",
+              "address": "0x010B9BE84ADC4111666c9933baE2D89e050AD341",
+              "checkedAt": "2026-12-11T02:32:05.174Z"
+            },
+            {
+              "id": "owner-close",
+              "method": "finalize",
+              "successful": true,
+              "transactionId": "0xcd09de6fd8ae42014cca1d491fd8f0fbf6d9129db07060950174c4335a70f312",
+              "address": "0x010B9BE84ADC4111666c9933baE2D89e050AD341",
+              "checkedAt": "2026-12-11T02:32:50.085Z"
+            },
+            {
+              "id": "reject-closed-pledge",
+              "method": "contribute",
+              "successful": false,
+              "transactionId": "0x424c73cb0899b7507ecd7bbdd55a6ad780da9e6c3b48241207eecafd6d66ba73",
+              "address": "0x010B9BE84ADC4111666c9933baE2D89e050AD341",
+              "checkedAt": "2026-12-11T02:33:33.643Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x6b196f0a27c7927d07e7bf854f87016f0776d38367b60566faed1b9b58a94cb5",
+        "sourceKeccak": "0xb23dc934a5424bbe118e2fc41a017855850eaf48d42f64a6fb5d0a72c47ad3d5",
+        "finalizedObservations": 6,
+        "methods": [
+          "contribute",
+          "finalize"
+        ],
+        "profileUrl": "/examples/fee-profiles/crowdfunding.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "sports-bet-resolver": {
+      "sourceHash": "0x8b378e21ddbd87c1abe36114fba7b6b06056e79073221ec54a81d878f20993f0",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T22:13:53.918Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T22:13:55.266Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x4b05f336c6cdf710fac5043cf1df7fcf44a33843cdeaa0561818f4286f61bbd3",
+        "address": "0x39AD30635E3E1E07c1106B20e8Ab7aDb1c4C2ee9",
+        "checkedAt": "2026-12-10T22:42:25.781Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x4b05f336c6cdf710fac5043cf1df7fcf44a33843cdeaa0561818f4286f61bbd3",
+          "address": "0x39AD30635E3E1E07c1106B20e8Ab7aDb1c4C2ee9",
+          "checkedAt": "2026-12-10T22:42:25.781Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x5d6b62113cf1909a2edf20497b01a2792ef988595e969f824374668bb1036287",
+          "address": "0x3928cd75455e8B314d398397A03818bE119e87e2",
+          "checkedAt": "2026-12-10T22:34:34.430Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-identical-teams",
+            "method": "place_bet",
+            "successful": false,
+            "transactionId": "0x3abc948620b00b69f36a597eb715ebffdf655a66aaa75a15f41cdcbf04477ac4",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:19:19.488Z"
+          },
+          {
+            "id": "place-points-bet",
+            "method": "place_bet",
+            "successful": true,
+            "transactionId": "0xb1de90a3306b3a771ee19f2dc891b2073b1679f499bc937320b822e736a5eec8",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:20:01.673Z"
+          },
+          {
+            "id": "reject-duplicate-game",
+            "method": "place_bet",
+            "successful": false,
+            "transactionId": "0xd3a3a62db4f1dbeb8346b0c79e07d0767765e6d4ce1071cd83c47ced5ae1b1a9",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:20:42.359Z"
+          },
+          {
+            "id": "reject-missing-match-evidence",
+            "method": "resolve_bet",
+            "successful": false,
+            "transactionId": "0xc99011d6c7ffbc6ecf1e423924d90fb10b1c57ccf863a20022875668e2e7283b",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:21:24.148Z"
+          },
+          {
+            "id": "reject-unknown-game",
+            "method": "resolve_bet",
+            "successful": false,
+            "transactionId": "0x3a1138bdded1f4dfe689e06129b5c56ac52a7df0c88c06a40f11f7e1223056b8",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:22:07.128Z"
+          },
+          {
+            "id": "place-completed-final",
+            "method": "place_bet",
+            "successful": true,
+            "transactionId": "0x19dc5ab25a95e8fdf27ed00cb4fe779d751f1940a623a533151b0678dfa27911",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:22:46.252Z"
+          },
+          {
+            "id": "place-completed-final-afc",
+            "method": "place_bet",
+            "successful": true,
+            "transactionId": "0xa1e5e39d75e88828383a7bffe6883f95f50eb1fc9c057492c2e43a38282ed75d",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:32:09.971Z"
+          },
+          {
+            "id": "resolve-completed-final-afc",
+            "method": "resolve_bet",
+            "successful": true,
+            "transactionId": "0x5e8710a9afbb8cdc431b7ded1b13ba4f85c6fb6b685dc8bea4e07824a9981f4a",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:32:57.685Z"
+          },
+          {
+            "id": "reject-repeated-resolution-afc",
+            "method": "resolve_bet",
+            "successful": false,
+            "transactionId": "0x98e9b6ef095b084ece31db65a9c4fb935addd1e03eac4d78d2327888765157de",
+            "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+            "checkedAt": "2026-12-10T22:33:39.011Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-identical-teams",
+              "method": "place_bet",
+              "successful": false,
+              "transactionId": "0x3abc948620b00b69f36a597eb715ebffdf655a66aaa75a15f41cdcbf04477ac4",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:19:19.488Z"
+            },
+            {
+              "id": "place-points-bet",
+              "method": "place_bet",
+              "successful": true,
+              "transactionId": "0xb1de90a3306b3a771ee19f2dc891b2073b1679f499bc937320b822e736a5eec8",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:20:01.673Z"
+            },
+            {
+              "id": "reject-duplicate-game",
+              "method": "place_bet",
+              "successful": false,
+              "transactionId": "0xd3a3a62db4f1dbeb8346b0c79e07d0767765e6d4ce1071cd83c47ced5ae1b1a9",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:20:42.359Z"
+            },
+            {
+              "id": "reject-missing-match-evidence",
+              "method": "resolve_bet",
+              "successful": false,
+              "transactionId": "0xc99011d6c7ffbc6ecf1e423924d90fb10b1c57ccf863a20022875668e2e7283b",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:21:24.148Z"
+            },
+            {
+              "id": "reject-unknown-game",
+              "method": "resolve_bet",
+              "successful": false,
+              "transactionId": "0x3a1138bdded1f4dfe689e06129b5c56ac52a7df0c88c06a40f11f7e1223056b8",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:22:07.128Z"
+            },
+            {
+              "id": "place-completed-final",
+              "method": "place_bet",
+              "successful": true,
+              "transactionId": "0x19dc5ab25a95e8fdf27ed00cb4fe779d751f1940a623a533151b0678dfa27911",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:22:46.252Z"
+            },
+            {
+              "id": "place-completed-final-afc",
+              "method": "place_bet",
+              "successful": true,
+              "transactionId": "0xa1e5e39d75e88828383a7bffe6883f95f50eb1fc9c057492c2e43a38282ed75d",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:32:09.971Z"
+            },
+            {
+              "id": "resolve-completed-final-afc",
+              "method": "resolve_bet",
+              "successful": true,
+              "transactionId": "0x5e8710a9afbb8cdc431b7ded1b13ba4f85c6fb6b685dc8bea4e07824a9981f4a",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:32:57.685Z"
+            },
+            {
+              "id": "reject-repeated-resolution-afc",
+              "method": "resolve_bet",
+              "successful": false,
+              "transactionId": "0x98e9b6ef095b084ece31db65a9c4fb935addd1e03eac4d78d2327888765157de",
+              "address": "0x0a9D01dC590606A6576a3F4Ad6e7D7ceFb302ab8",
+              "checkedAt": "2026-12-10T22:33:39.011Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-identical-teams",
+              "method": "place_bet",
+              "successful": false,
+              "transactionId": "0x5cdf68c8a384c12bd9b1209f2794f1ed43570952ede763abaeb5400b1efd0099",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:38:55.600Z"
+            },
+            {
+              "id": "place-points-bet",
+              "method": "place_bet",
+              "successful": true,
+              "transactionId": "0x85475b0a0ac29859d36502deefbd1e82bc1f274575dc77ed8eae9cfffc79a270",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:39:38.313Z"
+            },
+            {
+              "id": "reject-duplicate-game",
+              "method": "place_bet",
+              "successful": false,
+              "transactionId": "0x04cb7014d25b27f88baebcdd9c3e4f9c387be73ec9f27bc2ad2b10b80ad8f0f2",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:40:21.910Z"
+            },
+            {
+              "id": "reject-missing-match-evidence",
+              "method": "resolve_bet",
+              "successful": false,
+              "transactionId": "0x2c3ef2a1e8d03e95acab9446ba0d12aa219cb1dd2028f6e7a08919546122d3cf",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:41:11.801Z"
+            },
+            {
+              "id": "reject-unknown-game",
+              "method": "resolve_bet",
+              "successful": false,
+              "transactionId": "0xa3954fa85d05d9d82df94937b190e7fbccd7d37724d07ba5e82ac5655880dacd",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:41:58.843Z"
+            },
+            {
+              "id": "place-completed-final-afc",
+              "method": "place_bet",
+              "successful": true,
+              "transactionId": "0x8772509fcacfc979156a81082e197e79ee9d462e5ddf80b5a963d037a2944749",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:42:41.966Z"
+            },
+            {
+              "id": "resolve-completed-final-afc",
+              "method": "resolve_bet",
+              "successful": true,
+              "transactionId": "0x4daaf1be64576a5b616018b42d7327cb57028817dcc16cb067c96e7b83380078",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:43:39.323Z"
+            },
+            {
+              "id": "reject-repeated-resolution-afc",
+              "method": "resolve_bet",
+              "successful": false,
+              "transactionId": "0x62f761887fb3dea6194f2fa33b8ebf7943ea30bd4ed7921867b459bef4f00f19",
+              "address": "0xd7F4B4Aa637a3F1F5739c33c042E503A535Ed3C9",
+              "checkedAt": "2026-12-11T02:44:26.203Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x8b378e21ddbd87c1abe36114fba7b6b06056e79073221ec54a81d878f20993f0",
+        "sourceKeccak": "0xed1dc494e74444ca7a235a032621533d0be75fd6a4a0d5658e18d7c6abcde483",
+        "finalizedObservations": 11,
+        "methods": [
+          "place_bet",
+          "resolve_bet"
+        ],
+        "profileUrl": "/examples/fee-profiles/sports-bet-resolver.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "github-profile-vault": {
+      "sourceHash": "0xde922ab55d57c156bd123afe078201547cd3e9c7b27802c5c0bcd2a7b90ee68e",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T16:33:47.757Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T16:33:49.805Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x61f609523e2e4d4ed62171eddf73a199b7708b9443151a542dcc6a027bc6244c",
+        "address": "0x71B5A456DEcB07a3348C6F462402A39Cc9493c10",
+        "checkedAt": "2026-12-10T20:10:33.089Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x61f609523e2e4d4ed62171eddf73a199b7708b9443151a542dcc6a027bc6244c",
+          "address": "0x71B5A456DEcB07a3348C6F462402A39Cc9493c10",
+          "checkedAt": "2026-12-10T20:10:33.089Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xb1b2a8199903745a4e4a116fbeb810bb847529267d4f4b012303479a4b5c1d89",
+          "address": "0xf0C2B44243395a627A1029270C4F0F9d3f01C38F",
+          "checkedAt": "2026-12-10T22:35:18.066Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-url-components",
+            "method": "store_profile",
+            "successful": false,
+            "transactionId": "0x91b7a5e3f14b9a315725c9079b53cb03435f34b27d0e08433fc88875692de080",
+            "address": "0xC1CA5b9c6E153AEffdB1a3bfC063EFC33bbe2016",
+            "checkedAt": "2026-12-10T19:37:48.547Z"
+          },
+          {
+            "id": "summarize-public-profile",
+            "method": "store_profile",
+            "successful": true,
+            "transactionId": "0xd8d10ffc2904f78af8dad596e630a0e6ae45148bf7d9fed0e088cc0701560ccd",
+            "address": "0xC1CA5b9c6E153AEffdB1a3bfC063EFC33bbe2016",
+            "checkedAt": "2026-12-10T19:39:51.115Z"
+          },
+          {
+            "id": "reject-duplicate-profile",
+            "method": "store_profile",
+            "successful": false,
+            "transactionId": "0x0a96b3ba73c021f39451ae9e563c1bade6104780fe47d96bebf3dc15b6509f8b",
+            "address": "0xC1CA5b9c6E153AEffdB1a3bfC063EFC33bbe2016",
+            "checkedAt": "2026-12-10T19:40:38.098Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-url-components",
+              "method": "store_profile",
+              "successful": false,
+              "transactionId": "0x91b7a5e3f14b9a315725c9079b53cb03435f34b27d0e08433fc88875692de080",
+              "address": "0xC1CA5b9c6E153AEffdB1a3bfC063EFC33bbe2016",
+              "checkedAt": "2026-12-10T19:37:48.547Z"
+            },
+            {
+              "id": "summarize-public-profile",
+              "method": "store_profile",
+              "successful": true,
+              "transactionId": "0xd8d10ffc2904f78af8dad596e630a0e6ae45148bf7d9fed0e088cc0701560ccd",
+              "address": "0xC1CA5b9c6E153AEffdB1a3bfC063EFC33bbe2016",
+              "checkedAt": "2026-12-10T19:39:51.115Z"
+            },
+            {
+              "id": "reject-duplicate-profile",
+              "method": "store_profile",
+              "successful": false,
+              "transactionId": "0x0a96b3ba73c021f39451ae9e563c1bade6104780fe47d96bebf3dc15b6509f8b",
+              "address": "0xC1CA5b9c6E153AEffdB1a3bfC063EFC33bbe2016",
+              "checkedAt": "2026-12-10T19:40:38.098Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-url-components",
+              "method": "store_profile",
+              "successful": false,
+              "transactionId": "0x5450a9c145b173cd2d6cb8e1cfcda0f9e6826fb1f6d09ad5a746c7841a383eee",
+              "address": "0x3D80c2fCD3Fe65a9978e635A494B9E44575088d6",
+              "checkedAt": "2026-12-10T23:14:27.200Z"
+            },
+            {
+              "id": "summarize-public-profile",
+              "method": "store_profile",
+              "successful": true,
+              "transactionId": "0xf4a2ecd5ddf0bcbde9b1f8be1d0d1033e0612134d66a7456a2185a94f5d16fd7",
+              "address": "0x3D80c2fCD3Fe65a9978e635A494B9E44575088d6",
+              "checkedAt": "2026-12-10T23:15:16.875Z"
+            },
+            {
+              "id": "reject-duplicate-profile",
+              "method": "store_profile",
+              "successful": false,
+              "transactionId": "0x0d1e1f35916335356f5fb90012a597e7319268fa3bcdb6082a7ead0a15836896",
+              "address": "0x3D80c2fCD3Fe65a9978e635A494B9E44575088d6",
+              "checkedAt": "2026-12-10T23:16:00.709Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xde922ab55d57c156bd123afe078201547cd3e9c7b27802c5c0bcd2a7b90ee68e",
+        "sourceKeccak": "0xe2862790ef21eb3f7f7c100ea19aefbe44c9692e9297fafb82b76d55e99a0d7f",
+        "finalizedObservations": 5,
+        "methods": [
+          "store_profile"
+        ],
+        "profileUrl": "/examples/fee-profiles/github-profile-vault.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "evolving-story": {
+      "sourceHash": "0xb205efbec5d26f6d0a75fac9772e60dbd1b2fa3c682b41244426c082212e51b8",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T16:10:41.148Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T16:10:42.593Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0xdc401fea2066551452331ec6e5cf1eb36b9a4ed31d76e51dde17d8d961c434cc",
+        "address": "0xdFa95BE7c4a8693C04ae3f90397f2c266eeA7a90",
+        "checkedAt": "2026-12-10T20:11:18.171Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0xdc401fea2066551452331ec6e5cf1eb36b9a4ed31d76e51dde17d8d961c434cc",
+          "address": "0xdFa95BE7c4a8693C04ae3f90397f2c266eeA7a90",
+          "checkedAt": "2026-12-10T20:11:18.171Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x225fa53c4a9fd4863d4769cc5543355ea8df8d029fcedcf1162cfe186716118c",
+          "address": "0xC3b18f5Ebcf2251660E23aE3826B847166059800",
+          "checkedAt": "2026-12-10T22:36:05.190Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-long-hint",
+            "method": "add_chapter",
+            "successful": false,
+            "transactionId": "0xf9cb1de2d6d1952ebfadbc8e4a6bdf5d50ea5a246d348e652ed31f746f2f8c46",
+            "address": "0xa6d49ddfb7bf35e9D59f3Ac2951d92C72A5924A9",
+            "checkedAt": "2026-12-10T16:13:17.567Z"
+          },
+          {
+            "id": "append-bounded-chapter",
+            "method": "add_chapter",
+            "successful": true,
+            "transactionId": "0xdc1317da02363f15272fa349aa1665867cced087a486405b319005f0d1883be8",
+            "address": "0xa6d49ddfb7bf35e9D59f3Ac2951d92C72A5924A9",
+            "checkedAt": "2026-12-10T16:14:05.223Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-hint",
+              "method": "add_chapter",
+              "successful": false,
+              "transactionId": "0xf9cb1de2d6d1952ebfadbc8e4a6bdf5d50ea5a246d348e652ed31f746f2f8c46",
+              "address": "0xa6d49ddfb7bf35e9D59f3Ac2951d92C72A5924A9",
+              "checkedAt": "2026-12-10T16:13:17.567Z"
+            },
+            {
+              "id": "append-bounded-chapter",
+              "method": "add_chapter",
+              "successful": true,
+              "transactionId": "0xdc1317da02363f15272fa349aa1665867cced087a486405b319005f0d1883be8",
+              "address": "0xa6d49ddfb7bf35e9D59f3Ac2951d92C72A5924A9",
+              "checkedAt": "2026-12-10T16:14:05.223Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-hint",
+              "method": "add_chapter",
+              "successful": false,
+              "transactionId": "0xd0fef1a1ab4d9c0b146f7212764adacb649aab0b1eb93b2ff2d4170b26854e37",
+              "address": "0xd571ca924A99A2057499CbC91e8fD8adCEfB989A",
+              "checkedAt": "2026-12-10T22:44:47.748Z"
+            },
+            {
+              "id": "append-bounded-chapter",
+              "method": "add_chapter",
+              "successful": true,
+              "transactionId": "0xc2aed1b2b3cb337828fda14be48aaf984f512c9ed4c57f680bf17bd7a6341e71",
+              "address": "0xd571ca924A99A2057499CbC91e8fD8adCEfB989A",
+              "checkedAt": "2026-12-10T22:45:46.507Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xb205efbec5d26f6d0a75fac9772e60dbd1b2fa3c682b41244426c082212e51b8",
+        "sourceKeccak": "0x1a2a6f04e89694a759e801251cbe86384900bac1aa37c73e14baa89c8cc628dd",
+        "finalizedObservations": 4,
+        "methods": [
+          "add_chapter"
+        ],
+        "profileUrl": "/examples/fee-profiles/evolving-story.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "digital-pet": {
+      "sourceHash": "0x4e2a70dda375f2bc2c0d3ad78bee1d50ad2960989d8b82f446c66e1bbbe3fed7",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T16:39:33.075Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T16:39:34.925Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x2cd2af46b18f22c9546ca3f190e8a7eea95e3c143311db7a929d7d98ebaa82c6",
+        "address": "0x445185bE677CAdBcFFA5B5F233dA249ba7EdCb26",
+        "checkedAt": "2026-12-10T20:11:57.167Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x2cd2af46b18f22c9546ca3f190e8a7eea95e3c143311db7a929d7d98ebaa82c6",
+          "address": "0x445185bE677CAdBcFFA5B5F233dA249ba7EdCb26",
+          "checkedAt": "2026-12-10T20:11:57.167Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xd88b977cb2dfe752f28472489e7f75edc94d311352d7f46ff3d11a11bf856f6e",
+          "address": "0x2A166245D17d467e69eac7C9eaed1Cbc8f74FA7e",
+          "checkedAt": "2026-12-10T22:36:49.145Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "feed-updates-stats",
+            "method": "feed",
+            "successful": true,
+            "transactionId": "0x51db1fa01caf07e1dbe838013a1f25650b2838323299d05a2121326e7544f47e",
+            "address": "0x18e3Be4d326b974bF95cAD9343B75d074021a2F4",
+            "checkedAt": "2026-12-10T19:42:08.858Z"
+          },
+          {
+            "id": "play-updates-stats",
+            "method": "play",
+            "successful": true,
+            "transactionId": "0x3fc377f14f0115d8eeb726aa3f37b54a011c0f934930464a8d99fee911d05856",
+            "address": "0x18e3Be4d326b974bF95cAD9343B75d074021a2F4",
+            "checkedAt": "2026-12-10T19:43:02.669Z"
+          },
+          {
+            "id": "rest-updates-stats",
+            "method": "rest",
+            "successful": true,
+            "transactionId": "0xe6a0dc51bf17b904e022104ab36d0162516479c0a9c36158ef02e8e45d020ee7",
+            "address": "0x18e3Be4d326b974bF95cAD9343B75d074021a2F4",
+            "checkedAt": "2026-12-10T19:43:48.925Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "feed-updates-stats",
+              "method": "feed",
+              "successful": true,
+              "transactionId": "0x51db1fa01caf07e1dbe838013a1f25650b2838323299d05a2121326e7544f47e",
+              "address": "0x18e3Be4d326b974bF95cAD9343B75d074021a2F4",
+              "checkedAt": "2026-12-10T19:42:08.858Z"
+            },
+            {
+              "id": "play-updates-stats",
+              "method": "play",
+              "successful": true,
+              "transactionId": "0x3fc377f14f0115d8eeb726aa3f37b54a011c0f934930464a8d99fee911d05856",
+              "address": "0x18e3Be4d326b974bF95cAD9343B75d074021a2F4",
+              "checkedAt": "2026-12-10T19:43:02.669Z"
+            },
+            {
+              "id": "rest-updates-stats",
+              "method": "rest",
+              "successful": true,
+              "transactionId": "0xe6a0dc51bf17b904e022104ab36d0162516479c0a9c36158ef02e8e45d020ee7",
+              "address": "0x18e3Be4d326b974bF95cAD9343B75d074021a2F4",
+              "checkedAt": "2026-12-10T19:43:48.925Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "feed-updates-stats",
+              "method": "feed",
+              "successful": true,
+              "transactionId": "0x1e8f44857c65e2581ed53184a8dd4dfc60f4805bb1830f7c19426bd109217551",
+              "address": "0xee1610bD98F8d0b5b146Ef1EA61AFd183dFbFA54",
+              "checkedAt": "2026-12-10T23:17:50.353Z"
+            },
+            {
+              "id": "play-updates-stats",
+              "method": "play",
+              "successful": true,
+              "transactionId": "0x15f41ec2ee369dc1ee7a21cddd91e413ec2111d0dfedd4c6353cc5bcce974bfa",
+              "address": "0xee1610bD98F8d0b5b146Ef1EA61AFd183dFbFA54",
+              "checkedAt": "2026-12-10T23:37:30.666Z"
+            },
+            {
+              "id": "rest-updates-stats",
+              "method": "rest",
+              "successful": true,
+              "transactionId": "0x250e26c7a2274e904b36c17d8677409e7463754d40945208447ee7af972afa05",
+              "address": "0xee1610bD98F8d0b5b146Ef1EA61AFd183dFbFA54",
+              "checkedAt": "2026-12-10T23:38:23.958Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x4e2a70dda375f2bc2c0d3ad78bee1d50ad2960989d8b82f446c66e1bbbe3fed7",
+        "sourceKeccak": "0x0fc612563d3910817b2625b1ee2318d65b1809499560e3cf2faa8ebbe860b952",
+        "finalizedObservations": 5,
+        "methods": [
+          "feed",
+          "play",
+          "rest"
+        ],
+        "profileUrl": "/examples/fee-profiles/digital-pet.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "self-updating-knowledge-base": {
+      "sourceHash": "0xee96f31747706e48396a51d94d33ccb74542a56bbfcd17e83e88e140cceade32",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T23:33:57.573Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T23:33:59.084Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x95230ad583eb1e649aed4b7d06eb4e7c186613e4125d448f8ea56b1254d8f46e",
+        "address": "0x917A93Ca4a6cFf60ab992266F09325CDD3401360",
+        "checkedAt": "2026-12-11T00:00:56.950Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x95230ad583eb1e649aed4b7d06eb4e7c186613e4125d448f8ea56b1254d8f46e",
+          "address": "0x917A93Ca4a6cFf60ab992266F09325CDD3401360",
+          "checkedAt": "2026-12-11T00:00:56.950Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xaef70039b3332e304e6610784459c9e769ba3795d29e3e04da6e11a01196fb34",
+          "address": "0x6a99f69f85F15A6c23035b329cF0Da23c5e01D8c",
+          "checkedAt": "2026-12-11T02:46:05.283Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-insecure-source",
+            "method": "ingest",
+            "successful": false,
+            "transactionId": "0xb10be3f4aed37490404753d6988441b9bf8724193492bdb7f2188bce5b93356f",
+            "address": "0x1671785B23267F1EEF694aD8f545E12F6aDb5348",
+            "checkedAt": "2026-12-10T23:36:09.746Z"
+          },
+          {
+            "id": "ingest-documentation-source",
+            "method": "ingest",
+            "successful": true,
+            "transactionId": "0xd88baaecf81e994fc5241f197be6071d125b2c4eeac5c1f690fd6383de5baed2",
+            "address": "0x1671785B23267F1EEF694aD8f545E12F6aDb5348",
+            "checkedAt": "2026-12-10T23:37:21.768Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "ingest",
+              "successful": false,
+              "transactionId": "0xb10be3f4aed37490404753d6988441b9bf8724193492bdb7f2188bce5b93356f",
+              "address": "0x1671785B23267F1EEF694aD8f545E12F6aDb5348",
+              "checkedAt": "2026-12-10T23:36:09.746Z"
+            },
+            {
+              "id": "ingest-documentation-source",
+              "method": "ingest",
+              "successful": true,
+              "transactionId": "0xd88baaecf81e994fc5241f197be6071d125b2c4eeac5c1f690fd6383de5baed2",
+              "address": "0x1671785B23267F1EEF694aD8f545E12F6aDb5348",
+              "checkedAt": "2026-12-10T23:37:21.768Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-insecure-source",
+              "method": "ingest",
+              "successful": false,
+              "transactionId": "0x4e476b1851d1df7d5bfdb7c1986024bc1a3b6ab9048661ce7775b1c97a01ab47",
+              "address": "0x0A1F80f8b282059a480950dED141D6975E78d4E0",
+              "checkedAt": "2026-12-10T23:36:28.378Z"
+            },
+            {
+              "id": "ingest-documentation-source",
+              "method": "ingest",
+              "successful": true,
+              "transactionId": "0xbacf929f24e645a2ec6644597447854fec68237f4078b275f2a8984cf143342f",
+              "address": "0x0A1F80f8b282059a480950dED141D6975E78d4E0",
+              "checkedAt": "2026-12-10T23:37:27.006Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xee96f31747706e48396a51d94d33ccb74542a56bbfcd17e83e88e140cceade32",
+        "sourceKeccak": "0xf1c793fb3520e91e2aa944000b1c780cdb39d303ad33c99faf74251c7e55d5d7",
+        "finalizedObservations": 4,
+        "methods": [
+          "ingest"
+        ],
+        "profileUrl": "/examples/fee-profiles/self-updating-knowledge-base.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "adaptive-persona": {
+      "sourceHash": "0xecd70d161a5009086f645388cc2f2fa17f2f6c4c4c6d6b5b5a0b8c4ba142a592",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:08.401Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:24.527Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x8553f796119c39cd2b8ab90bafae7104e3063705bb5c836f174d6cebfa9febf8",
+        "address": "0x16828abD61E348a7ac0f4fE0158ed60D686d3B0c",
+        "checkedAt": "2026-12-10T14:04:23.456Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x8553f796119c39cd2b8ab90bafae7104e3063705bb5c836f174d6cebfa9febf8",
+          "address": "0x16828abD61E348a7ac0f4fE0158ed60D686d3B0c",
+          "checkedAt": "2026-12-10T14:04:23.456Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xe9ac8ba385b57908ea7cefdf7dfbbb7864893fa41b01969a6debe124dc18e770",
+          "address": "0x9301E3f10F2657367E02b36E14E1E9117c0789a4",
+          "checkedAt": "2026-12-10T22:38:13.893Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-long-message",
+            "method": "talk",
+            "successful": false,
+            "transactionId": "0xd41ec93a4f8ec8ab06aa91323f411e66ae12e57f88bf2a67beb0b67ad145b7ac",
+            "address": "0x6C7aeA98B0a1a832203FEb95FB41024c98b86e76",
+            "checkedAt": "2026-12-10T16:07:42.577Z"
+          },
+          {
+            "id": "record-bounded-conversation",
+            "method": "talk",
+            "successful": true,
+            "transactionId": "0xefc23792b510e697051582dd080d827ec66f55521c530636ce80480030809704",
+            "address": "0x6C7aeA98B0a1a832203FEb95FB41024c98b86e76",
+            "checkedAt": "2026-12-10T16:08:45.843Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-message",
+              "method": "talk",
+              "successful": false,
+              "transactionId": "0xd41ec93a4f8ec8ab06aa91323f411e66ae12e57f88bf2a67beb0b67ad145b7ac",
+              "address": "0x6C7aeA98B0a1a832203FEb95FB41024c98b86e76",
+              "checkedAt": "2026-12-10T16:07:42.577Z"
+            },
+            {
+              "id": "record-bounded-conversation",
+              "method": "talk",
+              "successful": true,
+              "transactionId": "0xefc23792b510e697051582dd080d827ec66f55521c530636ce80480030809704",
+              "address": "0x6C7aeA98B0a1a832203FEb95FB41024c98b86e76",
+              "checkedAt": "2026-12-10T16:08:45.843Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-long-message",
+              "method": "talk",
+              "successful": false,
+              "transactionId": "0x88d23561d9dee45d9552764311e4d05c6856d1b6a001f2e6c656736f7bcdcd5c",
+              "address": "0xbF6F146feAB4932411C36aEb32b1040CCBC8B11b",
+              "checkedAt": "2026-12-10T22:47:13.648Z"
+            },
+            {
+              "id": "record-bounded-conversation",
+              "method": "talk",
+              "successful": true,
+              "transactionId": "0xe923b74ee625d151278447424498778b06b4465caa1ed7acdf29c30be1bfb25a",
+              "address": "0xbF6F146feAB4932411C36aEb32b1040CCBC8B11b",
+              "checkedAt": "2026-12-10T22:48:35.618Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xecd70d161a5009086f645388cc2f2fa17f2f6c4c4c6d6b5b5a0b8c4ba142a592",
+        "sourceKeccak": "0x4dea944f8bceb12b9ee18b452379b184f88d88277f9cfe269e1c7b296f894a5d",
+        "finalizedObservations": 4,
+        "methods": [
+          "talk"
+        ],
+        "profileUrl": "/examples/fee-profiles/adaptive-persona.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "debate-arena": {
+      "sourceHash": "0xefd37eb91a4b0588f0faa335b484314a678f4ce29d18ca2e33829331f1949ff8",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:09.081Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:25.316Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0xbf305b1d91fa6f06aadbc8b029b94190d0f815b3db4e0659263c057232f76b26",
+        "address": "0xdF8382F77B56967e24b21CC9E39966E82f1580c1",
+        "checkedAt": "2026-12-10T14:06:27.574Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0xbf305b1d91fa6f06aadbc8b029b94190d0f815b3db4e0659263c057232f76b26",
+          "address": "0xdF8382F77B56967e24b21CC9E39966E82f1580c1",
+          "checkedAt": "2026-12-10T14:06:27.574Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0xf823b9a0f411924b92441e57379567ab7c4bbdc8fb0c5b42dfce1a647168ad17",
+          "address": "0x095352Cb37F492aD08821af7cd87A8760c09d003",
+          "checkedAt": "2026-12-10T22:38:59.867Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-unknown-side",
+            "method": "argue",
+            "successful": false,
+            "transactionId": "0x0d5067a9aa590742ac41da9eae84196c973f5eeb0963d66c5e75c98f3720befb",
+            "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+            "checkedAt": "2026-12-10T19:45:12.777Z"
+          },
+          {
+            "id": "record-side-a-argument",
+            "method": "argue",
+            "successful": true,
+            "transactionId": "0xb215a998e13c797f29cfa0cc0f18c09c3661f183ef0e0dd90abd8a118d31e9c1",
+            "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+            "checkedAt": "2026-12-10T19:46:18.686Z"
+          },
+          {
+            "id": "judge-one-sided-debate",
+            "method": "judge",
+            "successful": true,
+            "transactionId": "0x94a3234c26024de054e41ff62d41e795d99659598ca371ecd5d12470076a54cf",
+            "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+            "checkedAt": "2026-12-10T19:47:30.442Z"
+          },
+          {
+            "id": "reject-argument-after-judgment",
+            "method": "argue",
+            "successful": false,
+            "transactionId": "0xd007ab9db37c7d827455a37f59e1d77994998068b6fb3395393ae5f4948e124e",
+            "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+            "checkedAt": "2026-12-10T19:48:19.106Z"
+          },
+          {
+            "id": "reject-repeat-judgment",
+            "method": "judge",
+            "successful": false,
+            "transactionId": "0x519173928c6a7cefefef24661a2a164347a0eeab4fcecbb77b248479309e1866",
+            "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+            "checkedAt": "2026-12-10T19:49:13.056Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-unknown-side",
+              "method": "argue",
+              "successful": false,
+              "transactionId": "0x0d5067a9aa590742ac41da9eae84196c973f5eeb0963d66c5e75c98f3720befb",
+              "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+              "checkedAt": "2026-12-10T19:45:12.777Z"
+            },
+            {
+              "id": "record-side-a-argument",
+              "method": "argue",
+              "successful": true,
+              "transactionId": "0xb215a998e13c797f29cfa0cc0f18c09c3661f183ef0e0dd90abd8a118d31e9c1",
+              "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+              "checkedAt": "2026-12-10T19:46:18.686Z"
+            },
+            {
+              "id": "judge-one-sided-debate",
+              "method": "judge",
+              "successful": true,
+              "transactionId": "0x94a3234c26024de054e41ff62d41e795d99659598ca371ecd5d12470076a54cf",
+              "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+              "checkedAt": "2026-12-10T19:47:30.442Z"
+            },
+            {
+              "id": "reject-argument-after-judgment",
+              "method": "argue",
+              "successful": false,
+              "transactionId": "0xd007ab9db37c7d827455a37f59e1d77994998068b6fb3395393ae5f4948e124e",
+              "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+              "checkedAt": "2026-12-10T19:48:19.106Z"
+            },
+            {
+              "id": "reject-repeat-judgment",
+              "method": "judge",
+              "successful": false,
+              "transactionId": "0x519173928c6a7cefefef24661a2a164347a0eeab4fcecbb77b248479309e1866",
+              "address": "0x30B4eF0938B5a0979074333FD40b6C4b778685AF",
+              "checkedAt": "2026-12-10T19:49:13.056Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-unknown-side",
+              "method": "argue",
+              "successful": false,
+              "transactionId": "0xe19b5a61675cfd662a5807bf6d2de1bb411db31fbd03946198de26454a0bf4fc",
+              "address": "0xCC9480cA618CFd80E595Cf9c2fCD2e3049D02bEd",
+              "checkedAt": "2026-12-10T23:39:50.454Z"
+            },
+            {
+              "id": "record-side-a-argument",
+              "method": "argue",
+              "successful": true,
+              "transactionId": "0xf80e3dad78e8d173bfcd600691bde03054fe841261b04acc11765c1a36b9c261",
+              "address": "0xCC9480cA618CFd80E595Cf9c2fCD2e3049D02bEd",
+              "checkedAt": "2026-12-10T23:40:55.833Z"
+            },
+            {
+              "id": "judge-one-sided-debate",
+              "method": "judge",
+              "successful": true,
+              "transactionId": "0xde7d8d7b904437714e56a44e4468397f706625b47e9f9303ddcd0c3f57b5e34c",
+              "address": "0xCC9480cA618CFd80E595Cf9c2fCD2e3049D02bEd",
+              "checkedAt": "2026-12-10T23:42:09.005Z"
+            },
+            {
+              "id": "reject-argument-after-judgment",
+              "method": "argue",
+              "successful": false,
+              "transactionId": "0x5393c25c08d223df4675377733a18fb67ee74e09882e53088817b82201d17855",
+              "address": "0xCC9480cA618CFd80E595Cf9c2fCD2e3049D02bEd",
+              "checkedAt": "2026-12-10T23:42:54.348Z"
+            },
+            {
+              "id": "reject-repeat-judgment",
+              "method": "judge",
+              "successful": false,
+              "transactionId": "0x6c1bc4051a82c9e6386d21291ba9b3704d29995082fc0ade4e0086e338796fd3",
+              "address": "0xCC9480cA618CFd80E595Cf9c2fCD2e3049D02bEd",
+              "checkedAt": "2026-12-10T23:43:39.275Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0xefd37eb91a4b0588f0faa335b484314a678f4ce29d18ca2e33829331f1949ff8",
+        "sourceKeccak": "0x9719f8ec359e31d1df5d3cb0eb81091e19121eb4b60ed1fc9fbf38a374345136",
+        "finalizedObservations": 7,
+        "methods": [
+          "argue",
+          "judge"
+        ],
+        "profileUrl": "/examples/fee-profiles/debate-arena.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    },
+    "living-constitution": {
+      "sourceHash": "0x1dab844b79ddfe8010da2c024ab5fffe58065e72e90f35c1155c691360f76767",
+      "runner": "kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+      "runtimeSchema": {
+        "studionet": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:09.578Z"
+        },
+        "studio-dev": {
+          "status": "schema-checked",
+          "checkedAt": "2026-12-10T13:46:26.156Z"
+        }
+      },
+      "mockBehavior": "passed-targeted-checks",
+      "vmBehavior": "selected-live-scenarios-passed",
+      "feeProfile": "partial-observed-profile",
+      "independentReview": "not-performed",
+      "vmConstructor": {
+        "network": "studionet",
+        "status": "successful-finalized",
+        "transactionId": "0x625a6a22318e899dd04fa48e90ebaaa07b8e8fece9f43c3569a205c19e335953",
+        "address": "0x4F4BA1Af20A2Ff4669Ce02B2c4F9314D5fFc77E6",
+        "checkedAt": "2026-12-10T14:05:14.322Z"
+      },
+      "vmConstructors": {
+        "studionet": {
+          "network": "studionet",
+          "status": "successful-finalized",
+          "transactionId": "0x625a6a22318e899dd04fa48e90ebaaa07b8e8fece9f43c3569a205c19e335953",
+          "address": "0x4F4BA1Af20A2Ff4669Ce02B2c4F9314D5fFc77E6",
+          "checkedAt": "2026-12-10T14:05:14.322Z"
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "status": "successful-finalized",
+          "transactionId": "0x9f5827fcfac4d1816b52a4427e1432e511fa97889623eae4add968df55659a76",
+          "address": "0xcd1A8d15d05E3623fB63bd33B374F08AC2C128E9",
+          "checkedAt": "2026-12-10T22:39:45.676Z"
+        }
+      },
+      "vmMethods": {
+        "network": "studionet",
+        "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+        "scenarios": [
+          {
+            "id": "reject-empty-proposal",
+            "method": "propose_amendment",
+            "successful": false,
+            "transactionId": "0xd063f574672da29772e6f31f1d8e71b5a63210a3e8c4b697b6e7b706769648c8",
+            "address": "0xe68CA0D97766F0Be39423DE7E46BdA524Df15483",
+            "checkedAt": "2026-12-10T19:50:40.946Z"
+          },
+          {
+            "id": "reject-policy-contradiction",
+            "method": "propose_amendment",
+            "successful": true,
+            "transactionId": "0x3fc490b294a43ea72950c2cf8d29813f637dc0c254313efd165cc3a719d97fd1",
+            "address": "0xe68CA0D97766F0Be39423DE7E46BdA524Df15483",
+            "checkedAt": "2026-12-10T19:51:45.896Z"
+          }
+        ]
+      },
+      "vmMethodsByNetwork": {
+        "studionet": {
+          "network": "studionet",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-empty-proposal",
+              "method": "propose_amendment",
+              "successful": false,
+              "transactionId": "0xd063f574672da29772e6f31f1d8e71b5a63210a3e8c4b697b6e7b706769648c8",
+              "address": "0xe68CA0D97766F0Be39423DE7E46BdA524Df15483",
+              "checkedAt": "2026-12-10T19:50:40.946Z"
+            },
+            {
+              "id": "reject-policy-contradiction",
+              "method": "propose_amendment",
+              "successful": true,
+              "transactionId": "0x3fc490b294a43ea72950c2cf8d29813f637dc0c254313efd165cc3a719d97fd1",
+              "address": "0xe68CA0D97766F0Be39423DE7E46BdA524Df15483",
+              "checkedAt": "2026-12-10T19:51:45.896Z"
+            }
+          ]
+        },
+        "studio-dev": {
+          "network": "studio-dev",
+          "scope": "Selected scenarios only; complete branch coverage, evidence security, and fees remain unqualified.",
+          "scenarios": [
+            {
+              "id": "reject-empty-proposal",
+              "method": "propose_amendment",
+              "successful": false,
+              "transactionId": "0xfb2b256d18153507b1db3ba0b9efb4a7f95dbf14dbd9e7ddc0577e1f94402182",
+              "address": "0xe86d4B04Fddcc35FeE8D6ef568A6e894Fd121F31",
+              "checkedAt": "2026-12-10T23:45:04.903Z"
+            },
+            {
+              "id": "reject-policy-contradiction",
+              "method": "propose_amendment",
+              "successful": true,
+              "transactionId": "0xc0ddd6c7ce4b470b83a85151ef6960c0b9ea3305c992d6757c049529a1b1e5c4",
+              "address": "0xe86d4B04Fddcc35FeE8D6ef568A6e894Fd121F31",
+              "checkedAt": "2026-12-10T23:46:05.579Z"
+            }
+          ]
+        }
+      },
+      "feeEvidence": {
+        "network": "studionet",
+        "checkedAt": "2026-12-11T04:05:25.474Z",
+        "sourceSha256": "0x1dab844b79ddfe8010da2c024ab5fffe58065e72e90f35c1155c691360f76767",
+        "sourceKeccak": "0x1c912339f11a6534ba39189569e92535bb5657de70a1f10577c14792758d2451",
+        "finalizedObservations": 4,
+        "methods": [
+          "propose_amendment"
+        ],
+        "profileUrl": "/examples/fee-profiles/living-constitution.json",
+        "scope": "Observed branches with headroom; not minimum budgets, exhaustive coverage, or a security review."
+      }
+    }
+  }
+}

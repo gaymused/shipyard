@@ -1,0 +1,75 @@
+[
+  {
+    "family": "IBM Plex Mono",
+    "version": "5.3.2",
+    "weight": 500,
+    "style": "normal",
+    "file": "ibm-plex-mono-latin-500-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/files/ibm-plex-mono-latin-500-normal.woff2",
+    "bytes": 14904
+  },
+  {
+    "family": "Space Grotesk",
+    "version": "5.3.0",
+    "weight": 500,
+    "style": "normal",
+    "file": "space-grotesk-latin-500-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/files/space-grotesk-latin-500-normal.woff2",
+    "bytes": 13312
+  },
+  {
+    "family": "Instrument Serif",
+    "version": "5.3.0",
+    "weight": 400,
+    "style": "italic",
+    "file": "instrument-serif-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/files/instrument-serif-latin-400-italic.woff2",
+    "bytes": 22128
+  },
+  {
+    "family": "Instrument Serif",
+    "version": "5.3.0",
+    "weight": 400,
+    "style": "normal",
+    "file": "instrument-serif-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/files/instrument-serif-latin-400-normal.woff2",
+    "bytes": 21032
+  },
+  {
+    "family": "IBM Plex Mono",
+    "version": "5.3.2",
+    "weight": 400,
+    "style": "normal",
+    "file": "ibm-plex-mono-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/files/ibm-plex-mono-latin-400-normal.woff2",
+    "bytes": 14648
+  },
+  {
+    "family": "Space Grotesk",
+    "version": "5.3.0",
+    "weight": 400,
+    "style": "normal",
+    "file": "space-grotesk-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/files/space-grotesk-latin-400-normal.woff2",
+    "bytes": 13388
+  },
+  {
+    "family": "Space Grotesk",
+    "version": "5.3.0",
+    "weight": 700,
+    "style": "normal",
+    "file": "space-grotesk-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/files/space-grotesk-latin-700-normal.woff2",
+    "bytes": 12840
+  },
+  {
+    "family": "Space Grotesk",
+    "version": "5.3.0",
+    "weight": 400,
+    "style": "normal",
+    "file": "space-grotesk-latin-400-normal.woff",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/files/space-grotesk-latin-400-normal.woff",
+    "bytes": 17004,
+    "usage": "Open Graph and Twitter image rendering"
+  }
+]

@@ -15,7 +15,7 @@ export default function BottomNav() {
   const [count, setCount] = useState(0)
   const { showNew, markSeen } = useNavNew()
 
-  // Read deployment count from localStorage only — no database
+  // Read deployment count from localStorage only: no database
   useEffect(() => {
     const loadCount = () => {
       try {

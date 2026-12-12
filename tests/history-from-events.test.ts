@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { deploymentsFromEvents, type DeploymentEventRow } from '@/lib/history/fromEvents'
 
 // Server-synced history is merged with the client's localStorage history, so these
-// records have to match the shape the UI already renders — and the dedupe has to
+// records have to match the shape the UI already renders: and the dedupe has to
 // keep the NEWEST row when a contract address shows up more than once.
 
 describe('deploymentsFromEvents', () => {
@@ -47,7 +47,7 @@ describe('deploymentsFromEvents', () => {
   })
 
   it('preserves the original address casing in the output', () => {
-    // Lowercasing is a dedupe key only — the rendered address must stay checksummed
+    // Lowercasing is a dedupe key only: the rendered address must stay checksummed
     // so explorer links and Interact lookups keep working.
     const rows: DeploymentEventRow[] = [{ contract_address: '0xAbCdEf', created_at: null }]
     expect(deploymentsFromEvents(rows)[0].address).toBe('0xAbCdEf')

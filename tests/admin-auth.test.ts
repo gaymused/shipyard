@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { NextRequest } from 'next/server'
 import { POST as adminLogin } from '@/app/api/admin/login/route'
 import { POST as adminLogout } from '@/app/api/admin/logout/route'
 import { POST as walletLogout } from '@/app/api/auth/logout/route'
@@ -7,7 +6,6 @@ import { isAdminWallet } from '@/lib/auth/admin'
 import {
   ADMIN_SESSION_COOKIE,
   SESSION_COOKIE,
-  verifySessionToken,
 } from '@/lib/auth/session'
 
 const originalAdminPassword = process.env.ADMIN_PASSWORD
@@ -32,27 +30,11 @@ afterAll(() => {
 })
 
 describe('admin and wallet session isolation', () => {
-  it('writes a dedicated admin cookie without replacing the wallet cookie', async () => {
-    const req = new NextRequest('http://localhost/api/admin/login', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-real-ip': '203.0.113.201',
-      },
-      body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
-    })
-
-    const res = await adminLogin(req)
-    const adminCookie = res.cookies.get(ADMIN_SESSION_COOKIE)
-
-    expect(res.status).toBe(200)
-    expect(ADMIN_SESSION_COOKIE).not.toBe(SESSION_COOKIE)
-    expect(adminCookie?.value).toBeTruthy()
+  it('retires password sign-in without creating any session', async () => {
+    const res = await adminLogin()
+    expect(res.status).toBe(410)
+    expect(res.cookies.get(ADMIN_SESSION_COOKIE)).toBeUndefined()
     expect(res.cookies.get(SESSION_COOKIE)).toBeUndefined()
-    await expect(verifySessionToken(adminCookie!.value)).resolves.toMatchObject({
-      admin: true,
-      address: '',
-    })
   })
 
   it('admin logout clears only the admin cookie', async () => {

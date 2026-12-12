@@ -1,7 +1,9 @@
+import { fileURLToPath } from 'node:url'
+
 /** @type {import('next').NextConfig} */
 
 // ─── Enforced baseline security headers (all routes) ───────────────────────────
-// Deliberately no script/style CSP here — see the Report-Only policy below. The
+// Deliberately no script/style CSP here: see the Report-Only policy below. The
 // enforced CSP contains ONLY frame-ancestors, which cannot affect resource
 // loading; it just blocks the site (notably the /handoff wallet approval page)
 // from being embedded in a hostile iframe (clickjacking).
@@ -23,7 +25,7 @@ const securityHeaders = [
 // Report-Only means violations are reported to the browser devtools console but
 // NOTHING is blocked, so it is safe to ship. Before switching this to an ENFORCED
 // `Content-Security-Policy`, exercise the app (connect a wallet, open the Monaco
-// editor, deploy/verify) and fold any reported origins in — the individual wallet
+// editor, deploy/verify) and fold any reported origins in: the individual wallet
 // providers (MetaMask/Coinbase/etc.) reach their own endpoints that only show up
 // at runtime. The goal for enforcement is to drop 'unsafe-inline'/'unsafe-eval'
 // via nonces once the origin list is complete.
@@ -42,14 +44,11 @@ const cspReportOnly = [
 ].join('; ')
 
 const nextConfig = {
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },
   reactStrictMode: true,
-  experimental: {
-    serverComponentsExternalPackages: ['genlayer-js'],
-    // Enables instrumentation.ts (register() runs once at server startup) so we
-    // can log an env-configuration summary. Stable/default in Next 15; behind
-    // this flag on 14.2.
-    instrumentationHook: true,
-  },
+  serverExternalPackages: ['genlayer-js'],
   async headers() {
     return [
       {
@@ -78,4 +77,4 @@ const nextConfig = {
     ]
   },
 }
-module.exports = nextConfig
+export default nextConfig
