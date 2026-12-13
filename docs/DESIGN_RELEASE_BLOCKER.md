@@ -1,25 +1,58 @@
-# Design release acceptance
+# Resolved design release blocker
 
-The owner authorized deployment when checks pass. The design release passed CI,
-local builds, and staging HTTP, session, responsive, and chart checks. A subsequent
-production browser run reproduced intermittent React hydration error 418.
+The owner authorized production deployment after verification. The release now
+runs at https://genshipyard.com from application commit
+`9ae8fa4`, Worker version `1598e794-30c4-4692-888c-14ccedd4906f`.
+The previous restoration target remains
+`c8a82433-ef57-4c3a-b495-d769296f960b`.
 
-Production version `becc48fb-89ed-457e-8b10-9c78e6238a78` was published from
-`4fbd3ace82a99955ab541f54c7732b6db0c8df7f`. Browser acceptance remains failed.
-The previous version `c8a82433-ef57-4c3a-b495-d769296f960b` was restored after
-the error persisted in additional staging qualification.
+## Cause and correction
 
-Removing the analytics Suspense boundary and buffering complete HTML documents
-did not resolve the error. Both experimental changes were removed from main.
-The cause remains unproven. Do not describe the initial successful staging rerun
-as resolution: repeated fresh browser contexts reproduced the failure.
+The document head imported `THEME_BOOTSTRAP` from a module marked `use client`.
+That value became a client reference in the React server-component payload.
+When the head suspended and replayed, React could restore its hydration cursor
+inside the head and match body content against injected adapter scripts.
+This matches [React issue 37551](https://github.com/react/react/issues/37551).
 
-The approved design and live network activity chart remain in the canonical
-repository and local preview. The daily production schedule is preserved;
-minute-based webhook dispatch remains unscheduled. No database rollback occurred.
+The bootstrap string now lives in `lib/appearance-bootstrap.ts`, a plain module.
+The server layout renders the value directly. Appearance preferences, metadata,
+server-side wallet cookies, and normal Worker response streaming are preserved.
+The wallet account dialog also has dedicated responsive styles, spaced buttons,
+44px touch targets, address wrapping, and background scroll locking.
 
-Further publication under the existing authorization requires identifying and
-fixing the hydration cause, passing repeated fresh-context browser checks in both
-themes, then verifying the hosted production release. Retained diagnostic records
-are in `.qualification/design-review`, including component stacks, deployment
-identities, failed experiments, and successful HTTP/session checks.
+Removing analytics Suspense, buffering HTML, removing injected script nodes,
+using a client Script component in the head, and making the layout synchronous
+did not reliably resolve the failure. Those experimental changes were removed.
+Do not reuse the earlier successful short runs as evidence for those approaches.
+
+## Verification
+
+GitHub CI passed for the application commit, including tests, type checking,
+lint, both builds, dependency audit, and Worker packaging. Staging passed twelve
+fresh Chromium and WebKit hydration cases in both themes. Each retained the
+original server-rendered main element, with no page errors. Six responsive
+hero/navigation cases and six chart cases also passed, including chart failure
+handling and tested accessibility checks.
+
+Production passed all seventeen HTTP/session checks. Anonymous private requests
+were rejected, an unfunded qualification identity established a secure HttpOnly
+session, and the live activity API returned twenty-four verified GenLayer blocks.
+The canonical redirect and skills subdomain passed. The provider comparison found
+no route, domain, or scheduler drift. Daily cron remains `10 0 * * *`; outbound
+webhook dispatch remains unscheduled.
+
+Production desktop and mobile responsive checks passed in both themes, including
+navigation and preservation of the original hero fonts. Earlier repeated browser
+runs were interrupted by a loading timeout and `ERR_NETWORK_IO_SUSPENDED`; those
+interrupted runs are not counted as complete. Completed production loads showed
+no hydration error after the final correction.
+
+All six production chart cases passed in Chromium and WebKit at desktop and
+phone widths, with no horizontal overflow or tested accessibility violations.
+Failed refresh retained the previous data with a warning; initial unavailability
+showed an explicit error without fabricated activity.
+
+Operational evidence, deployment logs, screenshots, and detailed chart results
+are retained in `.qualification/design-review`. Automated WebKit checks do not
+establish physical iPhone wallet compatibility. No paid generation or funded
+contract transaction was used during this release verification.
