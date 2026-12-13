@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import BrandMark from '@/components/brand/BrandMark'
 import { usePathname } from 'next/navigation'
 import { BookOpen, CircleHelp, Activity, PanelLeft, X, Settings, ChevronRight } from 'lucide-react'
 import { NAV_ITEMS } from './navItems'
@@ -71,7 +72,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="sy-shell" data-sidebar-collapsed={collapsed}>
       <a className="sy-skip" href="#app-main">Skip to content</a>
       <header className="sy-shell-header">
-        <Link className="sy-brand" href="/" aria-label="Shipyard home"><span className="sy-brand-mark" aria-hidden="true" />Shipyard</Link>
+        <Link className="sy-brand" href="/" aria-label="Shipyard home"><BrandMark className="sy-brand-mark" />Shipyard</Link>
         <div className="sy-shell-tools"><AppearanceControl /><ConnectButton /></div>
       </header>
       <div className="sy-shell-body">

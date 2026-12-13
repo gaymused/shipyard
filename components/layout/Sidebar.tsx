@@ -42,7 +42,7 @@ function NavItem({
       >
         <Icon size={16} />
         {badge !== undefined && badge > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-500/30 font-mono text-[8px] text-emerald-400">
+          <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-500/30 font-mono text-[length:calc(8px*var(--sy-text-scale,1))] text-emerald-400">
             {badge > 9 ? '9+' : badge}
           </span>
         )}
@@ -68,17 +68,17 @@ function NavItem({
       <Icon size={16} className="shrink-0" />
       <span className="min-w-0 flex-1">{label}</span>
       {soon && (
-        <span className="shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+        <span className="shrink-0 rounded px-1.5 py-0.5 font-mono text-[length:calc(9px*var(--sy-text-scale,1))] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
           Soon
         </span>
       )}
       {showNew && !soon && (
-        <span className="shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <span className="shrink-0 rounded px-1.5 py-0.5 font-mono text-[length:calc(9px*var(--sy-text-scale,1))] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           New
         </span>
       )}
       {badge !== undefined && badge > 0 && !soon && !showNew && (
-        <span className="shrink-0 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-500/15 px-1 font-mono text-[9px] text-emerald-400">
+        <span className="shrink-0 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-500/15 px-1 font-mono text-[length:calc(9px*var(--sy-text-scale,1))] text-emerald-400">
           {badge > 9 ? '9+' : badge}
         </span>
       )}
@@ -141,7 +141,7 @@ export default function Sidebar() {
           <nav className="flex flex-col gap-6 px-3 py-5">
             {(['Build', 'Explore'] as const).map((group) => (
               <div key={group}>
-                <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-600">
+                <p className="mb-2 px-3 text-[length:calc(11px*var(--sy-text-scale,1))] font-semibold uppercase tracking-[0.12em] text-neutral-600">
                   {group}
                 </p>
                 <div className="flex flex-col gap-1">

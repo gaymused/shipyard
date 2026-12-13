@@ -4,6 +4,8 @@ import { Suspense } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { THEME_BOOTSTRAP } from '@/lib/appearance-bootstrap'
+import { TYPOGRAPHY_BOOTSTRAP } from '@/lib/typography'
+import { TypographyProvider } from '@/components/providers/TypographyProvider'
 import { AnalyticsPageView } from '@/components/providers/AnalyticsPageView'
 import { ApplicationBoundary } from '@/components/providers/ApplicationBoundary'
 import {
@@ -18,6 +20,7 @@ import './globals.css'
 import './design-tokens.css'
 import '@/components/landing/reference/reference.css'
 import './product-design.css'
+import './typography.css'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -152,7 +155,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script id="shipyard-appearance" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <script id="shipyard-appearance" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP + TYPOGRAPHY_BOOTSTRAP }} />
       </head>
       <body className="min-h-screen antialiased">
         <script
@@ -160,29 +163,31 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ThemeProvider>
-          <Suspense>
-            <AnalyticsPageView />
-          </Suspense>
-          <ApplicationBoundary cookie={cookie}>{children}</ApplicationBoundary>
+          <TypographyProvider>
+            <Suspense>
+              <AnalyticsPageView />
+            </Suspense>
+            <ApplicationBoundary cookie={cookie}>{children}</ApplicationBoundary>
 
-          <Toaster
-            position="bottom-center"
-            toastOptions={{
-              style: {
-                background: 'var(--sy-surface)',
-                color: 'var(--sy-text)',
-                border: '1px solid var(--sy-line)',
-                fontFamily: 'var(--sy-font)',
-                fontSize: '13px'
-              },
-              success: {
-                iconTheme: { primary: 'var(--sy-text)', secondary: 'var(--sy-bg)' }
-              },
-              error: {
-                iconTheme: { primary: 'var(--sy-signal)', secondary: 'var(--sy-bg)' }
-              }
-            }}
-          />
+            <Toaster
+              position="bottom-center"
+              toastOptions={{
+                style: {
+                  background: 'var(--sy-surface)',
+                  color: 'var(--sy-text)',
+                  border: '1px solid var(--sy-line)',
+                  fontFamily: 'var(--sy-font)',
+                  fontSize: 'calc(13px * var(--sy-text-scale, 1))'
+                },
+                success: {
+                  iconTheme: { primary: 'var(--sy-text)', secondary: 'var(--sy-bg)' }
+                },
+                error: {
+                  iconTheme: { primary: 'var(--sy-signal)', secondary: 'var(--sy-bg)' }
+                }
+              }}
+            />
+          </TypographyProvider>
         </ThemeProvider>
       </body>
     </html>

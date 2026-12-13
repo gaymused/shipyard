@@ -983,6 +983,10 @@ addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResize, 100);
 });
+addEventListener('shipyard:typography-changed', () => {
+    onResize();
+    document.fonts?.ready.then(() => { if (!disposed) onResize(); });
+});
 addEventListener('orientationchange', () => setTimeout(onResize, 250));
 /* ---------- boot ---------- */
 measureConsole();

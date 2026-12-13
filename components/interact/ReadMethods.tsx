@@ -65,7 +65,7 @@ function ReadMethodCard({
       {result !== null && (
         <div className="mt-3 rounded-md bg-neutral-950 p-3">
           <div className="mb-1 flex items-center justify-between">
-            <span className="font-mono text-[11px] text-neutral-600">result</span>
+            <span className="font-mono text-[length:calc(11px*var(--sy-text-scale,1))] text-neutral-600">result</span>
             <CopyButton value={result} label="Result" />
           </div>
           <pre className="overflow-x-auto font-mono text-xs text-emerald-300">{result}</pre>

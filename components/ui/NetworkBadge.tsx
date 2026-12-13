@@ -20,7 +20,7 @@ export default function NetworkBadge({ networkId, size = 'sm', pulse = false }: 
         colors.border,
         colors.bg,
         colors.text,
-        size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-1 text-xs'
+        size === 'sm' ? 'px-1.5 py-0.5 text-[length:calc(11px*var(--sy-text-scale,1))]' : 'px-2 py-1 text-xs'
       )}
     >
       <span

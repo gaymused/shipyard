@@ -49,7 +49,7 @@ export default function BuildersClient() {
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-400">
+          <p className="mb-2 font-mono text-[length:calc(10px*var(--sy-text-scale,1))] uppercase tracking-[0.2em] text-emerald-400">
             Leaderboard
           </p>
           <h1 className="flex items-center gap-2 font-mono text-xl font-bold text-white">
@@ -136,7 +136,7 @@ export default function BuildersClient() {
                     {b.displayName || shortAddr(b.wallet)}
                   </p>
                   {b.displayName && (
-                    <p className="truncate font-mono text-[11px] text-neutral-600">
+                    <p className="truncate font-mono text-[length:calc(11px*var(--sy-text-scale,1))] text-neutral-600">
                       {shortAddr(b.wallet)}
                     </p>
                   )}
@@ -152,7 +152,7 @@ export default function BuildersClient() {
                     <p className="font-mono text-sm font-bold tabular-nums text-white">
                       {b.reputation}
                     </p>
-                    <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-neutral-600">
+                    <p className="font-mono text-[length:calc(9px*var(--sy-text-scale,1))] uppercase tracking-[0.1em] text-neutral-600">
                       rep
                     </p>
                   </div>

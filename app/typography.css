@@ -1,0 +1,37 @@
+/* Personal typography changes text metrics, not layout dimensions. */
+@font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:400; font-display:swap; src:url('/fonts/space-grotesk-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:500; font-display:swap; src:url('/fonts/space-grotesk-latin-500-normal.woff2') format('woff2'); }
+:root { --sy-text-scale:1; --sy-default-font:'Inter',ui-sans-serif,system-ui,sans-serif; --sy-code-font:'Commit Mono',ui-monospace,monospace; }
+:root[data-font='grotesk'] { --sy-font:'Space Grotesk',ui-sans-serif,system-ui,sans-serif; }
+:root[data-font='system'] { --sy-font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+:root[data-font='serif'] { --sy-font:Georgia,'Times New Roman',serif; }
+:root[data-font] { --sy-serif:var(--sy-font); }
+:root[data-font]:not([data-font='inter']) { --sy-mono:var(--sy-font); }
+body { font-size:calc(16px * var(--sy-text-scale, 1)); }
+code, pre, .font-mono { font-family:var(--sy-code-font); }
+/* Freeze the whole hero, including its labels and buttons, at the approved defaults. */
+.landing-reference #hero { --sy-text-scale:1; --sy-font:var(--sy-default-font); --sy-serif:var(--sy-default-font); --sy-mono:var(--sy-code-font); --grot:var(--sy-default-font); --serif:var(--sy-default-font); --mono:var(--sy-code-font); font-family:var(--sy-default-font); font-size:16px; }
+.sy-typography { min-width:0; margin:16px 0; padding:0; border:0; color:var(--sy-text); }
+.sy-typography legend { padding:0; margin-bottom:6px; font:500 12px/1.4 var(--sy-font); }
+.sy-typography-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.sy-typography-controls > label { font:400 12px/1.4 var(--sy-font); }
+.sy-typography select { min-height:44px; max-width:100%; padding:8px 28px 8px 10px; border:1px solid var(--sy-strong-line); border-radius:6px; background:var(--sy-surface); color:var(--sy-text); font:400 16px/1.3 var(--sy-font); color-scheme:inherit; }
+.sy-typography option { background:var(--sy-surface); color:var(--sy-text); }
+.sy-text-size { display:flex; align-items:center; gap:2px; }
+.sy-typography button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:44px; min-height:44px; padding:8px; border:1px solid var(--sy-strong-line); border-radius:6px; background:var(--sy-surface); color:var(--sy-text); cursor:pointer; font:400 12px/1.4 var(--sy-font); }
+.sy-typography button:disabled { opacity:.45; cursor:default; }
+.sy-text-size output { min-width:46px; text-align:center; font:400 12px/1.4 var(--sy-font); font-variant-numeric:tabular-nums; }
+.sy-type-note { font:400 11px/1.5 var(--sy-font); color:var(--sy-muted); }
+/* Keep the console controls at a stable size while the page text changes. */
+.landing-reference #console .sy-typography { --sy-text-scale:1; flex:none; margin:0; padding-right:22px; border-right:1px solid var(--line-i); color:var(--paper); }
+.landing-reference #console .sy-typography-controls { flex-wrap:nowrap; }
+.landing-reference #console .sy-typography select, .landing-reference #console .sy-typography button { border-color:var(--line-i-2); background:var(--ink); color:var(--paper); }
+.landing-reference #console .sy-typography option { background:var(--ink); color:var(--paper); }
+.landing-reference #console .sy-type-note { max-width:120px; color:var(--mute-i); }
+@media(max-width:600px) { .sy-shell-header { flex-wrap:wrap; gap:8px; } .sy-shell-tools { flex-wrap:wrap; } }
+
+@media(max-width:720px) {
+  .landing-reference #console .sy-typography { width:272px; }
+  .landing-reference #console .sy-typography-controls { flex-wrap:wrap; }
+  .landing-reference #console .sy-type-note { display:none; }
+}

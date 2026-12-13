@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { BRAND_MARK_PATH, BRAND_MARK_VIEWBOX } from '@/lib/brand'
 import { socialFontBase64 } from './social-font.generated'
 
 // Bundle the licensed font for both Next and Workers without filesystem or CDN
@@ -16,8 +17,8 @@ export function createSocialImage(): ImageResponse {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '58px 68px',
-          background: '#f2f0e9',
-          color: '#0b0b0a',
+          background: '#ffffff',
+          color: '#000000',
           fontFamily: 'Inter',
         }}
       >
@@ -31,23 +32,9 @@ export function createSocialImage(): ImageResponse {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', width: 36, height: 36 }}>
-              {[0, 1, 2].map((row) => (
-                <div key={row} style={{ display: 'flex', height: 12 }}>
-                  {[0, 1, 2].map((column) => (
-                    <div
-                      key={column}
-                      style={{
-                        display: 'flex',
-                        width: 12,
-                        height: 12,
-                        background: (row + column) % 2 ? '#f2f0e9' : '#0b0b0a',
-                      }}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
+            <svg viewBox={BRAND_MARK_VIEWBOX} width="40" height="44" fill="#000000">
+              <path d={BRAND_MARK_PATH} />
+            </svg>
             <span style={{ fontSize: 24, letterSpacing: 5 }}>SHIPYARD</span>
           </div>
           <span style={{ fontSize: 15, color: '#625f55' }}>APPLICATIONS ON GENLAYER</span>
@@ -71,7 +58,7 @@ export function createSocialImage(): ImageResponse {
           }}
         >
           <span>genshipyard.com</span>
-          <span style={{ color: '#bf260f' }}>YOUR WALLET. REVIEWED ACTIONS.</span>
+          <span style={{ color: '#625f55' }}>YOUR WALLET. REVIEWED ACTIONS.</span>
         </div>
       </div>
     ),

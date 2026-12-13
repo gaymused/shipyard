@@ -189,7 +189,7 @@
   background: rgba(52, 211, 153, 0.08);
   border: 1px solid rgba(52, 211, 153, 0.2);
   font-family: var(--sy-mono);
-  font-size: 10px;
+  font-size:calc((10px) * var(--sy-text-scale, 1));
   font-weight: 700;
   color: #34d399;
   flex-shrink: 0;
@@ -205,12 +205,12 @@
   border-radius: 8px;
   padding: 1.25rem;
   font-family: var(--sy-font);
-  font-size: 0.875rem;
+  font-size:calc((0.875rem) * var(--sy-text-scale, 1));
   line-height: 1.6;
 }
 .transaction-review { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .transaction-review::backdrop { background: rgb(0 0 0 / 55%); }
-.transaction-review h2, .transaction-panel h2 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.75rem; }
+.transaction-review h2, .transaction-panel h2 { font-size:calc((1.125rem) * var(--sy-text-scale, 1)); font-weight: 600; margin-bottom: 0.75rem; }
 .transaction-review p, .transaction-panel p { margin: 0.75rem 0; }
 .transaction-review label { display: block; font-weight: 600; margin-top: 1rem; }
 .transaction-review select, .transaction-review input { width: 100%; margin: 0.5rem 0; padding: 0.5rem; background: var(--transaction-surface); color: var(--transaction-text); border: 1px solid var(--transaction-border); border-radius: 4px; }

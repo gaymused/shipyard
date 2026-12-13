@@ -12,7 +12,8 @@ import {
 } from './ReferenceSections'
 import OpenContractForm from './OpenContractForm'
 import AppearanceControl from '@/components/ui/AppearanceControl'
-import ProductScreens from './ProductScreens'
+import TypographyControls from '@/components/ui/TypographyControls'
+import BrandMark from '@/components/brand/BrandMark'
 
 export default function ReferenceDocument() {
   return (
@@ -27,19 +28,7 @@ export default function ReferenceDocument() {
 
       <nav id="nav" aria-label="Primary" data-reference-navigation="true">
         <a className="brand" href="#hero" aria-label="Home">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <rect width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1"></rect>
-            <g fill="currentColor">
-              <rect x="1" y="1" width="3.5" height="3.5"></rect>
-              <rect x="8" y="1" width="3.5" height="3.5"></rect>
-              <rect x="4.5" y="4.5" width="3.5" height="3.5"></rect>
-              <rect x="11.5" y="4.5" width="3.5" height="3.5"></rect>
-              <rect x="1" y="8" width="3.5" height="3.5"></rect>
-              <rect x="8" y="8" width="3.5" height="3.5"></rect>
-              <rect x="4.5" y="11.5" width="3.5" height="3.5"></rect>
-              <rect x="11.5" y="11.5" width="3.5" height="3.5"></rect>
-            </g>
-          </svg>
+          <BrandMark />
           <span id="brandName">{S.brand}</span>
         </a>
         <div className="nav-links" id="navLinks">
@@ -195,7 +184,6 @@ export default function ReferenceDocument() {
           </div>
         </section>
 
-        <ProductScreens />
 
         <section id="research" className="sec-pad" aria-label="Guides">
           <div className="wrap research-grid">
@@ -236,6 +224,7 @@ export default function ReferenceDocument() {
 
       <div id="console" role="region" aria-label="Live field console">
         <div className="con-scroll" id="conScroll">
+          <TypographyControls />
           <div className="con-brand">
             <span className="con-title">FIELD CONSOLE</span>
             <span id="presetName">PRESET: DEFAULT</span>

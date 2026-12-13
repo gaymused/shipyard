@@ -66,7 +66,7 @@ export default function BottomNav() {
               {badge !== undefined && badge > 0 && (
                 <span className="absolute -right-2 -top-1.5 flex h-3.5 min-w-[14px] items-center
                                  justify-center rounded-full border border-emerald-500/30
-                                 bg-emerald-500/20 px-0.5 font-mono text-[8px] text-emerald-400">
+                                 bg-emerald-500/20 px-0.5 font-mono text-[length:calc(8px*var(--sy-text-scale,1))] text-emerald-400">
                   {badge > 9 ? '9+' : badge}
                 </span>
               )}
@@ -77,7 +77,7 @@ export default function BottomNav() {
                 <span className="absolute -right-2 -top-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400" />
               )}
             </span>
-            <span className="font-mono text-[9px] tracking-tight">{label}</span>
+            <span className="font-mono text-[length:calc(9px*var(--sy-text-scale,1))] tracking-tight">{label}</span>
             {active && (
               <span className="absolute inset-x-3 top-0 h-px bg-emerald-400/60" />
             )}

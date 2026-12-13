@@ -51,7 +51,7 @@ function WriteMethodCard({
       {transaction && <TransactionStatus transaction={transaction} />}
       <div className="mb-3 flex items-center gap-2">
         <span className="font-mono text-sm font-semibold text-white">{method.name}</span>
-        <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[11px] text-amber-400">
+        <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[length:calc(11px*var(--sy-text-scale,1))] text-amber-400">
           {method.payable ? 'payable write' : 'write'}
         </span>
         {method.docstring && (
@@ -133,7 +133,7 @@ function WriteMethodCard({
       {txHash && (
         <div className="rounded-md bg-neutral-950 p-3">
           <div className="mb-1 flex items-center justify-between">
-            <span className="font-mono text-[11px] text-neutral-600">transaction hash</span>
+            <span className="font-mono text-[length:calc(11px*var(--sy-text-scale,1))] text-neutral-600">transaction hash</span>
             <CopyButton value={txHash} label="Tx hash" />
           </div>
           <p className="break-all font-mono text-xs text-amber-400">{txHash}</p>

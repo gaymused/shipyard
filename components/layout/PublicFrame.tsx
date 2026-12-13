@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import BrandMark from '@/components/brand/BrandMark'
 import AppearanceControl from '@/components/ui/AppearanceControl'
 import type { ReactNode } from 'react'
 
@@ -10,7 +11,7 @@ export default function PublicFrame({ children }: { children: ReactNode }) {
       </a>
       <header className="sy-shell-header">
         <Link className="sy-brand" href="/" aria-label="Shipyard home">
-          <span className="sy-brand-mark" aria-hidden="true" />
+          <BrandMark className="sy-brand-mark" />
           SHIPYARD
         </Link>
         <div className="sy-shell-tools">

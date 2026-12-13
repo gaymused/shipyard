@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import TypographyControls from '@/components/ui/TypographyControls'
 import { useConnection } from 'wagmi'
 import AppPage from '@/components/layout/AppPage'
 import { Badge, Button, Notice } from '@/components/ui/Foundation'
@@ -54,6 +55,7 @@ export default function SettingsPage() {
       <div className="sy-dashboard-grid">
         <section className="sy-panel">
           <h2>Appearance</h2>
+          <TypographyControls />
           <p className="sy-page-description">
             Follow your device or choose a persistent preference.
           </p>

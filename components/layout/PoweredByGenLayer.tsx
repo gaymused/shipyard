@@ -24,7 +24,7 @@ export default function PoweredByGenLayer() {
         className="rounded-full invert"
       />
       {/* Label hidden on mobile so the badge stays compact and avoids content. */}
-      <span className="hidden font-mono text-[11px] text-neutral-500 sm:inline">
+      <span className="hidden font-mono text-[length:calc(11px*var(--sy-text-scale,1))] text-neutral-500 sm:inline">
         Powered by <span className="text-neutral-300">GenLayer</span>
       </span>
     </a>
