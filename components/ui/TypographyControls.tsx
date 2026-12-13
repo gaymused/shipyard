@@ -13,9 +13,9 @@ export default function TypographyControls({ compact = false }: { compact?: bool
     <fieldset className="sy-typography sy-typography-compact" disabled={!ready}>
       <legend className="sr-only">Site typography</legend>
       <label className="con-item">
-        <span className="con-label">FONT</span>
+        <span className="con-label" aria-hidden="true">&nbsp;</span>
         <select aria-label="Font" value={preference.font} onChange={event => selectFont(event.target.value as FontChoice)}>
-          {FONT_OPTIONS.map(font => <option key={font.id} value={font.id}>{font.id === 'inter' ? 'Inter' : font.label}</option>)}
+          {FONT_OPTIONS.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}
         </select>
       </label>
       <label className="con-item">
