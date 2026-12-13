@@ -169,7 +169,7 @@ export const BLOG_POSTS: BlogPost[] = [
     answer: 'A multi-file contract is an uncompressed ZIP with a pinned runner.json manifest and a contract/__init__.py entry point. Shipyard inspects the archive locally and asks the selected runtime for its authoritative constructor schema before preparing a reviewed deployment.',
     keyPoints: [
       'Keep __init__.py and your local Python modules in one source directory. From the Shipyard repository, run python scripts/package-contract.py SOURCE_DIRECTORY OUTPUT.zip. The command reads sources and creates an archive without executing your contract.',
-      'Open Build, choose Build a multi-file package, and upload the ZIP. Review its paths, runner, byte count, and exact archive identity. A working example is available on that screen.',
+      'Open Deploy, choose Build a multi-file package, and upload the ZIP. Review its paths, runner, byte count, and exact archive identity. A working example is available on that screen.',
       'Check the runtime schema, complete the constructor fields, connect your wallet, and review the fee quote before signing. Schema acceptance is separate from successful execution.',
     ],
     guidance: [

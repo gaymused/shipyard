@@ -1,5 +1,7 @@
 # Product design corrections
 
+> Historical design checkpoint. The approved redesign and subsequent corrections are deployed. See [current status](CURRENT_STATUS.md); earlier publication holds below describe their recorded checkpoint.
+
 This work updates the local application after implementation closeout. It does
 not authorize staging or production deployment.
 

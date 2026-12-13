@@ -70,13 +70,20 @@ encoded equivalents. Rewrite the sentence using normal punctuation. Run
 `npm run check:copy` before submission. Preserve externally supplied source bytes
 and user content used as verification evidence.
 
-The interface is scheduled for a complete redesign. Keep transaction and data
+The shared redesign is implemented. Preserve its responsive layouts and appearance preferences. Keep transaction and data
 logic independent of components. New controls use neutral, opaque surfaces and
 accessible behavior in light and dark appearance. Do not add glass styling,
 decorative terminal chrome, bright accent palettes, or unnecessary motion.
 
 Runtime and network definitions come from the compatibility manifests. Do not
 duplicate a network list or enable writes based on chain ID alone.
+
+## Attribution
+
+Shared Claude Code settings disable automatic AI attribution in future commits
+and pull requests without disabling the plugin. Preserve genuine author and
+license credits. Historical contributor changes require a separate coordinated
+history rewrite; see [the review](docs/REPOSITORY_ATTRIBUTION.md).
 
 ## Pull requests
 

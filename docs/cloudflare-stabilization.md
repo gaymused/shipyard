@@ -1,5 +1,7 @@
 # Cloudflare production stabilization
 
+> Historical observation record. Use [current status](CURRENT_STATUS.md) for today's deployed features, hosting, and schedule. Pending checkpoints below refer to the original observation period.
+
 Historical operating record. Current deployment procedure: [Deployment policy](DEPLOYMENT_POLICY.md). Pending historical checkpoints require independent reconciliation.
 
 ## Window

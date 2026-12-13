@@ -1,6 +1,6 @@
 # Production Deployment Policy
 
-Updated: 12 December 2026
+Updated: 13 December 2026
 
 ## Authority and environment selection
 
@@ -51,7 +51,7 @@ Cloudflare production Cron declares the daily rollup at `10 0 * * *` UTC.
 Minute-based webhook dispatch remains unscheduled until outbound delivery is
 configured and qualified. The Worker calls protected handlers in-process
 using `CRON_SECRET`. Staging and the default root profile do not schedule jobs.
-The Vercel source configuration declares no competing cron. `keep_vars` preserves
+Vercel source deployment configuration has been removed. `keep_vars` preserves
 existing provider-managed variables; explicitly configured variables still take
 precedence. Secret bindings remain in the provider's secret store.
 

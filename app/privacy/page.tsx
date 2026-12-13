@@ -152,8 +152,7 @@ export default function PrivacyPage() {
           <p>Shipyard uses service providers to operate the application:</p>
           <ul>
             <li>
-              Cloudflare for the configured production Worker, and Vercel where a deployment remains
-              configured;
+              Cloudflare for production hosting and scheduled operations;
             </li>
             <li>Supabase for database storage when configured;</li>
             <li>Upstash Redis for rate limits and short-lived relay data when configured;</li>

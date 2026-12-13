@@ -1,5 +1,7 @@
 # Cloudflare production runbook
 
+> Historical migration checkpoint. Use [current status](CURRENT_STATUS.md) and [deployment policy](DEPLOYMENT_POLICY.md) for current hosting and recovery. Earlier Vercel restoration steps are not the current recovery procedure.
+
 Historical operating record. Current deployment procedure: [Deployment policy](DEPLOYMENT_POLICY.md). Pending historical checkpoints require independent reconciliation.
 
 ## Current state

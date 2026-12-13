@@ -163,6 +163,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       </header>
 
       <p >{post.answer}</p>
+      <p className="sy-caption">This guide explains design and implementation concepts. Examples do not establish availability on every network. Check <Link href="/status">current environment status</Link> and <Link href="/help">Shipyard documentation</Link> before using a workflow.</p>
       {contextualLinks.length > 0 && <p >
           For the AI retrieval context, read{' '}
           <a

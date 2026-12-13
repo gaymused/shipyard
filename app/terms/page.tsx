@@ -21,7 +21,7 @@ export default function TermsPage() {
   return (
     <article className="sy-prose">
       <h1>Terms of Service</h1>
-      <p>Last updated: July 27, 2026</p>
+      <p>Last updated: December 13, 2026</p>
       <p>Shipyard is in public beta. These terms may change as the service develops.</p>
 
       <div>
@@ -40,7 +40,8 @@ export default function TermsPage() {
           <p>
             Shipyard is a browser application. It helps you deploy and interact with GenLayer
             Intelligent Contracts. It can also provide contract templates, optional AI contract
-            generation, contract verification, a public contract registry, and deployment history.
+            generation, source matching, public discovery, saved collections, shared workspaces,
+            versioned releases, decision receipts, private concerns, and deployment history.
           </p>
           <p>
             Shipyard connects to wallets, GenLayer networks, RPC endpoints, hosting providers,
@@ -93,6 +94,17 @@ export default function TermsPage() {
             A contract or transaction that you publish to a public network may be visible to other
             people. Do not publish information that you need to keep private.
           </p>
+        </Section>
+
+        <Section title="Optional Features and Public Reporting">
+          <p>Analytics and supported record maintenance are public. Client analytics do not establish
+            unique people, ownership, or finalized chain activity. Private reports remain limited
+            to authorized participants. Publisher descriptions and replies are attributed statements;
+            source matching does not certify contract security.</p>
+          <p>Reward inspection is read only on supporting deployments. Shipyard currently offers no
+            reward claims, campaign payouts, subscriptions, or billing workflow. Workspace records,
+            immutable releases, and report history follow the access and retention practices
+            described in the Privacy Policy.</p>
         </Section>
 
         <Section title="6. Acceptable Use">
