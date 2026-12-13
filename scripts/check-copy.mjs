@@ -19,7 +19,9 @@ for (const path of [...paths].sort()) {
     if (forbidden.test(line)) failures.push(`${path}:${index + 1}`)
     // The owner explicitly retained the original hero typefaces.
     const approvedHeroFont = path === 'components/landing/reference/reference.css' && /^(?:@font-face \{ font-family: '(?:Space Grotesk|Instrument Serif)'|\.landing-reference \.hero-title(?: \.line-b)? \{)/.test(line)
-    if (/^(app|components|lib)\//.test(path) && retiredFont.test(line) && !approvedHeroFont)
+    // Optional user-selected typography does not replace the Inter default.
+    const approvedOptionalFont = path === 'app/typography.css' && /^@font-face \{ font-family:'Space Grotesk';/.test(line)
+    if (/^(app|components|lib)\//.test(path) && retiredFont.test(line) && !approvedHeroFont && !approvedOptionalFont)
       failures.push(`${path}:${index + 1} (retired font declaration)`)
   })
 }

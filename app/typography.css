@@ -30,8 +30,17 @@ code, pre, .font-mono { font-family:var(--sy-code-font); }
 .landing-reference #console .sy-type-note { max-width:120px; color:var(--mute-i); }
 @media(max-width:600px) { .sy-shell-header { flex-wrap:wrap; gap:8px; } .sy-shell-tools { flex-wrap:wrap; } }
 
-@media(max-width:720px) {
-  .landing-reference #console .sy-typography { width:272px; }
-  .landing-reference #console .sy-typography-controls { flex-wrap:wrap; }
-  .landing-reference #console .sy-type-note { display:none; }
-}
+/* One compact row; overflow stays inside the toolbar on narrow screens. */
+.landing-reference #console { --sy-text-scale:1; }
+.landing-reference #console .con-scroll { gap:12px; padding:10px 16px; }
+.landing-reference #console .sy-typography { width:auto; padding-right:12px; }
+.landing-reference #console .sy-typography-controls { flex-wrap:nowrap; gap:4px; }
+.landing-reference #console .sy-typography legend { font-size:9px; letter-spacing:.12em; margin-bottom:4px; }
+.landing-reference #console .sy-typography select { width:132px; padding:8px; }
+.landing-reference #console .sy-text-size output { min-width:36px; }
+.landing-reference #console .con-brand { display:none; }
+.landing-reference #console .con-item input[type=range] { width:clamp(52px,5.2vw,80px); height:30px; }
+.landing-reference #console .con-btn { padding:10px 8px; min-height:44px; }
+.landing-reference #console .con-toggles { gap:0; }
+.landing-reference #console .con-actions { flex-direction:row; gap:6px; }
+.landing-reference #console #modeSelect { width:124px; min-height:44px; padding-left:8px; font-size:13px; }

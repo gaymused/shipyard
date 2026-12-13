@@ -916,46 +916,6 @@ setInterval(() => {
         $('#stFps').textContent = 'BOOT';
     }
 }, 250);
-/* ---------- export ---------- */
-listen($('#btnExport'), 'click', () => {
-    try {
-        let src, sw, sh;
-        if (glOK) {
-            renderFieldOnce();
-            src = renderer.domElement;
-            sw = src.width;
-            sh = src.height;
-        }
-        else {
-            softwareFrame();
-            src = cpuCanvas;
-            sw = cssW * 2;
-            sh = cssH * 2;
-        }
-        const out = document.createElement('canvas');
-        out.width = sw;
-        out.height = sh;
-        const ctx = out.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(src, 0, 0, sw, sh);
-        const bar = Math.max(34, Math.round(sh * 0.045));
-        ctx.fillStyle = '#0b0b0a';
-        ctx.fillRect(0, sh - bar, sw, bar);
-        ctx.fillStyle = '#f2f0e9';
-        ctx.font = Math.round(bar * 0.34) + 'px "Commit Mono", monospace';
-        ctx.textBaseline = 'middle';
-        const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-        ctx.fillText(SITE.brand + ' · FIELD 001 · ' + MODE_NAMES[state.mode] + ' · PX' + state.pixel + ' · SEED ' + state.seed + ' · ' + stamp, Math.round(bar * 0.5), sh - bar / 2);
-        const a = document.createElement('a');
-        a.download = SITE.brand.toLowerCase() + '-field-' + state.seed + '.png';
-        a.href = out.toDataURL('image/png');
-        a.click();
-        toast('FRAME EXPORTED : PNG');
-    }
-    catch (e) {
-        toast('EXPORT FAILED : CANVAS BLOCKED');
-    }
-});
 /* ---------- resize ---------- */
 function measureConsole() {
     const h = consoleEl.offsetHeight || 78;

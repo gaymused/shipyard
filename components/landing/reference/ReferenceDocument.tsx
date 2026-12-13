@@ -13,9 +13,11 @@ import {
 import OpenContractForm from './OpenContractForm'
 import AppearanceControl from '@/components/ui/AppearanceControl'
 import TypographyControls from '@/components/ui/TypographyControls'
+import { useTypography } from '@/components/providers/TypographyProvider'
 import BrandMark from '@/components/brand/BrandMark'
 
 export default function ReferenceDocument() {
+  const { reset: resetTypography } = useTypography()
   return (
     <>
       <a className="skip" href="#capabilities">
@@ -224,7 +226,7 @@ export default function ReferenceDocument() {
 
       <div id="console" role="region" aria-label="Live field console">
         <div className="con-scroll" id="conScroll">
-          <TypographyControls />
+          <TypographyControls compact />
           <div className="con-brand">
             <span className="con-title">FIELD CONSOLE</span>
             <span id="presetName">PRESET: DEFAULT</span>
@@ -356,7 +358,7 @@ export default function ReferenceDocument() {
             <button className="con-btn" id="btnRandom">
               ⚄ RANDOM
             </button>
-            <button className="con-btn" id="btnReset">
+            <button className="con-btn" id="btnReset" onClick={resetTypography} aria-label="Reset field and typography">
               ↺ RESET
             </button>
             <button className="con-btn" id="btnExport">
