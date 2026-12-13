@@ -1,19 +1,17 @@
 'use client'
 
-import { usePathname, useSearchParams } from 'next/navigation'
-import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { track } from '@/lib/analytics'
 
-// Fires a first-party page_viewed event on each client navigation.
 export function AnalyticsPageView() {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-
+  const lastPath = useRef<string | null>(null)
   useEffect(() => {
-    if (!pathname) return
-    const search = searchParams.toString()
-    track('page_viewed', { path: search ? `${pathname}?${search}` : pathname })
-  }, [pathname, searchParams])
-
+    if (!pathname || pathname.startsWith('/admin') || pathname === lastPath.current) return
+    const referrer = lastPath.current ? 'internal' : document.referrer || 'direct'
+    lastPath.current = pathname
+    track('page_viewed', { path: pathname, referrer })
+  }, [pathname])
   return null
 }

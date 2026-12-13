@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import BrandMark from '@/components/brand/BrandMark'
 import { usePathname } from 'next/navigation'
-import { BookOpen, CircleHelp, Activity, PanelLeft, X, Settings, ChevronRight } from 'lucide-react'
+import { BookOpen, CircleHelp, Activity, PanelLeft, X, Settings, ChevronRight, BarChart3 } from 'lucide-react'
 import { NAV_ITEMS } from './navItems'
 import AppearanceControl from '@/components/ui/AppearanceControl'
 import { ConnectButton } from '@/components/wallet/ConnectButton'
@@ -14,6 +14,7 @@ const groups = [
   { title: 'Build', paths: ['/workspaces', '/deploy', '/templates', '/compare', '/builders'] },
 ]
 const resources = [
+  { href: '/admin', label: 'Analytics', Icon: BarChart3 },
   { href: '/help', label: 'Help and documentation', Icon: CircleHelp },
   { href: '/status', label: 'Environment status', Icon: Activity },
   { href: '/settings', label: 'Settings', Icon: Settings },

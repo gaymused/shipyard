@@ -142,3 +142,11 @@ dialog.sy-wallet-dialog { box-sizing:border-box; width:calc(100% - 32px); max-wi
   .sy-discovery-filter-actions .sy-check { width:100%; margin-right:0; }
   .sy-discovery-filter-actions > .sy-button { flex:1; }
 }
+
+:root { --sy-accent:#b91c1c; }
+:root[data-theme='dark'] { --sy-accent:#ef6666; }
+a, button, u, .underline { text-decoration-color:var(--sy-accent); text-underline-offset:4px; }
+.landing-reference a, .landing-reference .cap-action, .landing-reference .footer-legal a, .landing-reference .sy-network-chart a, .sy-text-link, .sy-prose a, .sy-button-quiet { text-decoration-color:var(--sy-accent); }
+.landing-reference .nav-link::after { background:var(--sy-accent); }
+.landing-reference .cta-mail, .landing-reference #resetWait { border-bottom-color:var(--sy-accent); }
+.sy-shell-sidebar nav a[aria-current=page], .sy-navigation-sheet nav a[aria-current=page] { box-shadow:inset 2px 0 var(--sy-accent); }

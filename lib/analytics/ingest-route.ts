@@ -6,6 +6,7 @@ import { readJsonBody } from '@/lib/server/http'
 import { getSession } from '@/lib/auth/session'
 import { hashWallet, walletHashEpoch } from './hashWallet'
 import { analyticsEvent } from './event-policy'
+import { analyticsRequestContext } from './request-context'
 
 export async function POST(req: NextRequest) {
   // Analytics is optional. Drop malformed, over-limit, and unavailable events
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
       .from('analytics_events')
       .insert({
         ...event,
-        metadata: { ...event.metadata, ingest_version: 2, wallet_hash_epoch: walletHashEpoch() },
+        metadata: { ...event.metadata, ...analyticsRequestContext(req, ['production', 'staging'].includes(process.env.DEPLOYMENT_ENV || '')), ingest_version: 3, wallet_hash_epoch: walletHashEpoch() },
         wallet_hash: session?.address ? hashWallet(session.address) : null,
         user_agent: null,
       })

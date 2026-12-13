@@ -1,5 +1,6 @@
 'use client'
 
+import { track } from '@/lib/analytics'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/components/providers/SiweAuthProvider'
@@ -43,6 +44,7 @@ export function SaveDeployment({ deploymentId }: { deploymentId: string }) {
               const data = await response.json()
               if (!response.ok) throw new Error(data.error || 'This deployment could not be saved.')
               setSaved(true)
+              track('application_saved')
             } catch (cause) {
               setError(
                 cause instanceof Error ? cause.message : 'Saving is temporarily unavailable.'

@@ -15,6 +15,7 @@ export function ApplicationBoundary({
   cookie?: string | null
 }) {
   const pathname = usePathname() ?? '/'
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return children
   const standalone =
     pathname === '/' ||
     pathname === '/blog' ||

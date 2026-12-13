@@ -2,6 +2,13 @@ import { isNetworkId } from '@/lib/genlayer/networks'
 
 const events = new Set([
   'page_viewed',
+  'ai_generation_started',
+  'ai_generation_succeeded',
+  'ai_generation_failed',
+  'application_saved',
+  'registry_searched',
+  'read_method_succeeded',
+  'read_method_failed',
   'builders_viewed',
   'contract_loaded',
   'contract_cleared',
@@ -29,12 +36,18 @@ export function safeAnalyticsPath(value: unknown): string | null {
   )
     return null
   const path = value.split(/[?#]/, 1)[0]
+  if (path.startsWith('/admin/')) return '/admin'
   if (/^\/interact\/[^/]+\/?$/.test(path)) return '/interact/:address'
   if (/^\/builders\/[^/]+\/?$/.test(path)) return '/builders/:address'
+  if (/^\/workspaces\/[^/]+(?:\/.*)?$/.test(path)) return '/workspaces/:id'
   if (/^\/blog\/[^/]+\/?$/.test(path)) return '/blog/:slug'
   return [
     '/',
     '/dashboard',
+    '/saved',
+    '/workspaces',
+    '/help',
+    '/status',
     '/settings',
     '/registry',
     '/builders',
@@ -62,6 +75,10 @@ export function analyticsEvent(body: Record<string, unknown>) {
   const metadata: Record<string, string | boolean | number> = {}
   const path = safeAnalyticsPath(input.path)
   if (body.event === 'page_viewed' && path) metadata.path = path
+  if (body.event === 'page_viewed' && typeof input.referrer === 'string') {
+    const source = safeReferrer(input.referrer)
+    if (source) metadata.referrer = source
+  }
   if (typeof input.method === 'string' && methods.has(input.method)) metadata.method = input.method
   if (typeof input.difficulty === 'string' && difficulties.has(input.difficulty))
     metadata.difficulty = input.difficulty
@@ -87,4 +104,16 @@ export function analyticsEvent(body: Record<string, unknown>) {
     contract_address: null,
     metadata,
   }
+}
+
+/** Store only a bounded host, never a full referring URL or private query string. */
+export function safeReferrer(value: string): string | null {
+  if (value === 'direct' || value === 'internal') return value
+  try {
+    const url = new URL(value.includes('://') ? value : `https://${value}`)
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null
+    const host = url.hostname.toLowerCase().replace(/^www\./, '')
+    if (!/^[a-z0-9.-]{1,253}$/.test(host) || !host.includes('.') || /^[\d.]+$/.test(host)) return null
+    return host === 'genshipyard.com' ? 'internal' : host
+  } catch { return null }
 }

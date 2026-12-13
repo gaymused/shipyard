@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import { track } from '@/lib/analytics'
 import { useDeployStore } from '@/hooks/useDeployStore'
 import { parseContract, validateContract } from '@/lib/genlayer/parser'
 import { validateRuntimeSource, type RuntimeValidation } from '@/lib/genlayer/validation'
@@ -113,6 +114,7 @@ export default function SourceWorkspace() {
     }
     try {
       load(await file.text())
+      track('contract_loaded', { method: 'file', network: selectedNetwork })
     } catch {
       setError('The file could not be read. Select it again or paste its contents.')
     }
@@ -138,6 +140,8 @@ export default function SourceWorkspace() {
   }
   const generate = async () => {
     if (generating || !description.trim() || !authenticated) return
+    track('ai_generation_started', { network: selectedNetwork })
+    const generationStarted = Date.now()
     setGenerating(true)
     setGenerationError(null)
     const controller = new AbortController()
@@ -162,6 +166,7 @@ export default function SourceWorkspace() {
         data.tests.length > MAX_BYTES
       )
         throw new Error('The generation service returned an unsupported artifact.')
+      track('ai_generation_succeeded', { network: selectedNetwork, duration_ms: Date.now() - generationStarted })
       setDraft({
         contract: data.contract,
         tests: data.tests,
@@ -170,6 +175,7 @@ export default function SourceWorkspace() {
         remaining: data.remaining
       })
     } catch (cause) {
+      track('ai_generation_failed', { network: selectedNetwork, duration_ms: Date.now() - generationStarted })
       setGenerationError(
         controller.signal.aborted
           ? getModel(modelId)?.tier === 'free'
@@ -253,6 +259,7 @@ export default function SourceWorkspace() {
                   onClick={async () => {
                     try {
                       load(await navigator.clipboard.readText())
+                      track('contract_loaded', { method: 'paste', network: selectedNetwork })
                     } catch {
                       setError(
                         'Clipboard access is unavailable. Paste directly into the source field.'
@@ -339,7 +346,7 @@ export default function SourceWorkspace() {
                       </p>
                     )}
                     <div className="sy-inline-actions">
-                      <Button variant="secondary" onClick={() => load(draft.contract)}>
+                      <Button variant="secondary" onClick={() => { load(draft.contract); track('contract_loaded', { method: 'generate', network: selectedNetwork }) }}>
                         Use draft source
                       </Button>
                       <Button

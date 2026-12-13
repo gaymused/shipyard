@@ -21,7 +21,7 @@ export default function PrivacyPage() {
   return (
     <article className="sy-prose">
       <h1>Privacy Policy</h1>
-      <p>Last updated: December 11, 2026</p>
+      <p>Last updated: December 13, 2026</p>
       <p>This policy describes the data that Shipyard processes through genshipyard.com.</p>
 
       <div>
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
           <ul>
             <li>
               Transaction recovery records, contract references, imported archives, cached source,
-              and your appearance preference where the application saves them.
+              and your appearance, font, and text-size preferences where the application saves them.
             </li>
             <li>A session identifier in sessionStorage for first-party analytics.</li>
             <li>Wallet connection state managed by the wallet and application libraries.</li>
@@ -110,7 +110,16 @@ export default function PrivacyPage() {
             Shipyard sends first-party event data for page views and feature events. An event can
             include an allowed event name, route pattern, network, template, bounded metadata, and a
             browser session identifier. New analytics events exclude query strings, raw contract
-            addresses, user agents, prompts, source code, and arbitrary error text.
+            addresses, raw user agents, prompts, source code, and arbitrary error text.
+          </p>
+          <p>
+            The server records a country code when provided by the hosting network, and coarse
+            device and browser categories derived from request headers. This is approximate network
+            location, not precise physical location. Entry page views can include a referring host;
+            referral paths, queries, and credentials are discarded. Earlier records without these
+            fields remain unknown. The public analytics dashboard shows aggregate counts and a
+            limited event timeline without session identifiers or wallet hashes. Browser sessions
+            identify tracked tabs and are not a count of unique people.
           </p>
           <p>
             When a signed-in session is present, the server derives its address from the session

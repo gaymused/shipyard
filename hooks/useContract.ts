@@ -30,8 +30,8 @@ export function useReadMethod(contractAddress: string, methodName: string) {
       setLoading(true)
       setResult(null)
       setError(null)
+      const network = networkOverride ?? selectedNetwork
       try {
-        const network = networkOverride ?? selectedNetwork
         await assertEnvironmentIdentity(network, expectedEnvironment)
         track('read_method_called', { method_name: methodName, network })
         const value = await readContractMethod(
@@ -42,8 +42,10 @@ export function useReadMethod(contractAddress: string, methodName: string) {
           address,
           kwargs
         )
+        track('read_method_succeeded', { network })
         setResult(typeof value === 'string' ? value : stringifyResult(value, 2))
       } catch (cause) {
+        track('read_method_failed', { network })
         setError(cause instanceof Error ? cause.message : 'Read failed.')
       } finally {
         setLoading(false)
