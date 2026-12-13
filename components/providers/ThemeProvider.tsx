@@ -8,7 +8,6 @@ const ThemeContext = createContext<{
   ready: boolean
   setAppearance: (value: Appearance) => void
 }>({ appearance: 'system', ready: false, setAppearance: () => {} })
-export const THEME_BOOTSTRAP = `(function(){try{var p=localStorage.getItem('shipyard:appearance')||'system';if(!['light','dark','system'].includes(p))p='system';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [appearance, updateAppearance] = useState<Appearance>('system')

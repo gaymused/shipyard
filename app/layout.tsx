@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
+import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { Toaster } from 'react-hot-toast'
-import { ThemeProvider, THEME_BOOTSTRAP } from '@/components/providers/ThemeProvider'
+import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import { THEME_BOOTSTRAP } from '@/lib/appearance-bootstrap'
 import { AnalyticsPageView } from '@/components/providers/AnalyticsPageView'
 import { ApplicationBoundary } from '@/components/providers/ApplicationBoundary'
 import {
@@ -146,16 +147,15 @@ export const metadata: Metadata = {
   }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookie = (await headers()).get('cookie')
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script id="shipyard-appearance" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <script id="shipyard-appearance" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body className="min-h-screen antialiased">
-        <Script
-          id="shipyard-structured-data"
-          strategy="afterInteractive"
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
@@ -163,7 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense>
             <AnalyticsPageView />
           </Suspense>
-          <ApplicationBoundary>{children}</ApplicationBoundary>
+          <ApplicationBoundary cookie={cookie}>{children}</ApplicationBoundary>
 
           <Toaster
             position="bottom-center"
