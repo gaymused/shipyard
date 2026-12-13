@@ -4,19 +4,23 @@ import { useEffect, useState } from 'react'
 import type { NetworkId } from '@/types'
 import { getAllNetworks } from '@/lib/genlayer/networks'
 import { verifyNetwork } from '@/lib/genlayer/capabilities'
+import { useDeployStore } from './useDeployStore'
 
-export type HealthStatus = 'loading' | 'up' | 'slow' | 'down'
-const initial = () => Object.fromEntries(getAllNetworks().map(network => [network.id, network.writeEnabled ? 'loading' : 'down'])) as Record<NetworkId, HealthStatus>
+export type HealthStatus = 'idle' | 'loading' | 'up' | 'slow' | 'down'
+const initial = () => Object.fromEntries(getAllNetworks().map(network => [network.id, network.id === 'localnet' ? 'idle' : network.writeEnabled ? 'loading' : 'down'])) as Record<NetworkId, HealthStatus>
 export function useNetworkHealth(): Record<NetworkId, HealthStatus> {
+  const selectedNetwork = useDeployStore(state => state.selectedNetwork)
   const [health, setHealth] = useState(initial)
   useEffect(() => {
     const controller = new AbortController()
+    setHealth(previous => ({ ...previous, localnet: selectedNetwork === 'localnet' ? 'loading' : 'idle' }))
     let running = false
     async function refresh() {
       if (running) return
       running = true
       try {
-      await Promise.all(getAllNetworks().filter(network => network.writeEnabled).map(async network => {
+      // Local services are contacted only after the user selects Localnet.
+      await Promise.all(getAllNetworks().filter(network => network.writeEnabled && (network.id !== 'localnet' || selectedNetwork === 'localnet')).map(async network => {
         const started = Date.now()
         let status: HealthStatus
         try { await verifyNetwork(network.id, controller.signal); status = Date.now() - started > 2000 ? 'slow' : 'up' }
@@ -28,6 +32,6 @@ export function useNetworkHealth(): Record<NetworkId, HealthStatus> {
     void refresh()
     const timer = setInterval(() => void refresh(), 60_000)
     return () => { clearInterval(timer); controller.abort() }
-  }, [])
+  }, [selectedNetwork])
   return health
 }

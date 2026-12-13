@@ -146,7 +146,7 @@ export default function DashboardPage() {
                   </div>
                   <Badge
                     state={
-                      !item.writeEnabled
+                      !item.writeEnabled || health[item.id] === 'idle'
                         ? 'neutral'
                         : health[item.id] === 'up'
                           ? 'success'
@@ -157,6 +157,8 @@ export default function DashboardPage() {
                   >
                     {!item.writeEnabled
                       ? 'Unavailable'
+                      : health[item.id] === 'idle'
+                        ? 'Select to check'
                       : health[item.id] === 'loading'
                         ? 'Checking'
                         : health[item.id] === 'up'

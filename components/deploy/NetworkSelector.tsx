@@ -17,7 +17,7 @@ export default function NetworkSelector() {
             <span className="sy-inline-actions">
               <input type="radio" name="deployment-environment" value={network.id} checked={selectedNetwork === network.id} disabled={!network.writeEnabled} onChange={() => { setSelectedNetwork(network.id); track('network_selected', { network: network.id }) }} />
               <span>{network.name}</span>
-              <span className="sy-caption">{!network.writeEnabled ? 'Configuration required' : health[network.id] === 'loading' ? 'Checking compatibility' : health[network.id] === 'down' ? 'Unavailable or incompatible' : health[network.id] === 'slow' ? 'Verified, responding slowly' : 'Verified'}</span>
+              <span className="sy-caption">{!network.writeEnabled ? 'Configuration required' : health[network.id] === 'idle' ? 'Select to check your local instance' : health[network.id] === 'loading' ? 'Checking compatibility' : health[network.id] === 'down' ? 'Unavailable or incompatible' : health[network.id] === 'slow' ? 'Verified, responding slowly' : 'Verified'}</span>
             </span>
             <span className="sy-caption">{network.writeEnabled ? network.description : network.unavailableReason}</span>
           </label>
