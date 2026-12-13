@@ -117,3 +117,28 @@ dialog.sy-wallet-dialog { box-sizing:border-box; width:calc(100% - 32px); max-wi
 .landing-reference .sy-chart-table th, .landing-reference .sy-chart-table td { padding:10px 4px; border-bottom:1px solid var(--sy-line); }
 .landing-reference .sy-network-chart a { text-decoration:underline; text-underline-offset:3px; }
 @media(max-width:400px) { .landing-reference .sy-network-chart { padding:16px; } .landing-reference .sy-chart-heading h3 { font-size:calc((18px) * var(--sy-text-scale, 1)); } }
+
+/* Discover keeps field labels, inputs, and helper text in predictable columns. */
+.sy-discovery-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:20px; }
+.sy-discovery-filters > .sy-field { min-width:0; max-width:none; margin:0; }
+.sy-discovery-filters .sy-field input, .sy-discovery-filters .sy-field select {
+  box-sizing:border-box; width:100%; min-width:0; height:48px; min-height:48px;
+  font-size:max(16px,calc(14px * var(--sy-text-scale,1))); line-height:1.4;
+}
+.sy-discovery-filters .sy-field > label { min-height:1.4em; line-height:1.4; }
+.sy-discovery-filter-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:4px; }
+.sy-discovery-filter-actions .sy-check { margin-right:auto; min-height:44px; }
+.sy-discovery-filter-actions .sy-check input { flex:none; }
+.sy-discovery-card { display:flex; flex-direction:column; overflow-wrap:anywhere; }
+.sy-discovery-card .sy-card-facts { margin-block:12px; }
+.sy-discovery-card .sy-card-facts > div { align-items:flex-start; }
+.sy-discovery-card .sy-card-facts dt, .sy-discovery-card .sy-card-facts dd { min-width:0; flex:1; }
+.sy-discovery-card .sy-method-tags { align-items:flex-start; }
+.sy-discovery-card > .sy-discovery-card-actions { margin-top:auto; padding-top:24px; gap:12px; }
+.sy-discovery-card-actions > .sy-stack { gap:12px; }
+@media(max-width:1150px) { .sy-discovery-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) {
+  .sy-discovery-filters { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .sy-discovery-filter-actions .sy-check { width:100%; margin-right:0; }
+  .sy-discovery-filter-actions > .sy-button { flex:1; }
+}

@@ -76,7 +76,8 @@ export default function Discovery() {
             : data
         )
         setNext(response.headers.get('X-Next-Cursor') || null)
-        const count = Number(response.headers.get('X-Total-Count'))
+        const countHeader = response.headers.get('X-Total-Count')
+        const count = countHeader?.trim() ? Number(countHeader) : NaN
         setTotal(Number.isSafeInteger(count) && count >= 0 ? count : null)
       } catch (cause) {
         if (!request.signal.aborted && current === generation.current)
@@ -122,7 +123,7 @@ export default function Discovery() {
         </Link>
       }
     >
-      <div className="sy-filter-bar">
+      <div className="sy-filter-bar sy-discovery-filters" role="region" aria-label="Discovery filters">
         <div className="sy-field">
           <label htmlFor="discovery-network">Environment</label>
           <select
@@ -157,14 +158,7 @@ export default function Discovery() {
             <option value="name">Application name A to Z</option>
           </select>
         </div>
-        <label className="sy-check">
-          <input
-            type="checkbox"
-            checked={matched}
-            onChange={(event) => setMatched(event.target.checked)}
-          />
-          Source matched to deployment
-        </label>
+
         <Field
           label="Publisher category"
           value={categoryDraft}
@@ -173,19 +167,36 @@ export default function Discovery() {
           placeholder="Exact category, for example Utilities"
           hint="Categories are supplied by publishers."
         />
-        <label className="sy-field">
-          Publisher maintenance status
-          <select value={maintenance} onChange={(event) => setMaintenance(event.target.value)}>
+        <div className="sy-field">
+          <label htmlFor="discovery-maintenance">Publisher maintenance status</label>
+          <select id="discovery-maintenance" value={maintenance} onChange={(event) => setMaintenance(event.target.value)}>
             <option value="">Any reported status</option>
             <option value="active">Active</option>
             <option value="maintenance">Maintenance</option>
             <option value="retired">Retired</option>
             <option value="unreported">Unreported</option>
           </select>
-        </label>
-        <Button variant="quiet" disabled={busy} onClick={() => void load()}>
-          Refresh
-        </Button>
+        </div>
+        <div className="sy-discovery-filter-actions">
+          <label className="sy-check">
+            <input
+              type="checkbox"
+              checked={matched}
+              onChange={(event) => setMatched(event.target.checked)}
+            />
+            Source matched to deployment
+          </label>
+          <Button variant="secondary" disabled={!search && !categoryDraft && !maintenance && !matched && sort === 'newest'} onClick={() => {
+            setSearch('')
+            setCategoryDraft('')
+            setMaintenance('')
+            setMatched(false)
+            setSort('newest')
+          }}>Clear filters</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void load()}>
+            {busy ? 'Refreshing...' : 'Refresh'}
+          </Button>
+        </div>
       </div>
       {!environment.writeEnabled && (
         <Notice title="Contract actions unavailable">
@@ -239,7 +250,7 @@ export default function Discovery() {
       )}
       <div className="sy-catalog-grid">
         {entries.map((item) => (
-          <article className="sy-deployment-card" key={item.id}>
+          <article className="sy-deployment-card sy-discovery-card" key={item.id}>
             <div className="sy-card-kicker">
               <span>{environment.name}</span>
               <Badge state="success">Deployment confirmed</Badge>
@@ -320,7 +331,7 @@ export default function Discovery() {
               Source matching identifies bytes from the recorded deployment. It is not an
               independent security review.
             </p>
-            <div className="sy-stack">
+            <div className="sy-stack sy-discovery-card-actions">
               <Link
                 className="sy-button sy-button-primary"
                 href={`/interact/${item.address}?network=${item.network}`}

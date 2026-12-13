@@ -32,14 +32,14 @@ code, pre, .font-mono { font-family:var(--sy-code-font); }
 
 /* One compact row; overflow stays inside the toolbar on narrow screens. */
 .landing-reference #console { --sy-text-scale:1; }
-.landing-reference #console .con-scroll { gap:12px; padding:10px 16px; }
+.landing-reference #console .con-scroll { gap:10px; padding:10px 16px; justify-content:space-between; }
 .landing-reference #console .sy-typography { width:auto; padding-right:12px; }
 .landing-reference #console .sy-typography-controls { flex-wrap:nowrap; gap:4px; }
 .landing-reference #console .sy-typography legend { font-size:9px; letter-spacing:.12em; margin-bottom:4px; }
 .landing-reference #console .sy-typography select { width:132px; padding:8px; }
 .landing-reference #console .sy-text-size output { min-width:36px; }
-.landing-reference #console .con-brand { display:none; }
-.landing-reference #console .con-item input[type=range] { width:clamp(52px,5.2vw,80px); height:30px; }
+.landing-reference #console .con-brand { display:flex; padding-right:10px; }
+.landing-reference #console .con-item input[type=range] { width:clamp(44px,3.6vw,68px); height:30px; }
 .landing-reference #console .con-btn { padding:10px 8px; min-height:44px; }
 .landing-reference #console .con-toggles { gap:0; }
 .landing-reference #console .con-actions { flex-direction:row; gap:6px; }
@@ -60,3 +60,24 @@ code, pre, .font-mono { font-family:var(--sy-code-font); }
   background-repeat:no-repeat; background-position:right 12px center;
 }
 .landing-reference #console .sy-typography-compact select { width:158px; }
+
+/* The header identity uses the same typography on public and application pages. */
+.landing-reference #nav .brand, .sy-brand {
+  display:flex; align-items:center; gap:10px;
+  font-family:var(--sy-font); font-size:calc(20px * var(--sy-text-scale, 1));
+  font-weight:600; line-height:1.2; letter-spacing:-.04em; text-transform:none;
+}
+@media(max-width:400px) {
+  .landing-reference #nav { padding-inline:12px; gap:6px; }
+  .landing-reference #nav .sy-appearance { padding:2px; gap:0; }
+  .landing-reference #nav .sy-appearance button { width:28px; min-height:40px; }
+}
+
+@media(min-width:1100px) and (max-width:1399px) {
+  .landing-reference #console .con-scroll { gap:6px; padding-inline:10px; }
+  .landing-reference #console .con-item input[type=range] { width:44px; }
+  .landing-reference #console .con-label, .landing-reference #console .con-title, .landing-reference #console #presetName { letter-spacing:.08em; }
+  .landing-reference #console .con-brand { padding-right:6px; }
+  .landing-reference #console .con-btn { padding-inline:6px; letter-spacing:.08em; }
+  .landing-reference #console .sy-typography-compact { padding-left:6px; gap:8px; }
+}

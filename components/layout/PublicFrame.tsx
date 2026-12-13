@@ -12,7 +12,7 @@ export default function PublicFrame({ children }: { children: ReactNode }) {
       <header className="sy-shell-header">
         <Link className="sy-brand" href="/" aria-label="Shipyard home">
           <BrandMark className="sy-brand-mark" />
-          SHIPYARD
+          Shipyard
         </Link>
         <div className="sy-shell-tools">
           <AppearanceControl />

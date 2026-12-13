@@ -31,7 +31,7 @@ export default function ReferenceDocument() {
       <nav id="nav" aria-label="Primary" data-reference-navigation="true">
         <a className="brand" href="#hero" aria-label="Home">
           <BrandMark />
-          <span id="brandName">{S.brand}</span>
+          <span id="brandName">Shipyard</span>
         </a>
         <div className="nav-links" id="navLinks">
           <NavLinks />
