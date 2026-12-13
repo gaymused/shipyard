@@ -58,7 +58,7 @@
     "react-hot-toast": "^2.4.1",
     "server-only": "0.0.1",
     "three": "0.160.0",
-    "viem": "2.58.10",
+    "viem": "2.58.11",
     "wagmi": "3.7.12",
     "zustand": "^4.5.2"
   },
