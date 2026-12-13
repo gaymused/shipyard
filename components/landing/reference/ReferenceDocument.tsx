@@ -361,9 +361,6 @@ export default function ReferenceDocument() {
             <button className="con-btn" id="btnReset" onClick={resetTypography} aria-label="Reset field and typography">
               ↺ RESET
             </button>
-            <button className="con-btn" id="btnExport">
-              ↓ PNG
-            </button>
           </div>
         </div>
       </div>
