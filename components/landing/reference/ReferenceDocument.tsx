@@ -226,7 +226,6 @@ export default function ReferenceDocument() {
 
       <div id="console" role="region" aria-label="Live field console">
         <div className="con-scroll" id="conScroll">
-          <TypographyControls compact />
           <div className="con-brand">
             <span className="con-title">FIELD CONSOLE</span>
             <span id="presetName">PRESET: DEFAULT</span>
@@ -362,6 +361,7 @@ export default function ReferenceDocument() {
               ↺ RESET
             </button>
           </div>
+          <TypographyControls compact />
         </div>
       </div>
 

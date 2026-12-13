@@ -44,3 +44,7 @@ code, pre, .font-mono { font-family:var(--sy-code-font); }
 .landing-reference #console .con-toggles { gap:0; }
 .landing-reference #console .con-actions { flex-direction:row; gap:6px; }
 .landing-reference #console #modeSelect { width:124px; min-height:44px; padding-left:8px; font-size:13px; }
+
+.landing-reference #console .sy-typography-compact { display:flex; align-items:center; gap:12px; padding-right:0; padding-left:12px; border-right:0; border-left:1px solid var(--line-i); }
+.landing-reference #console .sy-typography-compact select { width:132px; border-radius:0; font:400 13px var(--mono); }
+.landing-reference #console .sy-typography-compact legend { margin:0; }
