@@ -1,5 +1,7 @@
 import type { FeeEstimateOptions, TransactionFeeEstimate } from 'genlayer-js/types'
 import { record } from './rpc'
+import { keccak256, toHex } from 'viem'
+import { qualificationDecision, type QualificationEvidence, type QualificationIdentity } from './qualification'
 
 export type FeePosture = 'low' | 'standard' | 'high'
 export const APPEAL_ROUNDS: Record<FeePosture, bigint> = { low: 1n, standard: 3n, high: 5n }
@@ -17,6 +19,29 @@ export interface FeeProfile {
   sourceHash?: string
   deploy?: FeeProfileEntry
   methods: Record<string, FeeProfileEntry>
+  /** Metadata supplied by a file is a claim, never trusted qualification. */
+  chainId?: number
+  observationScope?: string
+}
+
+export function feeAllocationDigest(value: FeeProfileEntry): string {
+  return keccak256(toHex(JSON.stringify([
+    value.leaderTimeunitsAllocation, value.validatorTimeunitsAllocation,
+    value.executionBudgetPerRound, value.totalMessageFees ?? null, value.rotationsPerRound ?? null
+  ])))
+}
+
+/** trustedEvidence must come from reviewed local evidence, never the imported file. */
+export function feeProfileTrust(
+  value: FeeProfileEntry,
+  target: QualificationIdentity,
+  trustedEvidence?: QualificationEvidence & { allocationDigest: string },
+  now = Date.now()
+): { status: 'measured-qualified' | 'imported-estimate'; reason: string } {
+  if (!trustedEvidence || trustedEvidence.allocationDigest !== feeAllocationDigest(value))
+    return { status: 'imported-estimate', reason: 'No trusted observation matches these allocations.' }
+  const decision = qualificationDecision(trustedEvidence, target, now)
+  return { status: decision.status === 'current' ? 'measured-qualified' : 'imported-estimate', reason: decision.reason }
 }
 
 function quantity(value: unknown, name: string): string {
@@ -75,7 +100,9 @@ export function parseFeeProfile(text: string): FeeProfile {
     ...(input.deploy ? { deploy: entry(input.deploy) } : {}),
     ...(typeof input.network === 'string' ? { network: input.network } : {}),
     ...(typeof input.measuredAt === 'string' ? { measuredAt: input.measuredAt } : {}),
-    ...(typeof input.sourceHash === 'string' ? { sourceHash: input.sourceHash } : {})
+    ...(typeof input.sourceHash === 'string' ? { sourceHash: input.sourceHash } : {}),
+    ...(Number.isSafeInteger(input.chainId) && Number(input.chainId) > 0 ? { chainId: Number(input.chainId) } : {}),
+    ...(typeof input.observationScope === 'string' ? { observationScope: input.observationScope.slice(0, 2000) } : {})
   }
 }
 export function feeEstimateOptions(

@@ -66,7 +66,7 @@ function ExampleCard({ template }: { template: ContractTemplate }) {
           <dd>Executor 0.4, pinned runner</dd>
         </div>
         <div>
-          <dt>Schema observations</dt>
+          <dt>Historical schema observations</dt>
           <dd>
             {qualification &&
             Object.values(qualification.runtimeSchema).every(
@@ -77,7 +77,7 @@ function ExampleCard({ template }: { template: ContractTemplate }) {
           </dd>
         </div>
         <div>
-          <dt>Constructor execution</dt>
+          <dt>Historical constructor execution</dt>
           <dd>
             {qualification?.vmConstructor?.status === 'successful-finalized'
               ? qualification.vmConstructors?.['studio-dev']?.status === 'successful-finalized'
@@ -87,7 +87,7 @@ function ExampleCard({ template }: { template: ContractTemplate }) {
           </dd>
         </div>
         <div>
-          <dt>Method behavior</dt>
+          <dt>Historical method behavior</dt>
           <dd>
             {qualification?.mockBehavior === 'passed-targeted-checks'
               ? 'Targeted host-mock checks passed'
@@ -103,7 +103,7 @@ function ExampleCard({ template }: { template: ContractTemplate }) {
           </dd>
         </div>
         <div>
-          <dt>Fee observations</dt>
+          <dt>Historical fee observations</dt>
           <dd>
             {qualification?.feeEvidence
               ? `${qualification.feeEvidence.finalizedObservations} finalized Studionet observations. Partial profile with headroom; untested branches are not covered.`
@@ -112,6 +112,7 @@ function ExampleCard({ template }: { template: ContractTemplate }) {
         </div>
       </dl>
       <p className="sy-caption">
+        Recorded observations are historical and do not qualify the current environment.
         Examples are starting points. Check the exact source on your selected runtime and test its
         permissions, failure paths, and fee requirements before use.
       </p>

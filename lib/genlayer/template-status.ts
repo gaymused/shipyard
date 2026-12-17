@@ -41,8 +41,12 @@ type Observation = {
   vmConstructor?: ConstructorObservation
   vmConstructors?: Record<string, ConstructorObservation>
 }
-export function templateStatus(id: string): Observation | null {
+export function templateStatus(id: string): (Observation & { evidenceStatus: 'historical' }) | null {
   const records = qualification.examples as Record<string, Observation>
   const entry = Object.hasOwn(records, id) ? records[id] : undefined
-  return entry?.sourceHash === TEMPLATE_SOURCE_HASHES[id] ? entry : null
+  // The legacy manifest lacks environment identity and expiry. Preserve it as
+  // history; source equality alone must never promote it to current evidence.
+  return entry?.sourceHash === TEMPLATE_SOURCE_HASHES[id]
+    ? { ...entry, evidenceStatus: 'historical' as const }
+    : null
 }

@@ -28,6 +28,10 @@ export default function TransactionReview({
     try {
       if (file.size > 65_536) throw new Error('Fee profiles must be smaller than 64 KiB.')
       const parsed = parseFeeProfile(await file.text())
+      if (parsed.network && parsed.network !== quote.networkId)
+        throw new Error('This profile declares a different network.')
+      if (parsed.chainId && parsed.chainId !== NETWORKS[quote.networkId].chainId)
+        throw new Error('This profile declares a different chain.')
       if (parsed.sourceHash && parsed.sourceHash !== quote.sourceHash)
         throw new Error('This profile does not match the current contract source.')
       const selected = quote.kind === 'deploy' ? parsed.deploy : parsed.methods[quote.method ?? '']
@@ -78,7 +82,7 @@ export default function TransactionReview({
             {quote.recovery === 'appeal'
               ? 'Live protocol appeal charge'
               : quote.source === 'profile'
-                ? 'Imported fee profile'
+                ? 'Imported allocation estimate, not currently qualified'
                 : 'Network defaults with execution headroom, not measured for this contract'}
           </dd>
         </div>
@@ -118,7 +122,7 @@ export default function TransactionReview({
             <option value="standard">Standard: 3 appeal rounds</option>
             <option value="high">High: 5 appeal rounds</option>
           </select>
-          <label htmlFor="fee-profile">Import a measured fee-profile.json</label>
+          <label htmlFor="fee-profile">Import fee-profile.json allocations</label>
           <input
             id="fee-profile"
             type="file"
