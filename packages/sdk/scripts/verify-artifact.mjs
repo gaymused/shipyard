@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createServer } from 'node:http'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
+const npmCli = process.env.npm_execpath
+if (!npmCli) throw new Error('Run through npm run verify:artifact so the npm CLI path is explicit.')
+const temporary = mkdtempSync(join(tmpdir(), 'shipyard-sdk-artifact-'))
+const npm = (args, cwd) => execFileSync(process.execPath, [npmCli, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+execFileSync(process.execPath, [join(root, '../../node_modules/typescript/bin/tsc'), '-p', join(root, 'tsconfig.json')], { stdio: 'pipe' })
+const packed = JSON.parse(npm(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', temporary], root))[0]
+const files = packed.files.map(file => file.path).sort()
+assert.deepEqual(files, ['LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'examples/network-read.mjs', 'package.json'])
+const packageInfo = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+assert.equal(packageInfo.private, true)
+writeFileSync(join(temporary, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
+npm(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(temporary, packed.filename)], temporary)
+writeFileSync(join(temporary, 'consumer.mjs'), `
+import assert from 'node:assert/strict';
+import { createShipyardClient } from 'shipyard-sdk-local';
+const client = createShipyardClient({baseUrl:'https://service.example', fetch: async () => {
+  const now = Date.now();
+  return new Response(JSON.stringify({blockchainId:'genlayer-testnet',chainId:4221,blockNumber:'1',blockHash:'0x'+'a'.repeat(64),checkedAt:new Date(now).toISOString(),expiresAt:new Date(now+30000).toISOString(),status:'observed',genesisProvenance:'official-and-observed',independentlyVerified:false,executionEnabled:false,nativeCurrency:{name:'GEN',symbol:'GEN',decimals:18}}));
+}});
+assert.equal((await client.readBlockchain('genlayer-testnet')).chainId,4221);
+assert.deepEqual(Object.keys(client).sort(),['networks','readBlockchain']);
+`)
+execFileSync(process.execPath, [join(temporary, 'consumer.mjs')], { cwd: temporary, stdio: 'pipe' })
+
+const requests = []
+const server = createServer((request, response) => {
+  const now = Date.now()
+  requests.push({ method: request.method, path: request.url, cookie: request.headers.cookie })
+  response.setHeader('content-type', 'application/json')
+  response.end(JSON.stringify({ blockchainId: 'genlayer-testnet', chainId: 4221,
+    blockNumber: '12345678901234567890', blockHash: `0x${'b'.repeat(64)}`,
+    checkedAt: new Date(now).toISOString(), expiresAt: new Date(now + 30_000).toISOString(),
+    status: 'observed', genesisProvenance: 'official-and-observed', independentlyVerified: false,
+    executionEnabled: false, nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 } }))
+})
+await new Promise(resolveListening => server.listen(0, '127.0.0.1', resolveListening))
+const port = server.address().port
+const cli = join(temporary, 'node_modules/shipyard-sdk-local/examples/network-read.mjs')
+const run = args => new Promise((resolveRun, reject) => {
+  const processChild = spawn(process.execPath, [cli, ...args], { cwd: temporary, stdio: ['ignore', 'pipe', 'pipe'] })
+  let stdout = '', stderr = ''
+  processChild.stdout.on('data', data => { stdout += data })
+  processChild.stderr.on('data', data => { stderr += data })
+  processChild.on('error', reject)
+  processChild.on('close', code => resolveRun({ code, stdout, stderr }))
+})
+try {
+  const positive = await run([`http://127.0.0.1:${port}`, 'genlayer-testnet'])
+  assert.equal(positive.code, 0)
+  assert.equal(JSON.parse(positive.stdout).blockNumber, '12345678901234567890')
+  assert.deepEqual(requests, [{ method: 'GET', path: '/api/networks/read?blockchain=genlayer-testnet', cookie: undefined }])
+  for (const args of [[], ['https://user:secret@service.example', 'genlayer-testnet'], [`http://127.0.0.1:${port}`, 'automatic']]) {
+    const negative = await run(args)
+    assert.equal(negative.code, 1)
+    assert.equal(negative.stdout, '')
+    assert.match(negative.stderr, /^Shipyard read failed \((INPUT|CONFIGURATION)\)\.\n$/)
+  }
+  assert.equal(requests.length, 1)
+} finally { await new Promise(resolveClosed => server.close(resolveClosed)) }
+console.log(JSON.stringify({ package: packageInfo.name, version: packageInfo.version, files,
+  isolatedImport: 'passed', cliLoopback: 'passed', invalidInput: 'passed',
+  scope: 'Offline local tarball consumer and synthetic loopback response. No live RPC, signing or publication.' }, null, 2))
+// Keep the isolated artifact for inspection; it contains only public package files.

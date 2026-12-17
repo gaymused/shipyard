@@ -11,6 +11,11 @@ No runtime dependencies or root workspace migration are needed. Requires native
 Fetch, AbortSignal.timeout, Web Streams and bigint (Node 22.13+ or equivalent
 modern browser). Import the built `packages/sdk/dist/index.js` locally.
 
+Run `node packages/sdk/examples/network-read.mjs http://localhost:3000 genlayer-testnet`
+against a compatible preview. Append a public address for a balance read.
+`npm --prefix packages/sdk run verify:artifact` builds and packs offline, verifies
+the package contents and exercises the installed example against a loopback server.
+
 ```ts
 import { createShipyardClient } from './packages/sdk/dist/index.js'
 const client = createShipyardClient({ baseUrl: 'http://localhost:3000' })

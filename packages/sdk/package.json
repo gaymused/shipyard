@@ -7,6 +7,9 @@
   "license": "MIT",
   "engines": { "node": ">=22.13.0" },
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist", "README.md", "LICENSE"],
-  "scripts": { "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json" }
+  "files": ["dist", "README.md", "LICENSE", "examples/network-read.mjs"],
+  "scripts": {
+    "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "verify:artifact": "node scripts/verify-artifact.mjs"
+  }
 }
