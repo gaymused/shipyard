@@ -43,9 +43,9 @@ export function qualificationDecision(
       !/^0x[0-9a-f]{40}$/i.test(evidence.consensusAddress) ||
       !Number.isSafeInteger(evidence.chainId) || evidence.chainId < 1 ||
       typeof evidence.observationId !== 'string' || !evidence.observationId.trim() ||
-      /^0x0+$/.test(evidence.sourceDigest) || /^0x0+$/.test(evidence.genesisHash) ||
-      /^0x0+$/.test(evidence.consensusAddress) ||
-      (typeof evidence.packageDigest === 'string' && /^0x0+$/.test(evidence.packageDigest)))
+      /^0x0+$/i.test(evidence.sourceDigest) || /^0x0+$/i.test(evidence.genesisHash) ||
+      /^0x0+$/i.test(evidence.consensusAddress) ||
+      (typeof evidence.packageDigest === 'string' && /^0x0+$/i.test(evidence.packageDigest)))
     return historical('Incomplete observation identity.')
   for (const field of ['sourceDigest', 'packageDigest', 'runner', 'sdk', 'runtime', 'chainId',
     'genesisHash', 'consensusAddress', 'environmentId', 'action', 'scenario'] as const) {

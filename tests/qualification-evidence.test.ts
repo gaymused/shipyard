@@ -41,6 +41,8 @@ describe('environment-bound qualification', () => {
     expect(feeProfileTrust(allocation, observation, trusted, now + 3600000).status).toBe('imported-estimate')
   })
   it('denies malformed runtime identity even when both sides omit the same field', () => {
+    const zero = { ...observation, sourceDigest: `0X${'0'.repeat(64)}` }
+    expect(qualificationDecision(zero, zero, now).status).toBe('historical')
     for (const field of ['runner', 'sdk', 'runtime', 'environmentId', 'action', 'scenario']) {
       const malformed = { ...observation } as unknown as Record<string, unknown>
       delete malformed[field]
