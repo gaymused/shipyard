@@ -24,3 +24,16 @@ it('retains original route/provider and rejects replays or foreign destination e
   expect(() => observeSettlement(state, { identity, observedAt: 2, kind: 'destination-verified',
     destinationProof: { independentlyVerified: true, messageId: 'foreign', destinationChain: identity.destinationChain } })).toThrow()
 })
+it('invalidates settlement when a verified reorg affects either original chain', () => {
+  const source = observeSettlement(beginSettlement(identity), { identity, observedAt: 1, kind: 'source-confirmed' })
+  const complete = observeSettlement(source, { identity, observedAt: 2, kind: 'destination-verified',
+    destinationProof: { independentlyVerified: true, messageId: identity.messageId, destinationChain: identity.destinationChain } })
+  const reorg = { identity, observedAt: 3, kind: 'reorg' as const }
+  expect(() => observeSettlement(complete, reorg)).toThrow('Independent reorg evidence')
+  expect(observeSettlement(complete, { ...reorg,
+    reorgProof: { independentlyVerified: true, side: 'destination', chain: identity.destinationChain } }))
+    .toMatchObject({ identity, sourceConfirmed: true, destinationVerified: false, availability: 'unknown' })
+  expect(observeSettlement(complete, { ...reorg,
+    reorgProof: { independentlyVerified: true, side: 'source', chain: identity.sourceChain } }))
+    .toMatchObject({ identity, sourceConfirmed: false, destinationVerified: false, status: 'pending' })
+})

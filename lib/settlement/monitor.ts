@@ -19,9 +19,10 @@ export type SettlementState = {
 export type SettlementObservation = {
   identity: SettlementIdentity
   observedAt: number
-  kind: 'source-confirmed' | 'destination-verified' | 'unavailable'
+  kind: 'source-confirmed' | 'destination-verified' | 'unavailable' | 'reorg'
   /** Required for destination success; provider text alone is insufficient. */
   destinationProof?: { independentlyVerified: boolean; messageId: string; destinationChain: string }
+  reorgProof?: { independentlyVerified: boolean; chain: string; side: 'source' | 'destination' }
 }
 const fields = ['routeId', 'routeVersion', 'providerId', 'sourceChain', 'destinationChain', 'messageId', 'sourceTransaction'] as const
 function valid(identity: SettlementIdentity) {
@@ -42,8 +43,20 @@ export function observeSettlement(state: SettlementState, event: SettlementObser
     throw new Error('Observation changed the original settlement route or message.')
   if (!Number.isSafeInteger(event.observedAt) || event.observedAt <= 0 ||
       event.observedAt <= state.lastObservedAt) throw new Error('Observation is stale or replayed.')
-  if (!['unavailable', 'source-confirmed', 'destination-verified'].includes(event.kind))
+  if (!['unavailable', 'source-confirmed', 'destination-verified', 'reorg'].includes(event.kind))
     throw new Error('Unsupported settlement observation.')
+  if (event.kind === 'reorg') {
+    const proof = event.reorgProof
+    if (proof?.independentlyVerified !== true ||
+      !((proof.side === 'source' && proof.chain === state.identity.sourceChain) ||
+        (proof.side === 'destination' && proof.chain === state.identity.destinationChain))) {
+      throw new Error('Independent reorg evidence for this route is required.')
+    }
+    const sourceConfirmed = proof.side === 'destination' && state.sourceConfirmed
+    return { ...state, identity: { ...state.identity }, sourceConfirmed, destinationVerified: false,
+      availability: 'unknown', lastObservedAt: event.observedAt,
+      status: sourceConfirmed ? 'source-confirmed' : 'pending' }
+  }
   if (event.kind === 'destination-verified' &&
       (!state.sourceConfirmed || event.destinationProof?.independentlyVerified !== true ||
        event.destinationProof.messageId !== state.identity.messageId ||
