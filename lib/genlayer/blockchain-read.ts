@@ -22,7 +22,8 @@ export async function readBlockchainNetwork(id: unknown, address?: string, signa
     throw new Error('Blockchain identity could not be verified.')
   const blockNumber = quantity(height)
   const block = record(await call('eth_getBlockByNumber', [height, false]))
-  if (quantity(block.number) !== blockNumber || typeof block.hash !== 'string' || !/^0x[0-9a-f]{64}$/i.test(block.hash))
+  if (quantity(block.number) !== blockNumber || typeof block.hash !== 'string' ||
+      !/^0x[0-9a-f]{64}$/i.test(block.hash) || /^0x0{64}$/i.test(block.hash))
     throw new Error('Block identity could not be verified.')
   const timestamp = Number(quantity(block.timestamp)) * 1000
   const now = Date.now()

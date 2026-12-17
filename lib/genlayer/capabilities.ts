@@ -34,7 +34,7 @@ export async function verifyNetwork(
     ? AbortSignal.any([signal, AbortSignal.timeout(15_000)])
     : AbortSignal.timeout(15_000)
   const network = NETWORKS[networkId]
-  if (!network.writeEnabled || !network.rpcUrl)
+  if (network.status === 'retired' || !network.rpcUrl)
     throw new Error(
       network.unavailableReason ?? 'New transactions are unavailable on this environment.'
     )

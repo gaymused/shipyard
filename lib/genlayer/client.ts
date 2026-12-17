@@ -7,6 +7,7 @@ import { encodeSchemaInvocation } from './schema'
 import { readWithDeadline } from './deadline'
 import { decodeContractCode } from './code-bytes'
 import type { NetworkId } from '@/types'
+import { assertExecutionNetwork } from './networks'
 
 type SdkClient = ReturnType<typeof createClient>
 export type GenLayerClient = SdkClient & {
@@ -66,6 +67,7 @@ export async function createSignerClientWithProvider(
   address: string,
   provider: unknown
 ): Promise<GenLayerClient> {
+  assertExecutionNetwork(networkId)
   return boundedReads(
     createClient({
       chain: await resolveSdkChain(networkId),

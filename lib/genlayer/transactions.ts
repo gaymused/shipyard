@@ -24,7 +24,7 @@ import {
   type FeePosture,
   type FeeProfileEntry
 } from './fees'
-import { NETWORKS } from './networks'
+import { assertExecutionNetwork, NETWORKS } from './networks'
 import { record, rpcRequest } from './rpc'
 import { encodeSchemaInvocation } from './schema'
 import { checkJson } from './arguments'
@@ -158,6 +158,7 @@ export async function prepareWallet(
   networkId: NetworkId,
   account: string
 ): Promise<void> {
+  assertExecutionNetwork(networkId)
   const network = NETWORKS[networkId]
   const chain = await provider.request({ method: 'eth_chainId' })
   if (typeof chain !== 'string' || Number(BigInt(chain)) !== network.chainId) {
@@ -521,6 +522,7 @@ export async function executeTransaction(
   options: TransactionOptions,
   overrides: Partial<TransactionDependencies> = {}
 ): Promise<TransactionRecord> {
+  assertExecutionNetwork(input.networkId)
   const deps = { ...dependencies, ...overrides }
   const intent = {
     ...input,

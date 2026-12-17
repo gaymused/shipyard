@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NETWORK, getSelectableNetworks, getRegistryNetworks, isNetworkId, NETWORKS, TOTAL_NETWORK_COUNT } from '@/lib/genlayer/networks'
+import { prepareWallet } from '@/lib/genlayer/transactions'
+import { vi } from 'vitest'
 
 describe('environment registry', () => {
+  it('blocks wallet access for chain-only Mainnet and unqualified testnet deployments', async () => {
+    const request = vi.fn()
+    for (const id of ['genlayer-mainnet', 'testnet-clarke', 'testnet-bradbury', 'testnet-asimov']) {
+      await expect(prepareWallet({ request }, id as never, '0x' + '1'.repeat(40)))
+        .rejects.toThrow('Transaction execution is unavailable')
+    }
+    expect(request).not.toHaveBeenCalled()
+  })
   it('retains historical Asimov without offering new deployments', () => {
     expect(NETWORKS['testnet-asimov'].status).toBe('retired')
     expect(getSelectableNetworks().some(network => network.id === 'testnet-asimov')).toBe(false)

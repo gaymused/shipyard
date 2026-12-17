@@ -36,18 +36,18 @@ export const NETWORKS: Record<NetworkId, Network> = {
     id: 'testnet-clarke', name: 'Testnet Clarke', sdkPreset: 'testnetClarke', chainId: 4221,
     rpcUrl: clarkeRpc, chainRpcUrl, explorerUrl, genesisHash, faucetUrl,
     addressManager: '0xA79dA7c238905fD0F10298cD579B0733ad1B1d0E',
-    status: clarkeRpc ? 'active' : 'unavailable', isLive: Boolean(clarkeRpc), writeEnabled: Boolean(clarkeRpc),
+    status: 'unavailable', isLive: false, writeEnabled: false,
     deploymentId: '4221:0xa79da7c238905fd0f10298cd579b0733ad1b1d0e', resetsExpected: false,
-    unavailableReason: 'A verified Clarke Intelligent Contract node RPC is required. The chain RPC alone is insufficient.',
+    unavailableReason: 'Clarke execution requires deployment and wallet qualification.',
     description: 'Persistent contract testing on its own consensus deployment, sharing the GenLayer L2.',
   },
   'testnet-bradbury': {
     id: 'testnet-bradbury', name: 'Testnet Bradbury', sdkPreset: 'testnetBradbury', chainId: 4221,
     rpcUrl: bradburyRpc, chainRpcUrl, explorerUrl, genesisHash, faucetUrl,
     addressManager: '0x0192C6C9482251790965B7136352B26234d81d79',
-    status: bradburyRpc ? 'preview' : 'unavailable', isLive: Boolean(bradburyRpc), writeEnabled: Boolean(bradburyRpc),
+    status: 'unavailable', isLive: false, writeEnabled: false,
     deploymentId: '4221:0x0192c6c9482251790965b7136352b26234d81d79', resetsExpected: false,
-    unavailableReason: 'Configure a qualified Bradbury Phase 3 Intelligent Contract node RPC.',
+    unavailableReason: 'Bradbury Phase 3 execution requires deployment and wallet qualification.',
     description: 'Protocol preview. Its deployment identity must be verified independently of chain ID.',
   },
   'testnet-asimov': {
@@ -111,6 +111,10 @@ export function getPublicLegacyNetworks() {
   }))
 }
 export const isNetworkId = (value: unknown): value is NetworkId => typeof value === 'string' && Object.hasOwn(NETWORKS, value)
+export function assertExecutionNetwork(id: unknown): asserts id is NetworkId {
+  if (!isNetworkId(id) || !NETWORKS[id].writeEnabled)
+    throw new Error('Transaction execution is unavailable on this environment.')
+}
 export const getNetwork = (id: NetworkId): Network => NETWORKS[id]
 export const getAllNetworks = (): Network[] => Object.values(NETWORKS)
 export const getSelectableNetworks = (): Network[] => getAllNetworks().filter(network => network.writeEnabled)

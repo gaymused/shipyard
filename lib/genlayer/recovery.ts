@@ -28,7 +28,7 @@ import { feeEstimateOptions } from './fees'
 import { saveTransaction, type TransactionRecord } from './transaction-store'
 import { rpcRequest, record } from './rpc'
 import { readWithDeadline } from './deadline'
-import { NETWORKS } from './networks'
+import { assertExecutionNetwork, isNetworkId, NETWORKS } from './networks'
 import { transactionsStatusNumberToName } from 'genlayer-js/types'
 
 export interface RecoveryCapabilities {
@@ -113,6 +113,8 @@ export async function recoveryCapabilities(
   transaction: Pick<TransactionRecord, 'hash' | 'networkId' | 'account' | 'hashKind' | 'phase'>
 ): Promise<RecoveryCapabilities> {
   if (
+    !isNetworkId(transaction.networkId) ||
+    !NETWORKS[transaction.networkId].writeEnabled ||
     transaction.hashKind === 'settlement' ||
     ['finalized', 'failed', 'cancelled'].includes(transaction.phase)
   )
@@ -189,6 +191,7 @@ export async function recoverTransaction(
   reviewQuote: ReviewQuote,
   signal?: AbortSignal
 ): Promise<TransactionRecord> {
+  assertExecutionNetwork(transaction.networkId)
   let current = transaction
   await withWalletLock(async () => {
     signal?.throwIfAborted()
