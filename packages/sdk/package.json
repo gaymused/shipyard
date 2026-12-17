@@ -1,0 +1,12 @@
+{
+  "name": "shipyard-sdk-local",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "type": "module",
+  "description": "Unpublished read-only Shipyard client development package",
+  "license": "MIT",
+  "engines": { "node": ">=22.13.0" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json" }
+}
