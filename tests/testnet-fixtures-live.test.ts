@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { chains, createClient } from 'genlayer-js'
+import { TransactionHashVariant } from 'genlayer-js/types'
 import { rpcRequest, record } from '@/lib/genlayer/rpc'
 
 // Opt-in public deterministic reads. Never loads credentials, signs, simulates,
@@ -63,7 +64,7 @@ describe.runIf(process.env.SHIPYARD_TESTNET_FIXTURE_READS === '1')('dated testne
       const client = createClient({ chain: { ...chains[fixture.preset], rpcUrls: { default: { http: [endpoint] } } } })
       const schema = await client.getContractSchema(fixture.address)
       expect(schema.methods[fixture.method].readonly).toBe(true)
-      expect(await client.readContract({ address: fixture.address, functionName: fixture.method, args: [], transactionHashVariant: 'latest-final' })).toBe(fixture.expected)
+      expect(await client.readContract({ address: fixture.address, functionName: fixture.method, args: [], transactionHashVariant: TransactionHashVariant.LATEST_FINAL })).toBe(fixture.expected)
       const receipt = record(await rpcRequest(endpoint, 'gen_getTransactionReceipt', [{ txId: fixture.txId }]))
       expect(receipt.id).toBe(fixture.txId)
       expect(receipt.recipient).toBe(fixture.address)
