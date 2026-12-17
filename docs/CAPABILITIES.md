@@ -1,0 +1,57 @@
+# Capability matrix
+
+Reviewed 2026-12-17 against the local working tree and baseline
+`594dce852be1c85e2167b1f6b75a30a16c4136fd`. This matrix is the current
+capability statement. Earlier phase reports and deployment observations are
+dated evidence, not assertions about this working tree being deployed.
+
+## Evidence states
+
+Implemented means code exists. Configured means required settings are supplied.
+Enabled means policy permits the operation. Reachable means a bounded request
+succeeded. Synchronized means the applicable node reported a sufficiently current
+head. Identity verified means checked blockchain and deployment identities match
+trusted expectations. Runtime qualified means exact scenarios passed against an
+identified runtime. Independently reviewed means a separate reviewer examined
+the stated scope. Deployed requires evidence tying a running artifact to its
+revision. Unavailable means a required capability cannot currently be used.
+Degraded means only part of its declared scope is available. Unknown is not pass.
+Each dimension is independent. A read check never authorizes signing.
+
+## Current capabilities
+
+| Capability | Implemented | Enabled/configured | Qualification and deployment evidence |
+| --- | --- | --- | --- |
+| Existing deployment, reads, writes, review and recovery | Yes | Environment and service dependent | Existing test and qualification records are historical and scoped; see [runtime compatibility](GENLAYER_RUNTIME_COMPATIBILITY.md). Local changes are not deployed by this review. |
+| Publishing, workspaces, saved items and private records | Yes | Signed sessions and configured storage required; legacy private ownership limited to EOAs | Current contract-wallet denial is containment, not complete chain-scoped ownership. Hosted private regression needs separate controlled qualification. |
+| Public analytics | Yes | Intentionally public, subject to limits and dependencies | Client observations are not verified chain usage or unique people. See [usage definitions](USAGE_ANALYTICS.md). |
+| Interactive record maintenance | Yes, local authorization candidate | Individually allowed EOA operator and exact action grants required; missing grants deny | Local regression and independent review are distinct from deployed authorization, Redis durability and database privilege qualification. No rollout occurred in this review. |
+| Daily scheduled processing | Yes | Production source declares `10 0 * * *`; staging declares none | Source: `wrangler.jsonc` and `worker.ts`, checked 2026-12-16. Remote active schedule was not reverified. |
+| Outbound webhook notifications | Yes, bounded outbox and dispatcher | Disabled pending delivery configuration and qualification; minute dispatch is not declared | Source: `wrangler.jsonc`, `lib/webhooks/config.ts`, checked 2026-12-16. Historical receiver tests do not establish continuous delivery. |
+| AI contract generation | Yes | Provider, durable quotas and budget policy dependent | Schema validation and bounded repair exist. Generated tests are not executed by this flow. |
+| Template qualification | Yes, historical observations | Exact source match required | Observations do not currently expire on every environment/runtime change. Independent security review and broad adversarial behavior remain unqualified. |
+| Rewards | Read-only inspection only | Supporting deployment required | No claim signing, campaign, billing or payout workflow. See [reward scope](REWARDS_AND_CAMPAIGNS.md). |
+| Networks product | Implemented locally at `/networks` | Fixed-endpoint read API requires durable quotas | Blockchain identity/freshness and exact balances implemented; independent genesis/provider/runtime qualification remains limited. No Mainnet execution or new testnet signing enabled. Browser and release qualification recorded separately. |
+| Faucet directory | Implemented locally at `/faucet` | Eight external entries with network filtering | Provider sources reviewed 2026-12-17. Claims, funding, managed distribution and provider API integration remain unqualified. |
+| Guardian and settlement | Pure policy and settlement reducer | No qualified execution routes or live adapters | Synthetic tests and peer review cover policy denial and invalidation after a supplied verified reorg. Runtime proof verification and settlement remain open. |
+| Shipyard SDK | Private local read-only package | Offline tarball and CLI example | Isolated install, public export check and loopback example passed 2026-12-17. |
+| Managed faucet, bridge, cross-chain and interoperability execution | Roadmap | New execution unavailable | Directory links, pure policy/reducer modules and read-only SDK do not establish these workflows. Guardian enforcement must qualify before executable bridge functionality. |
+
+## Environment scope
+
+| Environment | Informational support | Blockchain/IC qualification | Execution policy |
+| --- | --- | --- | --- |
+| Studionet | Existing registry | Historical hosted scenarios; freshness and runtime scope apply | Existing workflows retain their guards; no new execution performed here |
+| Studio-dev | Existing separate preview | Historical hosted scenarios; reset-sensitive | Preview only; no new execution performed here |
+| Localnet | Existing registry | Depends on the user's running instance; browser checked | Existing local guards retained |
+| Clarke | Existing separate consensus identity on shared chain 4221 | On 2026-12-17 actual code, schema, deterministic view and finalized receipt were observed. Upgrade authority, endpoint operator independence and broader lifecycle evidence remain open. | Local signing gate denies execution while the deployment is unqualified |
+| Bradbury Phase 3 | Existing separate consensus identity on shared chain 4221 | On 2026-12-17 actual code, schema, deterministic view and finalized receipt were observed. Upgrade authority, endpoint operator independence and broader lifecycle evidence remain open. | Local signing gate denies execution while the deployment is unqualified |
+| Asimov | Historical registry identity retained | Historical compatibility only | New writes disabled |
+| GenLayer Chain Mainnet | Official chain/token HTML configuration and local information page | Application reader passed live identity, fresh snapshot and exact balance checks on 2026-12-17 against fixed RPC and pinned observed genesis. Independent genesis anchoring remains open. | Deployment, write, transfer, bridge, approval and signing prohibited in this program |
+
+## Maintenance
+
+Update this matrix with dated, scoped evidence when an implementation, setting,
+qualification or deployment changes. Preserve historical source, runtime and
+deployment identities. Do not turn missing evidence into a passing state.
+Sensitive security evidence stays in locally ignored engineering records.
