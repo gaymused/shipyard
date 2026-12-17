@@ -1,3 +1,4 @@
+import { PUBLIC_PRODUCTS } from '@/lib/product-pages'
 export const LANDING = {
   brand: 'SHIPYARD',
   nav: [
@@ -164,6 +165,7 @@ export const LANDING = {
     about:
       'Discover, build, and interact with GenLayer Intelligent Contracts. Review what an action costs and follow its outcome.',
     columns: [
+      { title: 'PRODUCTS', links: PUBLIC_PRODUCTS.map(product => ({ label: product.label, href: product.path })) },
       {
         title: 'RESOURCES',
         links: [

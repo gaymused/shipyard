@@ -12,29 +12,47 @@ export async function rpcRequest(
   url: string,
   method: string,
   params: unknown[] = [],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  headers: Readonly<Record<string, string>> = {}
 ): Promise<unknown> {
   if (!url) throw new Error('This environment has no configured Intelligent Contract RPC.')
-  const response = await fetch(url, {
+  let response: Response
+  try {
+    response = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    redirect: 'error',
+    headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     signal: signal
       ? AbortSignal.any([signal, AbortSignal.timeout(12_000)])
       : AbortSignal.timeout(12_000),
-  })
+    })
+  } catch {
+    throw new RpcError('RPC transport failed. Retry when the endpoint is available.')
+  }
   if (!response.ok)
     throw new RpcError(
       `RPC returned HTTP ${response.status}. Retry when the endpoint is available.`
     )
-  const reader = response.body?.getReader()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  try {
+    reader = response.body?.getReader()
+  } catch {
+    throw new RpcError('RPC response could not be read. Retry when the endpoint is available.')
+  }
   if (!reader) throw new RpcError('RPC returned an empty response.')
   let text = '',
     size = 0
   const decoder = new TextDecoder()
   try {
     while (true) {
-      const { value, done } = await reader.read()
+      let chunk: ReadableStreamReadResult<Uint8Array>
+      try {
+        chunk = await reader.read()
+      } catch {
+        throw new RpcError('RPC response could not be read. Retry when the endpoint is available.')
+      }
+      const { value, done } = chunk
       if (done) break
       size += value.length
       if (size > 1_048_576) throw new RpcError('RPC response exceeded the supported size.')
@@ -44,11 +62,19 @@ export async function rpcRequest(
   } finally {
     await reader.cancel().catch(() => {})
   }
-  const body: unknown = JSON.parse(text)
-  if (!body || typeof body !== 'object') throw new RpcError('RPC returned an invalid envelope.')
-  const envelope = body as { error?: { code?: number; message?: string }; result?: unknown }
-  if (envelope.error)
-    throw new RpcError(envelope.error.message ?? 'RPC request failed.', envelope.error.code)
+  let body: unknown
+  try {
+    body = JSON.parse(text)
+  } catch {
+    throw new RpcError('RPC returned invalid JSON.')
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RpcError('RPC returned an invalid envelope.')
+  const envelope = body as { error?: unknown; result?: unknown }
+  if (envelope.error) {
+    const remoteCode = record(envelope.error).code
+    const code = typeof remoteCode === 'number' && Number.isSafeInteger(remoteCode) ? remoteCode : undefined
+    throw new RpcError('RPC request failed. Retry when the endpoint is available.', code)
+  }
   if (!Object.hasOwn(envelope, 'result'))
     throw new RpcError('RPC response did not contain a result.')
   return envelope.result

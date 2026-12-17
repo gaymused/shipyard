@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PUBLIC_PRODUCTS } from '@/lib/product-pages'
 import BrandMark from '@/components/brand/BrandMark'
 import AppearanceControl from '@/components/ui/AppearanceControl'
 import type { ReactNode } from 'react'
@@ -34,6 +35,7 @@ export default function PublicFrame({ children }: { children: ReactNode }) {
         <p>Shipyard · Applications on GenLayer</p>
         <nav aria-label="Footer">
           <Link href="/">Home</Link>
+          {PUBLIC_PRODUCTS.map(product => <Link key={product.path} href={product.path}>{product.label}</Link>)}
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <a href="https://github.com/gaymused/shipyard" target="_blank" rel="noreferrer">

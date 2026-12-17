@@ -1,13 +1,14 @@
 import { record, rpcRequest } from './rpc'
+import { BLOCKCHAINS } from './networks'
 
 // This is the shared settlement chain, not a Clarke or Bradbury contract node.
 export const ACTIVITY_CHAIN = {
   id: 'genlayer-testnet',
-  chainId: 4221,
+  chainId: BLOCKCHAINS['genlayer-testnet'].chainId,
   name: 'GenLayer testnet L2',
-  rpc: 'https://rpc.testnet-chain.genlayer.com',
-  explorer: 'https://scan.testnet-chain.genlayer.com',
-  genesis: '0x17d89764d4f4f963158fc4c5e8f2cb670c2837740b35f37081c12860c3df97e4',
+  rpc: BLOCKCHAINS['genlayer-testnet'].rpcUrl,
+  explorer: BLOCKCHAINS['genlayer-testnet'].explorerUrl,
+  genesis: BLOCKCHAINS['genlayer-testnet'].genesisHash,
 } as const
 export const ACTIVITY_BLOCKS = 24
 export type ActivityBlock = { number: number; hash: string; parentHash: string; timestamp: number; transactions: number }

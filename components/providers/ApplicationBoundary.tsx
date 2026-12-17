@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
+import { isPublicProductPath } from '@/lib/product-pages'
 
 const ApplicationFrame = dynamic(() => import('./ApplicationFrame'))
 
@@ -17,6 +18,7 @@ export function ApplicationBoundary({
   const pathname = usePathname() ?? '/'
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return children
   const standalone =
+    isPublicProductPath(pathname) ||
     pathname === '/' ||
     pathname === '/blog' ||
     pathname.startsWith('/blog/') ||

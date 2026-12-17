@@ -44,7 +44,11 @@ describe('network readiness', () => {
       'fetch',
       vi.fn(async () => Response.json({ error: { code: -32601, message: 'Method not found' } }))
     )
-    await expect(verifyNetwork('studionet')).rejects.toThrow('Method not found')
+    await expect(verifyNetwork('studionet')).rejects.toMatchObject({
+      message: 'RPC request failed. Retry when the endpoint is available.',
+      code: -32601,
+    })
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
   it('blocks retired targets without contacting an RPC', async () => {
     responses()

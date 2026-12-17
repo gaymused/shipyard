@@ -1,0 +1,67 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { formatUnits, isAddress } from 'viem'
+import { Badge, Button, Field, Notice } from '@/components/ui/Foundation'
+import type { getPublicNetworkCatalog } from '@/lib/genlayer/networks'
+
+class ReadFailure extends Error {}
+
+type Catalog = ReturnType<typeof getPublicNetworkCatalog>
+type Observation = { blockchainId: string; chainId: number; blockNumber: string; blockHash: string; checkedAt: string; expiresAt: string; balanceBaseUnits?: string; address?: string; independentlyVerified: false; executionEnabled: false }
+
+export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
+  const [selected, select] = useState<string>(catalog.blockchains[0].id)
+  const [address, setAddress] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<Observation | null>(null)
+  const request = useRef<AbortController | null>(null)
+  const chain = catalog.blockchains.find(item => item.id === selected)!
+  useEffect(() => () => request.current?.abort(), [])
+  function clear() {
+    request.current?.abort()
+    setBusy(false)
+    setResult(null)
+    setError('')
+  }
+  async function check() {
+    clear()
+    const account = address.trim()
+    if (account && !isAddress(account)) { setError('Enter a valid EVM address or leave it blank for connectivity only.'); return }
+    const controller = new AbortController()
+    request.current = controller
+    setBusy(true)
+    try {
+      const query = new URLSearchParams({ blockchain: selected })
+      if (account) query.set('address', account)
+      const response = await fetch(`/api/networks/read?${query}`, { signal: controller.signal, cache: 'no-store' })
+      const body = await response.json()
+      if (!response.ok) throw new ReadFailure(response.status === 429 ? 'Read quota reached. Retry later.' : 'Read service is unavailable. No balance or connectivity result was established.')
+      const checked = Date.parse(body.checkedAt), expires = Date.parse(body.expiresAt), now = Date.now()
+      if (body.executionEnabled !== false || body.independentlyVerified !== false || !/^0x[0-9a-f]{64}$/i.test(body.blockHash) || expires <= now || checked > now + 5000 || expires <= checked || expires - checked > 30000 || body.blockchainId !== selected || body.chainId !== chain.chainId || body.status !== 'observed' || !/^\d+$/.test(body.blockNumber) || !Number.isFinite(Date.parse(body.checkedAt)) || !Number.isFinite(Date.parse(body.expiresAt)) ||
+        (account && (body.address?.toLowerCase() !== account.toLowerCase() || !/^\d+$/.test(body.balanceBaseUnits)))) throw new ReadFailure('Read evidence did not match this request.')
+      if (!controller.signal.aborted) setResult(body)
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(cause instanceof ReadFailure ? cause.message : 'Read service is unavailable.')
+    } finally { if (!controller.signal.aborted) setBusy(false) }
+  }
+  return <div className="sy-stack">
+    <Notice title="Read observations only">This product prepares no transactions, approvals, transfers, or signatures. A reachable blockchain RPC does not establish Intelligent Contract availability. Mainnet identity still needs independent verification.</Notice>
+    <section className="sy-panel sy-stack" aria-labelledby="blockchain-heading">
+      <h2 id="blockchain-heading">Blockchains and balances</h2>
+      <div className="sy-field"><label htmlFor="read-blockchain">Blockchain</label><select id="read-blockchain" value={selected} onChange={event => { clear(); select(event.target.value) }}>{catalog.blockchains.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+      <Badge>{chain.environment} / execution disabled</Badge>
+      <dl><dt>Wallet chain ID</dt><dd>{chain.chainId}</dd><dt>Native asset</dt><dd>{chain.nativeCurrency.symbol} / {chain.nativeCurrency.decimals} decimals</dd><dt>Expected genesis hash</dt><dd className="sy-break">{chain.genesisHash}</dd><dt>Genesis provenance</dt><dd>{chain.genesisProvenance}</dd><dt>Configuration evidence date</dt><dd>{chain.evidenceDate}</dd></dl>
+      <p>{chain.limitations}</p>
+      <div className="sy-inline-actions"><a className="sy-text-link" href={chain.source} target="_blank" rel="noreferrer">Official reference</a><a className="sy-text-link" href={chain.explorerUrl} target="_blank" rel="noreferrer">Blockchain explorer</a></div>
+      <Field label="Public account address (optional)" value={address} onChange={event => { clear(); setAddress(event.target.value) }} placeholder="0x..." maxLength={42} hint="Sent to Shipyard and the configured blockchain RPC for this lookup. No wallet connection is needed." />
+      <Button disabled={busy} onClick={check}>{busy ? 'Checking...' : 'Check connectivity and balance'}</Button>
+      <div aria-live="polite" aria-busy={busy}>
+        {error && <Notice title="Read unavailable" error>{error}</Notice>}
+        {result && <div className="sy-stack"><h3>Last requested observation</h3><p>Block {result.blockNumber}. Observed {result.checkedAt}. Freshness window ends {result.expiresAt}. This is a snapshot, not a live subscription or an independent node comparison.</p>{result.balanceBaseUnits !== undefined && <p className="sy-break">Balance for {result.address}: {formatUnits(BigInt(result.balanceBaseUnits), chain.nativeCurrency.decimals)} {chain.nativeCurrency.symbol} ({result.balanceBaseUnits} base units).</p>}</div>}
+      </div>
+    </section>
+    <section aria-labelledby="deployment-heading" className="sy-stack"><h2 id="deployment-heading">Consensus deployments</h2><p>Clarke and Bradbury use the same testnet blockchain and account balance. Their consensus managers and contract state are separate. These entries do not qualify new product execution.</p>{catalog.deployments.map(item => <article key={item.id} className="sy-panel"><h3>{item.name}</h3><Badge>{item.status}</Badge><p>{item.description}</p><dl><dt>Wallet chain ID</dt><dd>{item.chainId}</dd><dt>Deployment identity</dt><dd className="sy-break">{item.deploymentId}</dd>{item.addressManager && <><dt>AddressManager</dt><dd className="sy-break">{item.addressManager}</dd></>}<dt>Intelligent Contract reads</dt><dd>{item.intelligentContractReads}</dd><dt>Product execution</dt><dd>Disabled</dd></dl>{item.resetsExpected && <p>Resets are expected. Previously observed state may disappear.</p>}</article>)}</section>
+  </div>
+}

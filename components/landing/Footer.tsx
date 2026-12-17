@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PUBLIC_PRODUCTS } from '@/lib/product-pages'
 import Logo from '@/components/layout/Logo'
 
 export default function Footer() {
@@ -13,6 +14,7 @@ export default function Footer() {
 
         {/* Links */}
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-neutral-500">
+          {PUBLIC_PRODUCTS.map(product => <Link key={product.path} href={product.path}>{product.label}</Link>)}
           <Link href="/blog" className="transition-colors hover:text-neutral-300">
             Blog
           </Link>

@@ -20,6 +20,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
   'studio-dev': {
     id: 'studio-dev', name: 'Studio development preview', sdkPreset: 'studioDevnet', chainId: 61997,
     rpcUrl: 'https://studio-dev.genlayer.com/api', chainRpcUrl: 'https://studio-dev.genlayer.com/api',
+    explorerUrl: 'https://explorer-studio-dev.genlayer.com',
     status: 'preview', isLive: true, writeEnabled: true, deploymentId: 'studio-dev:consensus-v0.6',
     resetsExpected: true, faucetUrl: 'https://studio-dev.genlayer.com',
     description: 'Release preview with separate state. Resets and availability changes are expected.',
@@ -59,6 +60,56 @@ export const NETWORKS: Record<NetworkId, Network> = {
 }
 
 export const DEFAULT_NETWORK: NetworkId = 'studionet'
+
+// Blockchain reads are independent of SDK deployment/signing presets.
+export const BLOCKCHAINS = {
+  'genlayer-testnet': {
+    id: 'genlayer-testnet', name: 'GenLayer testnet chain', environment: 'testnet',
+    chainId: 4221, rpcUrl: chainRpcUrl, explorerUrl,
+    nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 }, genesisHash,
+    genesisProvenance: 'official-and-observed', source: 'https://docs.genlayer.com/developers/networks',
+  },
+  'genlayer-mainnet': {
+    id: 'genlayer-mainnet', name: 'GenLayer Chain mainnet', environment: 'mainnet',
+    chainId: 42424242, rpcUrl: 'https://rpc.chain.genlayer.com', explorerUrl: 'https://scan.chain.genlayer.com',
+    nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 },
+    genesisHash: '0xbd18399bbf15d4021ed40eabc6ef5ff00ee4dd94e0543fd5b653cfc659817b68',
+    genesisProvenance: 'observed-awaiting-independent-verification', source: 'https://docs.genlayer.com/gen-token',
+  },
+} as const
+export type BlockchainId = keyof typeof BLOCKCHAINS
+export const isBlockchainId = (value: unknown): value is BlockchainId =>
+  typeof value === 'string' && Object.hasOwn(BLOCKCHAINS, value)
+
+/** Explicit projection. Configuration URLs and SDK internals never cross this boundary. */
+export function getPublicNetworkCatalog() {
+  return {
+    blockchains: Object.values(BLOCKCHAINS).map(({ rpcUrl: _rpc, ...chain }) => ({
+      ...chain, information: 'verified' as const, blockchainReads: 'unverified' as const,
+      executionEnabled: false, evidenceDate: '2026-12-16',
+      limitations: chain.environment === 'mainnet'
+        ? 'Read observations only. Independent genesis verification is pending. All execution is prohibited.'
+        : 'Read observations do not qualify Intelligent Contract execution.',
+    })),
+    deployments: getAllNetworks().map(network => ({
+      id: network.id, name: network.name, chainId: network.chainId,
+      blockchainId: network.chainId === 4221 ? 'genlayer-testnet' : network.id,
+      deploymentId: network.deploymentId, addressManager: network.addressManager,
+      status: network.status, resetsExpected: network.resetsExpected,
+      description: network.description, explorerUrl: network.explorerUrl,
+      // Legacy availability is not qualification for the new product.
+      intelligentContractReads: 'unverified' as const, executionEnabled: false,
+    })),
+  }
+}
+
+export function getPublicLegacyNetworks() {
+  return getAllNetworks().map(({ rpcUrl: _rpc, ...network }) => ({
+    ...network,
+    // Preserve public hosted endpoints; never serialize configured node URLs.
+    rpcUrl: network.addressManager ? '' : NETWORKS[network.id].rpcUrl,
+  }))
+}
 export const isNetworkId = (value: unknown): value is NetworkId => typeof value === 'string' && Object.hasOwn(NETWORKS, value)
 export const getNetwork = (id: NetworkId): Network => NETWORKS[id]
 export const getAllNetworks = (): Network[] => Object.values(NETWORKS)
