@@ -33,6 +33,14 @@ funding. A running compatible local service and its configured durable quota
 service are prerequisites. This example is not live operational qualification.
 
 `networks()` returns validated, explicitly selected catalog fields.
+`products()` reads the existing external faucet directory and product capability
+projection from `/api/products`. It makes no faucet claims or third-party API
+calls. Provider restrictions and eligibility remain applicable, including any
+prohibition on automated faucet use. No qualified route adapters are configured,
+so `routes` is empty. A new executable route needs a versioned protocol and
+independent SDK review; a server assertion alone cannot enable this client.
+`requireExecution(capability)` always raises the stable `UNAVAILABLE` error for
+known execution operations. Unknown capability names raise `INPUT`.
 `readBlockchain(blockchain, address?)` requires a blockchain on every call;
 there is no default network, fallback or hidden wallet switching. Responses are
 observations with checked/expiry dates, not proofs of consensus or finality.
@@ -50,7 +58,7 @@ the URL. Browser applications need appropriate server CORS. Custom fetch must
 honor abort, credential and redirect options. Responses are limited to 256 KiB;
 the configured timeout is 1 through 30000 ms, default 15000 ms.
 
-Errors use `ShipyardError` codes CONFIGURATION, INPUT, TRANSPORT, HTTP and RESPONSE.
+Errors use `ShipyardError` codes CONFIGURATION, INPUT, TRANSPORT, HTTP, RESPONSE and UNAVAILABLE.
 HTTP errors retain status, while upstream bodies and transport text are omitted.
 Input, output identities and atomic values are checked at runtime. Unknown fields
 are discarded. Never use this client to infer a trusted transaction authorization.
@@ -60,3 +68,20 @@ of scope until their backing contracts and services are qualified. They are not
 fake methods that report success. Breaking protocol changes require versioned
 validators, tests and migration notes. Production publication, package contents,
 provenance, compatibility and independent review remain separate release gates.
+
+Run the built CLI with an explicit service origin and blockchain:
+
+```sh
+node packages/sdk/examples/network-read.mjs http://localhost:3000 genlayer-testnet
+```
+
+An optional third argument is a public wallet address for a balance read. The
+command prints only the validated observation on success and a safe error code
+on failure. It never requests a wallet or discovers credentials.
+
+`npm run --prefix packages/sdk verify:artifact` builds, packs offline, installs
+the local tarball in an isolated temporary consumer with scripts disabled, checks
+the exact allowed package files and exercises the installed CLI against synthetic
+loopback responses. This verifies package exports and runnable behavior, not live
+network readiness. The temporary artifact is retained for inspection. Nothing is
+published and no package-registry network request is needed.

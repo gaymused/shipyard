@@ -27,7 +27,7 @@ const client = createShipyardClient({baseUrl:'https://service.example', fetch: a
   return new Response(JSON.stringify({blockchainId:'genlayer-testnet',chainId:4221,blockNumber:'1',blockHash:'0x'+'a'.repeat(64),checkedAt:new Date(now).toISOString(),expiresAt:new Date(now+30000).toISOString(),status:'observed',genesisProvenance:'official-and-observed',independentlyVerified:false,executionEnabled:false,nativeCurrency:{name:'GEN',symbol:'GEN',decimals:18}}));
 }});
 assert.equal((await client.readBlockchain('genlayer-testnet')).chainId,4221);
-assert.deepEqual(Object.keys(client).sort(),['networks','readBlockchain']);
+assert.deepEqual(Object.keys(client).sort(),['networks','products','readBlockchain']);
 `)
 execFileSync(process.execPath, [join(temporary, 'consumer.mjs')], { cwd: temporary, stdio: 'pipe' })
 

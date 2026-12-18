@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createShipyardClient } from '../packages/sdk/src/index'
+import { createShipyardClient, requireExecution } from '../packages/sdk/src/index'
+import { getProductCatalog } from '@/lib/products/catalog'
+import { GET, OPTIONS } from '@/app/api/products/route'
 import { getPublicNetworkCatalog } from '@/lib/genlayer/networks'
 
 const account = '0x1111111111111111111111111111111111111111'
@@ -13,6 +15,26 @@ const client = (value: unknown) => createShipyardClient({ baseUrl: 'https://ship
   fetch: vi.fn(async () => Response.json(value)) as typeof fetch })
 
 describe('unpublished read-only SDK', () => {
+  it('projects the authoritative external directory and explicit unavailable execution', async () => {
+    const projected = getProductCatalog()
+    const response = GET()
+    expect(response.status).toBe(200)
+    expect(response.headers.get('access-control-allow-origin')).toBe('*')
+    expect(OPTIONS().status).toBe(204)
+    expect(await response.json()).toEqual(projected)
+    const result = await client(projected).products()
+    expect(result.faucets).toHaveLength(projected.faucets.length)
+    expect(result.routes).toEqual([])
+    for (const operation of ['managedClaims', 'bridgeExecution', 'crossChainExecution', 'interoperabilityExecution', 'guardianExecution'] as const)
+      expect(() => requireExecution(operation)).toThrow(expect.objectContaining({ code: 'UNAVAILABLE' }))
+    expect(() => requireExecution('arbitrary' as never)).toThrow(expect.objectContaining({ code: 'INPUT' }))
+  })
+  it('rejects fabricated route qualification, managed faucets and credentialed links', async () => {
+    const projected = getProductCatalog()
+    await expect(client({ ...projected, routes: [{ id: 'fabricated' }] }).products()).rejects.toMatchObject({ code: 'RESPONSE' })
+    await expect(client({ ...projected, faucets: [{ ...projected.faucets[0], mode: 'managed' }] }).products()).rejects.toMatchObject({ code: 'RESPONSE' })
+    await expect(client({ ...projected, faucets: [{ ...projected.faucets[0], url: 'https://user:password@example.com' }] }).products()).rejects.toMatchObject({ code: 'RESPONSE' })
+  })
   it('validates the actual catalog projection and excludes unknown response fields', async () => {
     const sdk = client({ sdkVersion: '2.2.0', catalog: getPublicNetworkCatalog(), secret: 'discard' })
     const result = await sdk.networks()

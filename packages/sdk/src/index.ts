@@ -1,5 +1,5 @@
 export type BlockchainId = 'genlayer-testnet' | 'genlayer-mainnet'
-export type SdkErrorCode = 'CONFIGURATION' | 'INPUT' | 'TRANSPORT' | 'HTTP' | 'RESPONSE'
+export type SdkErrorCode = 'CONFIGURATION' | 'INPUT' | 'TRANSPORT' | 'HTTP' | 'RESPONSE' | 'UNAVAILABLE'
 export class ShipyardError extends Error {
   constructor(readonly code: SdkErrorCode, message: string, readonly status?: number) {
     super(message)
@@ -51,6 +51,20 @@ export interface BlockchainObservation {
   nativeCurrency: BlockchainInformation['nativeCurrency']
 }
 type Obj = Record<string, unknown>
+export type ExecutionCapability = 'managedClaims' | 'bridgeExecution' | 'crossChainExecution' | 'interoperabilityExecution' | 'guardianExecution'
+export interface ProductCatalog {
+  schemaVersion: 1
+  executionEnabled: false
+  faucets: Array<{ id: string; blockchainId: string; name: string; network: string; asset: string; mode: 'external'; enabled: boolean; url: string; source: string; verifiedAt: string; eligibility: string; claimAmount: string | null; cooldown: string | null }>
+  routes: Array<{ id: string; providerId: string; sourceBlockchain: string; destinationBlockchain: string }>
+  capabilities: { faucetDirectory: 'implemented' } & Record<ExecutionCapability, 'unavailable'>
+}
+const executionCapabilities = ['managedClaims', 'bridgeExecution', 'crossChainExecution', 'interoperabilityExecution', 'guardianExecution'] as const
+/** Unsupported operations fail locally before transport or wallet access. */
+export function requireExecution(capability: ExecutionCapability): never {
+  if (!executionCapabilities.includes(capability)) throw new ShipyardError('INPUT', 'Unknown execution capability.')
+  throw new ShipyardError('UNAVAILABLE', 'This execution capability is unavailable in this SDK.')
+}
 const address = /^0x[0-9a-f]{40}$/i
 const hash = /^0x[0-9a-f]{64}$/i
 const quantity = /^(?:0|[1-9]\d{0,77})$/
@@ -74,6 +88,33 @@ function currency(value: unknown): BlockchainInformation['nativeCurrency'] {
 }
 function disabled(value: Obj) {
   if (value.executionEnabled !== false) throw invalid()
+}
+function safeLink(value: unknown): string {
+  try {
+    const url = new URL(text(value))
+    if (url.protocol !== 'https:' || url.username || url.password) throw invalid()
+    return url.href
+  } catch { throw invalid() }
+}
+function parseProducts(value: unknown): ProductCatalog {
+  const data = obj(value), capabilities = obj(data.capabilities)
+  disabled(data)
+  if (data.schemaVersion !== 1 || !Array.isArray(data.faucets) || data.faucets.length > 100 ||
+    !Array.isArray(data.routes) || data.routes.length !== 0 || capabilities.faucetDirectory !== 'implemented' ||
+    executionCapabilities.some(key => capabilities[key] !== 'unavailable')) throw invalid()
+  const seen = new Set<string>()
+  const faucets = data.faucets.map(value => {
+    const p = obj(value), id = text(p.id)
+    if (seen.has(id) || p.mode !== 'external' || typeof p.enabled !== 'boolean' || !Number.isFinite(Date.parse(text(p.verifiedAt)))) throw invalid()
+    seen.add(id)
+    return { id, blockchainId: text(p.blockchainId), name: text(p.name), network: text(p.network), asset: text(p.asset),
+      mode: 'external' as const, enabled: p.enabled, url: safeLink(p.url), source: safeLink(p.source),
+      verifiedAt: text(p.verifiedAt), eligibility: text(p.eligibility),
+      claimAmount: p.claimAmount === null ? null : text(p.claimAmount), cooldown: p.cooldown === null ? null : text(p.cooldown) }
+  })
+  return { schemaVersion: 1, executionEnabled: false, faucets, routes: [], capabilities: {
+    faucetDirectory: 'implemented', managedClaims: 'unavailable', bridgeExecution: 'unavailable',
+    crossChainExecution: 'unavailable', interoperabilityExecution: 'unavailable', guardianExecution: 'unavailable' } }
 }
 function parseCatalog(value: unknown): NetworkCatalog {
   const data = obj(value), catalog = obj(data.catalog)
@@ -163,6 +204,10 @@ export function createShipyardClient(options: { baseUrl: string; fetch?: typeof 
     }
   }
   return {
+    async products(): Promise<ProductCatalog> {
+      try { return parseProducts(await get('/api/products')) }
+      catch (error) { if (error instanceof ShipyardError) throw error; throw invalid() }
+    },
     async networks(): Promise<NetworkCatalog> {
       try { return parseCatalog(await get('/api/networks')) }
       catch (error) { if (error instanceof ShipyardError) throw error; throw invalid() }
