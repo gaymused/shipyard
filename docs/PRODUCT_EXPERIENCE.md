@@ -13,7 +13,7 @@ scoped supplementary styles. Existing Foundation controls receive overrides
 only within that root. Do not change application tokens to style these pages.
 
 The system uses a black canvas, neutral hairline borders, white primary actions
-and a shared pink accent for selected states. Desktop hero headings use Inter
+and a shared blue accent for selected states. Desktop hero headings use Inter
 at 48 pixels and weight 600. Section headings use 32 pixels. Icons use a
 consistent line weight. Original layered illustrations depict each product's
 data and controls, with separate labels for demonstrations.

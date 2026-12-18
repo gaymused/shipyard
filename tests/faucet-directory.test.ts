@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FAUCET_PROVIDERS } from '@/lib/faucets/providers'
+import { filterFaucets, groupFaucets } from '@/lib/faucets/directory'
 
 describe('source-verified external faucet directory', () => {
   it('covers the eight requested testing environments with unique providers', () => {
@@ -24,5 +25,32 @@ describe('source-verified external faucet directory', () => {
     expect(FAUCET_PROVIDERS.filter(provider => provider.blockchainId === 'genlayer-testnet')).toHaveLength(1)
     expect(FAUCET_PROVIDERS.find(provider => provider.id === 'studionet-studio')?.claimAmount).toBeNull()
     expect(FAUCET_PROVIDERS.find(provider => provider.id === 'solana-foundation')?.eligibility).toContain('prohibits AI agents')
+  })
+})
+
+const all = { network: 'all', asset: 'all', search: '' }
+
+describe('faucet provider presentation', () => {
+  it('combines the Coinbase portal listing without dropping either network record', () => {
+    const visible = filterFaucets(FAUCET_PROVIDERS, all)
+    const groups = groupFaucets(visible)
+    const coinbase = groups.find(group => group[0].id === 'cdp-base-sepolia')
+    expect(groups).toHaveLength(7)
+    expect(groups.flat()).toEqual(visible)
+    expect(coinbase?.map(item => item.blockchainId)).toEqual(['base-sepolia', 'ethereum-sepolia'])
+  })
+
+  it.each(['base-sepolia', 'ethereum-sepolia'])('preserves %s network filtering', network => {
+    const groups = groupFaucets(filterFaucets(FAUCET_PROVIDERS, { ...all, network }))
+    expect(groups).toHaveLength(1)
+    expect(groups[0]).toHaveLength(1)
+    expect(groups[0][0].blockchainId).toBe(network)
+  })
+
+  it('keeps differing offers separate and excludes disabled records', () => {
+    const providers = FAUCET_PROVIDERS.filter(item => item.id.startsWith('cdp-'))
+    expect(groupFaucets([providers[0], { ...providers[1], claimAmount: 'Different amount' }])).toHaveLength(2)
+    expect(filterFaucets([{ ...providers[0], enabled: false }], all)).toEqual([])
+    expect(groupFaucets(filterFaucets(FAUCET_PROVIDERS, { ...all, search: 'coinbase', asset: 'Test ETH' }))).toHaveLength(1)
   })
 })
