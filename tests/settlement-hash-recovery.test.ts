@@ -2,6 +2,8 @@ import { expect, it, vi } from 'vitest'
 import { encodeAbiParameters, encodeEventTopics, parseAbi } from 'viem'
 import { chains, createClient } from 'genlayer-js'
 import { trackTransaction } from '@/lib/genlayer/transactions'
+import { deploymentFingerprint } from '@/lib/genlayer/chains'
+import { NETWORKS } from '@/lib/genlayer/networks'
 import type { GenLayerClient } from '@/lib/genlayer/client'
 import type { TransactionRecord } from '@/lib/genlayer/transaction-store'
 
@@ -25,14 +27,16 @@ function fixture(networkId: 'testnet-clarke' | 'testnet-bradbury' = 'testnet-cla
   const client = { ...createClient({ chain }), getTransaction: vi.fn(async () => ({ sender: account,
     hash: txId, statusName: 'FINALIZED', txExecutionResultName: 'FINISHED_WITH_RETURN',
     lifecycle: { state: 'finalized', outcome: 'accepted' } })) } as unknown as GenLayerClient
-  return { initial, log, receipt, block, client }
+  const verified = { networkId, deploymentId: NETWORKS[networkId].deploymentId, deploymentFingerprint: deploymentFingerprint(chain),
+    chainId: 4221, checkedAt: 1, feesEnabled: true }
+  return { initial, log, receipt, block, client, verified }
 }
 it.each(['testnet-clarke', 'testnet-bradbury'] as const)('resolves a canonical original settlement receipt for %s', async (id) => {
   const f = fixture(id)
   f.initial.successful = true
   const persist = vi.fn()
   const result = await trackTransaction(f.initial, {}, {
-    verify: vi.fn(), reader: async () => f.client, persist, now: () => 1,
+    verify: vi.fn(async () => f.verified), reader: async () => f.client, persist, now: () => 1,
     settlementRpc: async (_url, method) => method === 'eth_getTransactionReceipt' ? f.receipt : f.block,
   }, 0)
   expect(result.hash).toBe(txId)
@@ -58,7 +62,7 @@ it('preserves original unresolved hash for forged identity, invalid status, wron
     if (defect === 'wrong-consensus') f.log.address = `0x${'5'.repeat(40)}`
     let blocks = 0
     const result = await trackTransaction(f.initial, {}, {
-      verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+      verify: vi.fn(async () => f.verified), reader: async () => f.client, persist: vi.fn(), now: () => 1,
       settlementRpc: async (_url, method, params) => method === 'eth_getTransactionReceipt' ? f.receipt :
         defect === 'reorg' && params?.[0] !== 'finalized' && ++blocks > 1 ? { ...f.block, hash: txId } : f.block,
     }, 0)
@@ -74,7 +78,7 @@ it('records a revert only after validating the original hash, submitter and cano
     f.receipt.status = '0x0'
     if (forged) f.receipt.transactionHash = txId
     const result = await trackTransaction(f.initial, {}, {
-      verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+      verify: vi.fn(async () => f.verified), reader: async () => f.client, persist: vi.fn(), now: () => 1,
       settlementRpc: async (_url, method) => method === 'eth_getTransactionReceipt' ? f.receipt : f.block,
     }, 0)
     expect(result.phase).toBe(forged ? 'unresolved' : 'failed')
@@ -89,7 +93,7 @@ it('accepts paired creation events only when they agree on the exact transaction
       data: encodeAbiParameters([{ type: 'uint256' }], [1n]),
     })
     const result = await trackTransaction(f.initial, {}, {
-      verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+      verify: vi.fn(async () => f.verified), reader: async () => f.client, persist: vi.fn(), now: () => 1,
       settlementRpc: async (_url, method) => method === 'eth_getTransactionReceipt' ? f.receipt : f.block,
     }, 0)
     expect(result.hash).toBe(pairedId === txId ? txId : settlement)
@@ -101,7 +105,7 @@ it('retains pre-final settlement success and revert as unresolved', async () => 
       const f = fixture()
       f.receipt.status = status
       const result = await trackTransaction(f.initial, {}, {
-        verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+        verify: vi.fn(async () => f.verified), reader: async () => f.client, persist: vi.fn(), now: () => 1,
         settlementRpc: async (_url, method, params) => method === 'eth_getTransactionReceipt' ? f.receipt :
           params?.[0] === 'finalized' ? finalized : f.block,
       }, 0)
@@ -113,7 +117,7 @@ it('retains pre-final settlement success and revert as unresolved', async () => 
 it('keeps the original identity if persistence of the upgraded record fails', async () => {
   const f = fixture()
   const result = await trackTransaction(f.initial, {}, {
-    verify: vi.fn(), reader: async () => f.client, now: () => 1,
+    verify: vi.fn(async () => f.verified), reader: async () => f.client, now: () => 1,
     persist: item => { if (item.hashKind === 'genlayer') throw new Error('unavailable storage') },
     settlementRpc: async (_url, method) => method === 'eth_getTransactionReceipt' ? f.receipt : f.block,
   }, 0)
@@ -126,9 +130,21 @@ it.each(['testnet-clarke', 'testnet-bradbury'] as const)('retains the original %
   const f = fixture(id)
   const other = fixture(id === 'testnet-clarke' ? 'testnet-bradbury' : 'testnet-clarke')
   const result = await trackTransaction(f.initial, {}, {
-    verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+    verify: vi.fn(async () => f.verified), reader: async () => f.client, persist: vi.fn(), now: () => 1,
     settlementRpc: async () => other.receipt,
   }, 0)
   expect(result).toMatchObject({ networkId: id, hash: settlement, phase: 'unresolved' })
   expect(f.client.getTransaction).not.toHaveBeenCalled()
+})
+
+it.each(['testnet-clarke', 'testnet-bradbury'] as const)('denies sibling %s receipt readers before querying a hash', async (id) => {
+  const current = fixture(id), foreign = fixture(id === 'testnet-clarke' ? 'testnet-bradbury' : 'testnet-clarke')
+  const settlementRpc = vi.fn()
+  const result = await trackTransaction(current.initial, {}, {
+    verify: vi.fn(async () => current.verified), reader: async () => foreign.client,
+    persist: vi.fn(), settlementRpc
+  }, 0)
+  expect(result).toMatchObject({ networkId: id, hash: settlement, phase: 'unresolved' })
+  expect(settlementRpc).not.toHaveBeenCalled()
+  expect(foreign.client.getTransaction).not.toHaveBeenCalled()
 })

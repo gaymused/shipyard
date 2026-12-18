@@ -2,6 +2,8 @@ import type { FeeEstimateOptions, TransactionFeeEstimate } from 'genlayer-js/typ
 import { record } from './rpc'
 import { keccak256, toHex } from 'viem'
 import { qualificationDecision, type QualificationEvidence, type QualificationIdentity } from './qualification'
+import type { NetworkId } from '@/types'
+import { NETWORKS } from './networks'
 
 export type FeePosture = 'low' | 'standard' | 'high'
 export const APPEAL_ROUNDS: Record<FeePosture, bigint> = { low: 1n, standard: 3n, high: 5n }
@@ -22,6 +24,16 @@ export interface FeeProfile {
   /** Metadata supplied by a file is a claim, never trusted qualification. */
   chainId?: number
   observationScope?: string
+}
+
+export function assertFeeProfileDeployment(profile: FeeProfile, networkId: NetworkId): void {
+  const network = NETWORKS[networkId]
+  if (profile.network && profile.network !== networkId)
+    throw new Error('This profile declares a different deployment.')
+  if (network.addressManager && !profile.network)
+    throw new Error('This shared-chain profile must name the selected deployment.')
+  if (profile.chainId !== undefined && profile.chainId !== network.chainId)
+    throw new Error('This profile declares a different chain.')
 }
 
 export function feeAllocationDigest(value: FeeProfileEntry): string {

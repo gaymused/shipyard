@@ -6,8 +6,9 @@ vi.mock('@/lib/genlayer/rpc', async (original) => ({
   ...(await original<typeof import('@/lib/genlayer/rpc')>()),
   rpcRequest: async () => ({ hash: state.genesis })
 }))
-vi.mock('@/lib/genlayer/capabilities', () => ({
-  verifyNetwork: async () => ({ deploymentFingerprint: 'verified-deployment' })
+vi.mock('@/lib/genlayer/capabilities', async (original) => ({
+  ...(await original<typeof import('@/lib/genlayer/capabilities')>()),
+  verifyNetwork: async () => ({ networkId: 'studionet', deploymentId: 'studionet:consensus-v0.6', chainId: 61999, deploymentFingerprint: 'verified-deployment' })
 }))
 import {
   environmentIdentity,

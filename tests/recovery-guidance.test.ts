@@ -10,7 +10,7 @@ const target = {
 }
 const observation = () => ({
   status: 'observed' as const,
-  environment: { identity: target.environmentId },
+  environment: { identity: target.environmentId, consensus_fingerprint: 'fixture-fingerprint' },
   evidence: { tx_id: target.hash, sender: target.sender, address: target.address, phase: 'decided' }
 })
 function dependencies() {
@@ -39,6 +39,8 @@ describe('fresh receipt recovery evidence', () => {
     expect(deps.capabilities.mock.calls[0][0]).toEqual({
       hash: target.hash,
       networkId: target.network,
+      deploymentId: 'studionet:consensus-v0.6',
+      deploymentFingerprint: 'fixture-fingerprint',
       account: target.sender,
       phase: 'decided'
     })

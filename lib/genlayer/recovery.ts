@@ -1,4 +1,4 @@
-import { createTopUpFeesDistribution } from 'genlayer-js'
+import { createFeesDistribution, createTopUpFeesDistribution } from 'genlayer-js'
 import {
   concat,
   encodeFunctionData,
@@ -15,7 +15,8 @@ import {
   checkedHash,
   checkedAddress
 } from './client'
-import { verifyNetwork } from './capabilities'
+import { assertDeploymentClient, assertSelectedDeployment, verifyNetwork } from './capabilities'
+import { readEnvironmentIdentity } from './environment'
 import {
   createFeeQuote,
   assertWallet,
@@ -30,6 +31,8 @@ import { rpcRequest, record } from './rpc'
 import { readWithDeadline } from './deadline'
 import { assertExecutionNetwork, isNetworkId, NETWORKS } from './networks'
 import { transactionsStatusNumberToName } from 'genlayer-js/types'
+
+type RecoveryConsensus = Awaited<ReturnType<typeof createSignerClientWithProvider>>['chain']['consensusMainContract']
 
 export interface RecoveryCapabilities {
   cancel: boolean
@@ -65,8 +68,17 @@ export async function refreshRecoveryReceipts(
       continue
     }
     try {
+      const network = NETWORKS[transaction.networkId]
+      const verified = await verifyNetwork(transaction.networkId)
+      assertSelectedDeployment(transaction.networkId, verified)
+      if (transaction.deploymentId !== verified.deploymentId ||
+          (transaction.deploymentFingerprint && transaction.deploymentFingerprint !== verified.deploymentFingerprint))
+        throw new Error('Recovery deployment identity changed.')
+      const reader = await createReadClient(transaction.networkId)
+      assertDeploymentClient(transaction.networkId, verified, reader.chain)
+      const endpoint = network.addressManager ? network.chainRpcUrl : network.rpcUrl
       const receipt = record(
-        await request(NETWORKS[transaction.networkId].rpcUrl, 'eth_getTransactionReceipt', [
+        await request(endpoint, 'eth_getTransactionReceipt', [
           recovery.hash
         ])
       )
@@ -75,10 +87,30 @@ export async function refreshRecoveryReceipts(
         receipt.transactionHash.toLowerCase() !== recovery.hash.toLowerCase() ||
         typeof receipt.from !== 'string' ||
         receipt.from.toLowerCase() !== transaction.account.toLowerCase() ||
-        !['0x0', '0x1'].includes(String(receipt.status))
+        typeof receipt.to !== 'string' || receipt.to.toLowerCase() !== reader.chain.consensusMainContract?.address.toLowerCase() ||
+        (receipt.status !== '0x0' && receipt.status !== '0x1')
       ) {
         recoveryHashes.push({ ...recovery, status: 'submitted' as const })
         continue
+      }
+      if (network.addressManager) {
+        const quantity = (value: unknown): value is string => typeof value === 'string' && /^0x(?:0|[1-9a-f][0-9a-f]{0,63})$/i.test(value)
+        if (!quantity(receipt.blockNumber) || !quantity(receipt.transactionIndex) ||
+            typeof receipt.blockHash !== 'string' || !/^0x[0-9a-f]{64}$/i.test(receipt.blockHash))
+          throw new Error('Recovery receipt inclusion is unavailable.')
+        const block = record(await request(endpoint, 'eth_getBlockByNumber', [receipt.blockNumber, false]))
+        const final = record(await request(endpoint, 'eth_getBlockByNumber', ['finalized', false]))
+        const index = BigInt(receipt.transactionIndex)
+        if (block.hash !== receipt.blockHash || block.number !== receipt.blockNumber ||
+            !Array.isArray(block.transactions) || index >= BigInt(block.transactions.length) ||
+            block.transactions[Number(index)] !== recovery.hash || !quantity(final.number) ||
+            typeof final.hash !== 'string' || !/^0x[0-9a-f]{64}$/i.test(final.hash) || /^0x0+$/i.test(final.hash) ||
+            BigInt(final.number) < BigInt(receipt.blockNumber) ||
+            (final.number === receipt.blockNumber && final.hash !== receipt.blockHash))
+          throw new Error('Recovery receipt inclusion is unresolved.')
+        const again = record(await request(endpoint, 'eth_getBlockByNumber', [receipt.blockNumber, false]))
+        if (again.hash !== block.hash || again.number !== block.number)
+          throw new Error('Recovery receipt changed during verification.')
       }
       recoveryHashes.push({
         ...recovery,
@@ -110,7 +142,7 @@ function topUpData(networkId: TransactionRecord['networkId'], hash: string, esti
   })
 }
 export async function recoveryCapabilities(
-  transaction: Pick<TransactionRecord, 'hash' | 'networkId' | 'account' | 'hashKind' | 'phase'>
+  transaction: Pick<TransactionRecord, 'hash' | 'networkId' | 'account' | 'hashKind' | 'phase' | 'deploymentId' | 'deploymentFingerprint'>
 ): Promise<RecoveryCapabilities> {
   if (
     !isNetworkId(transaction.networkId) ||
@@ -120,7 +152,12 @@ export async function recoveryCapabilities(
   )
     return { cancel: false }
   const capability = await verifyNetwork(transaction.networkId)
+  assertSelectedDeployment(transaction.networkId, capability)
+  if (transaction.deploymentId !== capability.deploymentId ||
+      (transaction.deploymentFingerprint && transaction.deploymentFingerprint !== capability.deploymentFingerprint))
+    throw new Error('The recorded recovery deployment changed.')
   const client = await createReadClient(transaction.networkId)
+  assertDeploymentClient(transaction.networkId, capability, client.chain)
   const current = await client.getTransaction({ hash: checkedHash(transaction.hash) })
   const sender = current.sender ?? current.from_address
   if (!sender || sender.toLowerCase() !== transaction.account.toLowerCase())
@@ -185,18 +222,32 @@ export async function recoveryCapabilities(
 }
 
 export async function recoverTransaction(
-  transaction: TransactionRecord,
+  submittedRecord: TransactionRecord,
   action: 'cancel' | 'appeal' | 'top-up',
   provider: WalletProvider,
   reviewQuote: ReviewQuote,
   signal?: AbortSignal
 ): Promise<TransactionRecord> {
+  const transaction = { ...submittedRecord }
   assertExecutionNetwork(transaction.networkId)
+  if (transaction.deploymentId !== NETWORKS[transaction.networkId].deploymentId)
+    throw new Error('The recorded recovery deployment does not match the selected environment.')
   let current = transaction
   await withWalletLock(async () => {
     signal?.throwIfAborted()
-    const originalDeployment = (await verifyNetwork(transaction.networkId, signal))
-      .deploymentFingerprint
+    const originalDeployment = await verifyNetwork(transaction.networkId, signal)
+    assertSelectedDeployment(transaction.networkId, originalDeployment)
+    if (transaction.deploymentFingerprint &&
+      transaction.deploymentFingerprint !== originalDeployment.deploymentFingerprint)
+      throw new Error('The recorded consensus deployment changed. Keep the original hash for recovery.')
+    const originalEnvironment = await readEnvironmentIdentity(transaction.networkId, originalDeployment, signal)
+    const assertCurrentDeployment = async () => {
+      const verified = await verifyNetwork(transaction.networkId, signal)
+      assertSelectedDeployment(transaction.networkId, verified, originalDeployment)
+      if ((await readEnvironmentIdentity(transaction.networkId, verified, signal)) !== originalEnvironment)
+        throw new Error('The environment changed or reset. Check recovery actions again.')
+      signal?.throwIfAborted()
+    }
     await prepareWallet(provider, transaction.networkId, transaction.account)
     let capabilities = await recoveryCapabilities(transaction)
     if (action === 'cancel') {
@@ -205,6 +256,7 @@ export async function recoverTransaction(
       const messageHash = keccak256(
         concat([stringToBytes('cancel_transaction'), toBytes(transaction.hash)])
       )
+      await assertCurrentDeployment()
       await assertWallet(provider, transaction.networkId, transaction.account)
       signal?.throwIfAborted()
       const signature: unknown = await provider.request({
@@ -213,15 +265,16 @@ export async function recoverTransaction(
       })
       if (typeof signature !== 'string')
         throw new Error('The wallet returned an invalid cancellation signature.')
+      await assertCurrentDeployment()
       // Match the SDK cancellation protocol while using the selected connector,
       // rather than the SDK helper's global window.ethereum fallback.
       await rpcRequest(NETWORKS[transaction.networkId].rpcUrl, 'sim_cancelTransaction', [
         transaction.hash,
         signature
-      ])
+      ], signal)
       return
     }
-    const estimate = capabilities.topUp
+    const estimate = capabilities.topUp && structuredClone(capabilities.topUp)
     if (action === 'top-up' && !estimate)
       throw new Error('Top-up is not currently permitted by the live transaction simulation.')
     if (
@@ -266,14 +319,17 @@ export async function recoverTransaction(
             recovery: 'appeal' as const,
             decisionId: quotedDecision
           }
-    const decision = await reviewQuote(quote)
+    const decision = await reviewQuote(structuredClone({
+      ...quote,
+      deploymentId: originalDeployment.deploymentId,
+      deploymentFingerprint: originalDeployment.deploymentFingerprint
+    }))
     if (decision.action !== 'approve')
       throw new Error('Recovery review cancelled. No recovery transaction was submitted.')
     if (Date.now() > quote.expiresAt)
       throw new Error('The recovery quote expired. Check available actions again.')
     capabilities = await recoveryCapabilities(transaction)
-    if ((await verifyNetwork(transaction.networkId)).deploymentFingerprint !== originalDeployment)
-      throw new Error('The consensus deployment changed. Check recovery actions again.')
+    await assertCurrentDeployment()
     if (
       action === 'appeal' &&
       (capabilities.decisionId !== quotedDecision || capabilities.appealCharge !== quotedCharge)
@@ -299,30 +355,47 @@ export async function recoverTransaction(
         ) !== JSON.stringify(quote.distribution))
     )
       throw new Error('The top-up quote changed. Review a new quote.')
+    let signerConsensus: RecoveryConsensus
     const observed: WalletProvider = {
       ...provider,
       request: async (request) => {
         if (request.method !== 'eth_sendTransaction') return provider.request(request)
         signal?.throwIfAborted()
+        await assertCurrentDeployment()
         await assertWallet(provider, transaction.networkId, transaction.account)
+        signal?.throwIfAborted()
         if (Date.now() > quote.expiresAt)
           throw new Error('The recovery quote expired before signing.')
+        const submitted = record(Array.isArray(request.params) ? request.params[0] : null)
+        if (!signerConsensus || typeof submitted.to !== 'string' ||
+          submitted.to.toLowerCase() !== signerConsensus.address.toLowerCase() ||
+          typeof submitted.from !== 'string' || submitted.from.toLowerCase() !== transaction.account.toLowerCase())
+          throw new Error('The recovery transaction does not match the reviewed consensus target or account.')
+        const value = submitted.value ?? '0x0'
+        if (typeof value !== 'string' || !/^0x[0-9a-f]{1,64}$/i.test(value) || BigInt(value) !== BigInt(quote.deposit))
+          throw new Error('The recovery transaction does not match the reviewed deposit.')
         if (action === 'appeal') {
-          const submitted = record(Array.isArray(request.params) ? request.params[0] : null)
           if (typeof submitted.data !== 'string')
             throw new Error('The appeal transaction has no calldata.')
-          const consensus = getSdkChain(transaction.networkId).consensusMainContract
-          if (!consensus) throw new Error('No appeal ABI is configured.')
           const decoded = decodeFunctionData({
-            abi: consensus.abi,
+            abi: signerConsensus.abi,
             data: submitted.data as `0x${string}`
           })
           if (
             decoded.functionName !== 'topUpAndSubmitAppeal' ||
+            String(decoded.args?.[0]).toLowerCase() !== transaction.hash.toLowerCase() ||
             String(decoded.args?.[1]) !== quotedDecision
           )
             throw new Error('The appeal no longer targets the reviewed decision.')
-        }
+          const expected = encodeFunctionData({
+            abi: signerConsensus.abi, functionName: 'topUpAndSubmitAppeal',
+            args: [checkedHash(transaction.hash), quotedDecision as `0x${string}`, createFeesDistribution({})]
+          })
+          if (submitted.data.toLowerCase() !== expected.toLowerCase())
+            throw new Error('The appeal fee allocation changed after review.')
+        } else if (typeof submitted.data !== 'string' ||
+          submitted.data.toLowerCase() !== topUpData(transaction.networkId, transaction.hash, estimate!).toLowerCase())
+          throw new Error('The top-up transaction does not match the reviewed transaction and fee distribution.')
         const hash: unknown = await provider.request(request)
         if (typeof hash === 'string') {
           current = {
@@ -343,6 +416,9 @@ export async function recoverTransaction(
       transaction.account,
       observed
     )
+    assertDeploymentClient(transaction.networkId, originalDeployment, signer.chain)
+    signerConsensus = signer.chain.consensusMainContract
+    if (!signerConsensus) throw new Error('No recovery consensus contract is configured.')
     try {
       if (action === 'appeal')
         await signer.appealTransaction({ txId: checkedHash(transaction.hash), value: quotedCharge })

@@ -44,6 +44,10 @@ export default function BridgeExperience() {
 
   function inspect() {
     try {
+      if (source === destination) {
+        setReview('Choose different source and destination networks to inspect a bridge transfer.')
+        return
+      }
       const units = atomicAmount(amount, '18')
       const routes = QUALIFIED_EXECUTION_ROUTES.filter(route =>
         route.source.chainId === Number(source) && route.destination.chainId === Number(destination))
@@ -58,7 +62,7 @@ export default function BridgeExperience() {
       <span><Route size={17} strokeWidth={1.5} aria-hidden="true" /> Transfer workbench</span>
       <small>Offline preview</small>
     </div>
-    <div className="px-bridge-workbench-body">
+    <form className="px-bridge-workbench-body" onSubmit={event => { event.preventDefault(); inspect() }}>
       <div className="px-bridge-leg">
         <NetworkPicker id="bridge-source" label="From" value={source} onChange={value => { setSource(value); setReview('') }} />
         <div className="px-bridge-amount">
@@ -72,11 +76,11 @@ export default function BridgeExperience() {
         <div className="px-bridge-estimate"><span>Destination amount</span><strong>Unavailable</strong></div>
       </div>
       <dl className="px-bridge-review"><dt>Provider</dt><dd>Unavailable</dd><dt>Fee estimate</dt><dd>No quote</dd><dt>Token mapping</dt><dd>Unqualified</dd></dl>
-      <button className="px-button" type="button" onClick={inspect}>Inspect transfer <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></button>
-      <button className="px-disabled-transfer" disabled>Transfer unavailable</button>
+      <button className="px-button" type="submit">Inspect transfer <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></button>
+      <button className="px-disabled-transfer" type="button" disabled>Transfer unavailable</button>
       <p className="px-note">Interface demonstration. No wallet, quote request or transaction.</p>
       <p role="status" className="px-review-result">{review}</p>
-    </div>
+    </form>
   </div>
 }
 

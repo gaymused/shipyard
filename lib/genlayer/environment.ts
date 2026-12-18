@@ -1,7 +1,7 @@
 import { sha256, toHex } from 'viem'
 import type { NetworkId } from '@/types'
 import { NETWORKS } from './networks'
-import { verifyNetwork, type NetworkCapabilities } from './capabilities'
+import { assertSelectedDeployment, verifyNetwork, type NetworkCapabilities } from './capabilities'
 import { record, rpcRequest } from './rpc'
 
 /** Identical identity framing is used by receipt records and interactive actions. */
@@ -17,10 +17,12 @@ export async function readEnvironmentIdentity(
   signal?: AbortSignal
 ): Promise<string> {
   const verified = capabilities ?? (await verifyNetwork(network, signal))
+  assertSelectedDeployment(network, verified)
   const genesis = record(
     await rpcRequest(NETWORKS[network].rpcUrl, 'eth_getBlockByNumber', ['0x0', false], signal)
   )
-  if (typeof genesis.hash !== 'string')
+  if (typeof genesis.hash !== 'string' ||
+      (NETWORKS[network].genesisHash && genesis.hash !== NETWORKS[network].genesisHash))
     throw new Error('The current environment identity is unavailable.')
   return environmentIdentity(network, verified.deploymentFingerprint, genesis.hash)
 }

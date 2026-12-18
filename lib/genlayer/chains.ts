@@ -101,7 +101,7 @@ export async function resolveSdkChain(
   return resolved
 }
 
-export function deploymentFingerprint(chain: ResolvedChain): string {
+export function deploymentFingerprint(chain: Pick<ResolvedChain, keyof typeof registryKeys>): string {
   return Object.keys(registryKeys)
     .map((key) => chain[key as keyof typeof registryKeys]?.address.toLowerCase() ?? '')
     .join(':')

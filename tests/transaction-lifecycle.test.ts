@@ -20,6 +20,8 @@ import type { GenLayerClient } from '@/lib/genlayer/client'
 import { asWalletProvider, type WalletProvider } from '@/lib/genlayer/provider'
 import { readCachedSource } from '@/lib/genlayer/source-cache'
 import { NETWORKS } from '@/lib/genlayer/networks'
+import { deploymentFingerprint, getSdkChain } from '@/lib/genlayer/chains'
+import { assertFeeProfileDeployment } from '@/lib/genlayer/fees'
 
 const hash = `0x${'1'.repeat(64)}` as const
 const account = `0x${'2'.repeat(40)}` as const
@@ -126,16 +128,18 @@ it.each([
   const f = fixture()
   const network = NETWORKS[networkId]
   const original = network.writeEnabled
+  f.client.chain = getSdkChain(networkId)
   const sdkHash = `0x${'8'.repeat(64)}` as const
   vi.mocked(f.provider.request).mockImplementation(async ({ method }) =>
     method === 'eth_chainId' ? '0x107d' : method === 'eth_accounts' ? [account] : hash)
   vi.mocked(f.deps.verify).mockResolvedValue({ networkId, deploymentId: network.deploymentId,
-    deploymentFingerprint: 'local-test', checkedAt: 1000, chainId: 4221, feesEnabled: true })
+    deploymentFingerprint: deploymentFingerprint(getSdkChain(networkId)), checkedAt: 1000, chainId: 4221, feesEnabled: true })
   const settlementRpc = vi.fn(async () => null)
   f.deps.settlementRpc = settlementRpc
   vi.mocked(f.deps.signer).mockImplementation(async (_network, _account, provider) => {
     f.client.deployContract.mockImplementation(async () => {
-      if (captured) await asWalletProvider(provider).request({ method: 'eth_sendTransaction', params: [{}] })
+      if (captured) await asWalletProvider(provider).request({ method: 'eth_sendTransaction',
+        params: [{ to: f.client.chain.consensusMainContract!.address }] })
       return sdkHash
     })
     return f.client
@@ -168,6 +172,62 @@ it.each(['testnet-clarke', 'testnet-bradbury'] as const)(
     expect(f.deps.verify).not.toHaveBeenCalled()
     expect(f.provider.request).not.toHaveBeenCalled()
     expect(f.review).not.toHaveBeenCalled()
+  }
+)
+
+it.each(['testnet-clarke', 'testnet-bradbury'] as const)(
+  'rejects sibling %s evidence at fee, preparation, approval and wallet handoff',
+  async (networkId) => {
+    const sibling: typeof networkId = networkId === 'testnet-clarke' ? 'testnet-bradbury' : 'testnet-clarke'
+    const selectedChain = getSdkChain(networkId), siblingChain = getSdkChain(sibling)
+    const observation = {
+      networkId, deploymentId: NETWORKS[networkId].deploymentId,
+      chainId: 4221, checkedAt: 1000, feesEnabled: true, deploymentFingerprint: deploymentFingerprint(selectedChain)
+    }
+    const other: Awaited<ReturnType<TransactionDependencies['verify']>> = { ...observation, networkId: sibling, deploymentId: NETWORKS[sibling].deploymentId,
+      deploymentFingerprint: deploymentFingerprint(siblingChain) }
+    expect(() => assertFeeProfileDeployment({ version: 1, network: sibling, chainId: 4221, methods: {} }, networkId))
+      .toThrow('different deployment')
+    expect(() => assertFeeProfileDeployment({ version: 1, chainId: 4221, methods: {} }, networkId))
+      .toThrow('must name')
+    expect(() => assertFeeProfileDeployment({ version: 1, network: networkId, chainId: 4221, methods: {} }, networkId))
+      .not.toThrow()
+    const setting = NETWORKS[networkId]
+    expect(setting.writeEnabled).toBe(false)
+    setting.writeEnabled = true // Exercise the internal sequence against a synthetic connector only.
+    try {
+      for (const stage of ['initial', 'client', 'approval', 'wallet-evidence', 'wallet-target'] as const) {
+        const f = fixture()
+        f.client.chain = stage === 'client' ? siblingChain : selectedChain
+        let observations = 0
+        vi.mocked(f.deps.verify).mockImplementation(async () => {
+          observations++
+          return stage === 'initial' || (stage === 'approval' && observations === 2) ||
+            (stage === 'wallet-evidence' && observations === 3) ? other : observation
+        })
+        vi.mocked(f.provider.request).mockImplementation(async ({ method }) =>
+          method === 'eth_chainId' ? '0x107d' : method === 'eth_accounts' ? [account] : hash)
+        vi.mocked(f.deps.signer).mockImplementation(async (_network, _account, provider) => {
+          f.client.deployContract.mockImplementation(async () => {
+            const target = stage === 'wallet-target' ? siblingChain : selectedChain
+            await asWalletProvider(provider).request({ method: 'eth_sendTransaction',
+              params: [{ to: target.consensusMainContract!.address }] })
+            return hash
+          })
+          return f.client
+        })
+        await expect(executeTransaction({ ...intent, networkId }, { provider: f.provider, reviewQuote: f.review }, f.deps))
+          .rejects.toThrow(/consensus deployment/)
+        expect(f.provider.request).not.toHaveBeenCalledWith(expect.objectContaining({ method: 'eth_sendTransaction' }))
+        expect(f.persisted).toHaveLength(0)
+        if (stage === 'initial' || stage === 'client') expect(f.review).not.toHaveBeenCalled()
+        else expect(f.review).toHaveBeenCalledWith(expect.objectContaining({
+          networkId, deploymentId: observation.deploymentId, deploymentFingerprint: observation.deploymentFingerprint
+        }))
+      }
+    } finally {
+      setting.writeEnabled = false
+    }
   }
 )
 
@@ -370,7 +430,7 @@ describe('transaction submission and outcomes', () => {
       .mockResolvedValue({ ...verified, deploymentFingerprint: 'changed' })
     await expect(
       executeTransaction(intent, { provider: f.provider, reviewQuote: f.review }, f.deps)
-    ).rejects.toThrow('consensus deployment changed')
+    ).rejects.toThrow('consensus deployment does not match')
     expect(f.client.deployContract).not.toHaveBeenCalled()
   })
   it('requires a valid deployment address before declaring completion', async () => {

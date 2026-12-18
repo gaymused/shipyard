@@ -2,6 +2,7 @@ import 'server-only'
 import { inspectWrite } from './write-evidence'
 import { recoveryCapabilities } from '@/lib/genlayer/recovery'
 import { readEnvironmentIdentity } from '@/lib/genlayer/environment'
+import { NETWORKS } from '@/lib/genlayer/networks'
 import type { NetworkId } from '@/types'
 
 type Target = {
@@ -53,6 +54,8 @@ export async function inspectRecoveryGuidance(
     const available = await dependencies.capabilities({
       hash: target.hash as `0x${string}`,
       networkId: target.network,
+      deploymentId: NETWORKS[target.network].deploymentId,
+      deploymentFingerprint: current.environment.consensus_fingerprint,
       account: target.sender,
       phase: current.evidence.phase
     })

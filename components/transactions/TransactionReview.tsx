@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatEther } from 'viem'
 import { NETWORKS } from '@/lib/genlayer/networks'
-import { parseFeeProfile, type FeePosture, type FeeProfileEntry } from '@/lib/genlayer/fees'
+import { assertFeeProfileDeployment, parseFeeProfile, type FeePosture, type FeeProfileEntry } from '@/lib/genlayer/fees'
 import type { FeeQuote, ReviewDecision } from '@/lib/genlayer/transactions'
 
 export default function TransactionReview({
@@ -28,10 +28,7 @@ export default function TransactionReview({
     try {
       if (file.size > 65_536) throw new Error('Fee profiles must be smaller than 64 KiB.')
       const parsed = parseFeeProfile(await file.text())
-      if (parsed.network && parsed.network !== quote.networkId)
-        throw new Error('This profile declares a different network.')
-      if (parsed.chainId && parsed.chainId !== NETWORKS[quote.networkId].chainId)
-        throw new Error('This profile declares a different chain.')
+      assertFeeProfileDeployment(parsed, quote.networkId)
       if (parsed.sourceHash && parsed.sourceHash !== quote.sourceHash)
         throw new Error('This profile does not match the current contract source.')
       const selected = quote.kind === 'deploy' ? parsed.deploy : parsed.methods[quote.method ?? '']
@@ -58,6 +55,7 @@ export default function TransactionReview({
         {NETWORKS[quote.networkId].name}:{' '}
         {quote.kind === 'deploy' ? 'Deploy contract' : quote.method}
       </p>
+      {quote.deploymentId && <p className="break-all">Consensus deployment: {quote.deploymentId}</p>}
       {quote.account && <p className="break-all">Signing account: {quote.account}</p>}
       {quote.target && <p className="break-all">Contract: {quote.target}</p>}
       {quote.sourceHash && (

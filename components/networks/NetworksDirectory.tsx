@@ -60,7 +60,7 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
       <figcaption><span>Shared GenLayer testnet ledger</span><strong>Chain 4221</strong></figcaption>
     </figure><p>Connectivity is an observation. It never grants permission to sign.</p></div><div className="px-read-console">
     <Notice title="Read observations only">This product prepares no transactions, approvals, transfers, or signatures. A reachable blockchain RPC does not establish Intelligent Contract availability. Independent Mainnet genesis corroboration remains pending.</Notice>
-    <section className="sy-panel sy-stack" aria-labelledby="blockchain-heading">
+    <form className="sy-panel sy-stack" aria-labelledby="blockchain-heading" onSubmit={event => { event.preventDefault(); if (!busy) void check() }}>
       <h2 id="blockchain-heading">Blockchains and balances</h2>
       <div className="sy-field"><label htmlFor="read-blockchain">Blockchain</label><select id="read-blockchain" value={selected} onChange={event => { clear(); select(event.target.value) }}>{catalog.blockchains.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
       <Badge>{chain.environment} / execution disabled</Badge>
@@ -78,12 +78,12 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
         <pre className="sy-code-sample">{JSON.stringify(chain.walletMetadata, null, 2)}</pre>
       </details>}
       <Field label="Public account address (optional)" value={address} onChange={event => { clear(); setAddress(event.target.value) }} placeholder="0x..." maxLength={42} hint="Sent to Shipyard and the configured blockchain RPC for this lookup. No wallet connection is needed." />
-      <Button disabled={busy} onClick={check}>{busy ? 'Checking...' : 'Check connectivity and balance'}</Button>
+      <Button type="submit" disabled={busy}>{busy ? 'Checking...' : 'Check connectivity and balance'}</Button>
       <div aria-live="polite" aria-busy={busy}>
         {error && <Notice title="Read unavailable" error>{error}</Notice>}
         {result && <div className="sy-stack"><h3>Last requested observation</h3><p>Block {result.blockNumber}. Observed {result.checkedAt}. Freshness window ends {result.expiresAt}. This is a snapshot, not a live subscription or an independent node comparison.</p>{result.balanceBaseUnits !== undefined && <p className="sy-break">Balance for {result.address}: {formatUnits(BigInt(result.balanceBaseUnits), chain.nativeCurrency.decimals)} {chain.nativeCurrency.symbol} ({result.balanceBaseUnits} base units).</p>}</div>}
       </div>
-    </section>
-    </div></div><section aria-labelledby="deployment-heading" className="px-deployments"><h2 id="deployment-heading">Consensus deployments</h2><p>Clarke and Bradbury use the same testnet blockchain and account balance. Their consensus managers and contract state are separate. These entries do not qualify new product execution.</p>{deployments.map(item => <article key={item.id} className="px-deployment-entry"><h3>{item.name}</h3><Badge>{item.status}</Badge><p>{item.description}</p><dl><dt>Wallet chain ID</dt><dd>{item.chainId}</dd><dt>Deployment identity</dt><dd className="sy-break">{item.deploymentId}</dd>{item.addressManager && <><dt>AddressManager</dt><dd className="sy-break">{item.addressManager}</dd></>}<dt>Intelligent Contract reads</dt><dd>{item.intelligentContractReads}</dd><dt>Product execution</dt><dd>Disabled</dd></dl>{item.resetsExpected && <p>Resets are expected. Previously observed state may disappear.</p>}</article>)}</section>
+    </form>
+    </div></div><section aria-labelledby="deployment-heading" className="px-deployments"><h2 id="deployment-heading">Consensus deployments</h2><p>Clarke and Bradbury use the same testnet blockchain and account balance. Their consensus managers and contract state are separate. These entries do not qualify new product execution.</p>{deployments.length === 0 && <p role="status">No consensus deployments match these filters.</p>}{deployments.map(item => <article key={item.id} className="px-deployment-entry"><h3>{item.name}</h3><Badge>{item.status}</Badge><p>{item.description}</p><dl><dt>Wallet chain ID</dt><dd>{item.chainId}</dd><dt>Deployment identity</dt><dd className="sy-break">{item.deploymentId}</dd>{item.addressManager && <><dt>AddressManager</dt><dd className="sy-break">{item.addressManager}</dd></>}<dt>Intelligent Contract reads</dt><dd>{item.intelligentContractReads}</dd><dt>Product execution</dt><dd>Disabled</dd></dl>{item.resetsExpected && <p>Resets are expected. Previously observed state may disappear.</p>}</article>)}</section>
   </div>
 }

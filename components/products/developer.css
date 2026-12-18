@@ -117,3 +117,15 @@
 }
 .px-product .dev-matrix-wrap ~ .px-button,
 .px-product .dev-contract > .px-button { margin-top: 20px; }
+
+@media (max-width: 767px) {
+  .px-product .dev-matrix { border-collapse: separate; border-spacing: 0; }
+  .px-product .dev-matrix tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    min-width: 122px;
+    max-width: 156px;
+    background: var(--px-bg);
+    border-inline-end: 1px solid var(--px-line);
+  }
+}

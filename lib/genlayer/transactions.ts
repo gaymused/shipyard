@@ -14,7 +14,7 @@ import {
   checkedHash,
   type GenLayerClient
 } from './client'
-import { verifyNetwork, type NetworkCapabilities } from './capabilities'
+import { assertDeploymentClient, assertSelectedDeployment, verifyNetwork, type NetworkCapabilities } from './capabilities'
 import { readEnvironmentIdentity } from './environment'
 import { asWalletProvider, withWalletLock, type WalletProvider } from './provider'
 import {
@@ -41,6 +41,8 @@ import type { NetworkId } from '@/types'
 
 export interface FeeQuote extends StoredFeeQuote {
   networkId: NetworkId
+  deploymentId?: string
+  deploymentFingerprint?: string
   kind: 'deploy' | 'write'
   method?: string
   account?: string
@@ -323,7 +325,9 @@ export async function trackTransaction(
   attempts = 40
 ): Promise<TransactionRecord> {
   const deps = { ...dependencies, ...overrides }
-  let current = initial
+  let current = structuredClone(initial)
+  if (current.deploymentId && current.deploymentId !== NETWORKS[current.networkId].deploymentId)
+    return { ...current, phase: 'unresolved', successful: false, error: 'The recorded consensus deployment does not match the selected environment.' }
   if (
     isTerminalTransaction(current) &&
     (!current.successful || current.consensusOutcome === 'accepted')
@@ -331,11 +335,13 @@ export async function trackTransaction(
     return current
   try {
     const verified = await deps.verify(current.networkId, options.signal)
+    assertSelectedDeployment(current.networkId, verified)
+    if ((current.deploymentId && current.deploymentId !== verified.deploymentId) ||
+        (current.deploymentFingerprint && current.deploymentFingerprint !== verified.deploymentFingerprint))
+      throw new Error('The recorded consensus deployment changed. Keep the original hash for recovery.')
     const client = await deps.reader(current.networkId)
+    assertDeploymentClient(current.networkId, verified, client.chain)
     if (current.hashKind === 'settlement') {
-      if (current.deploymentId && (current.deploymentId !== NETWORKS[current.networkId].deploymentId ||
-          (verified && verified.deploymentId !== current.deploymentId)))
-        throw new Error('The recorded consensus deployment changed. Keep the original hash for recovery.')
       const settlementRpc = deps.settlementRpc ?? rpcRequest
       const settlementCall = (method: string, params: unknown[]) => settlementRpc(
         NETWORKS[current.networkId].chainRpcUrl, method, params, options.signal
@@ -615,6 +621,8 @@ export async function executeTransaction(
   const provider = asWalletProvider(options.provider)
   const submitted = await withWalletLock(async () => {
     let capabilities = await deps.verify(intent.networkId, options.signal)
+    assertSelectedDeployment(intent.networkId, capabilities)
+    const initialDeployment = { ...capabilities }
     const assertEnvironment = async () => {
       if (
         intent.expectedEnvironmentId &&
@@ -629,7 +637,6 @@ export async function executeTransaction(
         )
     }
     await assertEnvironment()
-    const originalDeployment = capabilities.deploymentFingerprint
     await prepareWallet(provider, intent.networkId, intent.account)
     let acceptedQuote: FeeQuote | undefined
     let captured: TransactionRecord | undefined
@@ -640,8 +647,20 @@ export async function executeTransaction(
         options.signal?.throwIfAborted()
         if (!acceptedQuote || deps.now() > acceptedQuote.expiresAt)
           throw new Error('The fee quote expired before wallet submission. Review a new quote.')
-        await assertWallet(provider, intent.networkId, intent.account)
+        capabilities = await deps.verify(intent.networkId, options.signal)
+        assertSelectedDeployment(intent.networkId, capabilities, initialDeployment)
+        assertDeploymentClient(intent.networkId, capabilities, client.chain)
+        if (NETWORKS[intent.networkId].addressManager) {
+          const transaction = record(Array.isArray(request.params) ? request.params[0] : undefined)
+          const target = client.chain.consensusMainContract?.address
+          if (!target || typeof transaction.to !== 'string' || transaction.to.toLowerCase() !== target.toLowerCase())
+            throw new Error('The wallet request targets a different consensus deployment.')
+        }
         await assertEnvironment()
+        await assertWallet(provider, intent.networkId, intent.account)
+        options.signal?.throwIfAborted()
+        if (deps.now() > acceptedQuote.expiresAt)
+          throw new Error('The fee quote expired before wallet submission. Review a new quote.')
         let result: unknown
         try {
           result = await provider.request(request)
@@ -665,6 +684,7 @@ export async function executeTransaction(
               settlementHash: hash,
               networkId: intent.networkId,
               deploymentId: NETWORKS[intent.networkId].deploymentId,
+              deploymentFingerprint: initialDeployment.deploymentFingerprint,
               account: intent.account.toLowerCase(),
               kind: intent.kind,
               contractName: intent.contractName,
@@ -691,6 +711,7 @@ export async function executeTransaction(
       }
     }
     const client = await deps.signer(intent.networkId, intent.account, observedProvider)
+    assertDeploymentClient(intent.networkId, initialDeployment, client.chain)
     if (intent.kind === 'write') {
       const schema = await client.getContractSchema(checkedAddress(intent.address!))
       if (!Object.hasOwn(schema.methods, intent.method!) || schema.methods[intent.method!].readonly)
@@ -713,10 +734,12 @@ export async function executeTransaction(
           : await client.getContractCodeBytes(checkedAddress(intent.address!))
       const quote = {
         ...createFeeQuote(intent, estimated, posture, Boolean(profile), deps.now()),
+        deploymentId: initialDeployment.deploymentId,
+        deploymentFingerprint: initialDeployment.deploymentFingerprint,
         profile,
         sourceHash: sourceCode ? keccak256(toHex(sourceCode)) : undefined
       }
-      const decision = await options.reviewQuote(quote)
+      const decision = await options.reviewQuote(structuredClone(quote))
       if (decision.action === 'cancel')
         throw new Error('Transaction review cancelled. Nothing was submitted.')
       if (decision.action === 'revise') {
@@ -725,11 +748,9 @@ export async function executeTransaction(
         continue
       }
       capabilities = await deps.verify(intent.networkId, options.signal)
+      assertSelectedDeployment(intent.networkId, capabilities, initialDeployment)
+      assertDeploymentClient(intent.networkId, capabilities, client.chain)
       await assertEnvironment()
-      if (capabilities.deploymentFingerprint !== originalDeployment)
-        throw new Error(
-          'The consensus deployment changed during review. Start a new review against its updated identity.'
-        )
       const live = await estimate(client, capabilities, profile, posture)
       if (deps.now() > quote.expiresAt || !quoteMatches(estimated, live)) continue
       await assertWallet(provider, intent.networkId, intent.account)
@@ -793,6 +814,7 @@ export async function executeTransaction(
           settlementHash: captured?.settlementHash,
           networkId: intent.networkId,
           deploymentId: NETWORKS[intent.networkId].deploymentId,
+          deploymentFingerprint: initialDeployment.deploymentFingerprint,
           account: intent.account.toLowerCase(),
           kind: intent.kind,
           contractName: intent.contractName,

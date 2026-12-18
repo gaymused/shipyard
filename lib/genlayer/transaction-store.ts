@@ -25,6 +25,7 @@ export interface TransactionRecord {
   settlementHash?: `0x${string}`
   networkId: NetworkId
   deploymentId: string
+  deploymentFingerprint?: string
   account: string
   kind: 'deploy' | 'write'
   contractName?: string
@@ -73,6 +74,9 @@ export function validTransactionRecord(value: unknown): value is TransactionReco
     item.version === 1 &&
     item.id === transactionKey(network, item.hash, item.hashKind) &&
     item.deploymentId === NETWORKS[network].deploymentId &&
+    (item.deploymentFingerprint === undefined ||
+      (typeof item.deploymentFingerprint === 'string' && item.deploymentFingerprint.length > 0 &&
+        item.deploymentFingerprint.length <= 512)) &&
     typeof item.account === 'string' &&
     /^0x[0-9a-f]{40}$/i.test(item.account) &&
     typeof item.createdAt === 'number' &&

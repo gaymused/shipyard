@@ -26,6 +26,31 @@ export interface NetworkCapabilities {
   sync?: unknown
 }
 
+export function assertSelectedDeployment(
+  networkId: NetworkId,
+  evidence: NetworkCapabilities,
+  previous?: NetworkCapabilities
+): void {
+  const selected = NETWORKS[networkId]
+  if (!evidence || evidence.networkId !== networkId || evidence.chainId !== selected.chainId ||
+      evidence.deploymentId !== selected.deploymentId || !evidence.deploymentFingerprint ||
+      (previous && evidence.deploymentFingerprint !== previous.deploymentFingerprint)) {
+    throw new Error('The consensus deployment does not match the selected environment. Review again.')
+  }
+}
+
+export function assertDeploymentClient(
+  networkId: NetworkId,
+  evidence: NetworkCapabilities,
+  chain: Parameters<typeof deploymentFingerprint>[0] & { id: number }
+): void {
+  assertSelectedDeployment(networkId, evidence)
+  if (chain.id !== evidence.chainId || (NETWORKS[networkId].addressManager &&
+      deploymentFingerprint(chain) !== evidence.deploymentFingerprint)) {
+    throw new Error('The client does not match the selected consensus deployment.')
+  }
+}
+
 export async function verifyNetwork(
   networkId: NetworkId,
   signal?: AbortSignal
