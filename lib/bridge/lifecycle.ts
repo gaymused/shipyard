@@ -57,14 +57,16 @@ export function beginBridgeLifecycle(intent: BridgeIntent): BridgeLifecycle {
   if (!fields.every(key => typeof intent[key] === 'string' && intent[key].length > 0 && intent[key].length <= 256) ||
       !address(intent.account) || !address(intent.recipient) || !address(intent.sourceContract) || !quantity(intent.amount) || !quantity(intent.minimumOutput))
     throw Error('Invalid bridge intent.')
-  chain(intent.sourceChain); chain(intent.destinationChain)
+  if (chain(intent.sourceChain) === chain(intent.destinationChain))
+    throw Error('Bridge transfers require different chains.')
   return { intent: structuredClone(intent), stage: 'draft', observedAt: 0, quoteExpiresAt: null, settlement: null }
 }
 function sameReference(state: BridgeLifecycle, identity: SettlementIdentity) {
   const i = state.intent
   if (identity.routeId !== i.routeId || identity.routeVersion !== i.routeVersion || identity.providerId !== i.providerId ||
       identity.sourceChain !== i.sourceChain || identity.destinationChain !== i.destinationChain ||
-      !/^0x[0-9a-f]{64}$/i.test(identity.sourceTransaction) || !/^0x[0-9a-f]{64}$/i.test(identity.messageId))
+      !/^0x[0-9a-f]{64}$/i.test(identity.sourceTransaction) || !/^0x[0-9a-f]{64}$/i.test(identity.messageId) ||
+      /^0x0{64}$/i.test(identity.sourceTransaction) || /^0x0{64}$/i.test(identity.messageId))
     throw Error('Foreign bridge reference.')
   if (state.settlement && settlementReplayKey(state.settlement.identity) !== settlementReplayKey(identity))
     throw Error('Original bridge reference changed.')

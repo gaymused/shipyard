@@ -2,7 +2,7 @@ import 'server-only'
 import { canRequestRouteQuote, evaluateTransaction, type EmergencyPolicy } from '@/lib/guardian/policy'
 import { orchestrateRoutes, type AdapterProposal, type RouteRequest, type VerifiedAdapter } from '@/lib/interoperability/orchestrate'
 import { settlementRecovery } from '@/lib/settlement/journal'
-import type { SettlementIdentity, SettlementState } from '@/lib/settlement/monitor'
+import { settlementReplayKey, type SettlementIdentity, type SettlementState } from '@/lib/settlement/monitor'
 
 /** Server-side unsigned integration contract. No configured adapter, wallet,
  * broadcast, approval, route registry or execution authority is supplied here. */
@@ -40,16 +40,20 @@ export function bridgeAdapter(input: {
   }
   async function getStatus(identity: SettlementIdentity) {
     const expected = reference(identity)
-    const state = await input.readSettlement(expected)
-    if (JSON.stringify(state.identity) !== JSON.stringify(expected)) throw Error('Settlement identity changed.')
-    return structuredClone(state)
+    const key = settlementReplayKey(expected)
+    const state = structuredClone(await input.readSettlement(expected))
+    if (settlementReplayKey(state.identity) !== key) throw Error('Settlement identity changed.')
+    return state
   }
   return {
     async supports(request: RouteRequest): Promise<boolean> {
       try {
         if (configuration() !== initialConfiguration) return false
-        const route = input.adapter.route
-        return canRequestRouteQuote(route, await policy()) &&
+        const route = structuredClone(input.adapter.route)
+        const emergency = await policy()
+        return configuration() === initialConfiguration && route.source.chainId !== route.destination.chainId &&
+          (route.providerId === undefined || route.providerId === monitoring.providerId) &&
+          canRequestRouteQuote(route, emergency) &&
           JSON.stringify([route.source, route.destination]) === JSON.stringify([request.source, request.destination])
       } catch { return false }
     },

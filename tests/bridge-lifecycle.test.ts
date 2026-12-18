@@ -69,9 +69,18 @@ it('enforces emergency initiation and expiry while pending recovery needs no ini
 it('rejects invalid amounts, Mainnet, foreign intents, stale events and unsupported transitions', () => {
   for (const amount of ['0', '-1', '1.1', '01', (2n ** 256n).toString()]) expect(() => beginBridgeLifecycle({ ...intent, amount })).toThrow()
   expect(() => beginBridgeLifecycle({ ...intent, sourceChain: `eip155:42424242:${h('a')}` })).toThrow()
+  expect(() => beginBridgeLifecycle({ ...intent, destinationChain: `eip155:4221:${h('b')}` })).toThrow('different chains')
   const initial = beginBridgeLifecycle(intent)
   expect(() => advanceBridgeLifecycle(initial, { intent: { ...intent, recipient: intent.sourceContract }, at: 1, kind: 'rejected' })).toThrow()
   expect(() => advanceBridgeLifecycle(initial, { intent, at: 0, kind: 'rejected' })).toThrow()
   expect(() => advanceBridgeLifecycle(initial, { intent, at: 1, kind: 'submitted', identity })).toThrow()
   expect(advanceBridgeLifecycle(initial, { intent, at: 1, kind: 'rejected' }).stage).toBe('rejected')
+})
+it.each(['sourceTransaction', 'messageId'] as const)('rejects a zero %s before recording a submission', field => {
+  const f = setup()
+  f.apply({ kind: 'quoted', expiresAt: 100 })
+  f.apply({ kind: 'validated', decision: { allowed: true, checkedAt: 2 } })
+  f.apply({ kind: 'awaiting-signature', emergency })
+  expect(() => f.apply({ kind: 'submitted', identity: { ...identity, [field]: h('0') } })).toThrow('Foreign bridge reference')
+  expect(f.state().settlement).toBeNull()
 })

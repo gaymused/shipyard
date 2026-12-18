@@ -23,10 +23,10 @@ function fixture() {
     emergency: async (): Promise<EmergencyPolicy> => ({ disableAll: false, disabledChains: [], disabledRoutes: [] }), now: () => 1000 }
 }
 
-function local() {
+function local(readSettlement: Parameters<typeof bridgeAdapter>[0]['readSettlement'] = async identity => beginSettlement(identity)) {
   const f = fixture()
   const coordinator = bridgeAdapter({ adapter: f.adapters[0], emergency: () => f.emergency(), now: () => f.now(),
-    readSettlement: async identity => beginSettlement(identity) })
+    readSettlement })
   return { f, coordinator }
 }
 it('builds only retained verified unsigned proposals once, ignoring returned view mutation', async () => {
@@ -38,6 +38,16 @@ it('builds only retained verified unsigned proposals once, ignoring returned vie
   expect(await coordinator.buildTransactions(quoted!.handle, f.request)).toMatchObject([{ to: target }])
   expect(await coordinator.buildTransactions(quoted!.handle, f.request)).toBeNull()
   expect(await coordinator.buildTransactions('invented', f.request)).toBeNull()
+})
+it('rejects settlement state when a reader changes the original reference', async () => {
+  const { f, coordinator } = local(async identity => {
+    identity.messageId = 'different-message'
+    return beginSettlement(identity)
+  })
+  await expect(coordinator.getRecoveryOptions({ routeId: f.adapters[0].route.id, routeVersion: '1',
+    providerId: f.adapters[0].id, sourceChain: `eip155:4221:${h('a')}`,
+    destinationChain: `eip155:84532:${h('b')}`, sourceTransaction: 'original-hash',
+    messageId: 'original-message' })).rejects.toThrow('Settlement identity changed.')
 })
 it('rejects wallet changes, expiry, emergency and deployment drift between review and build', async () => {
   for (const attack of ['wallet', 'expiry', 'pause', 'runtime']) {

@@ -27,6 +27,22 @@ it('filters unsafe proposals before ranking exact comparable fees', async () => 
   expect(result.unavailableProviders).toEqual(['cheap'])
   expect((await orchestrateRoutes(fixture())).proposals.map(item => item.providerId)).toEqual(['cheap', 'expensive'])
 })
+it('requires the adapter identity to agree with its configured policy provider', async () => {
+  const f = fixture()
+  f.adapters[0].route.providerId = 'other-provider'
+  f.adapters[1].route.providerId = f.adapters[1].id
+  f.emergency = async () => ({ disableAll: false, disabledRoutes: [], disabledChains: [],
+    disabledProviders: [f.adapters[0].id] })
+  expect((await orchestrateRoutes(f)).proposals.map(item => item.providerId)).toEqual(['cheap'])
+  expect(f.adapters[0].propose).not.toHaveBeenCalled()
+})
+it('withholds quote inputs when chain IDs match even if registry genesis values differ', async () => {
+  const f = fixture()
+  f.request.destination = { chainId: f.request.source.chainId, genesisHash: h('f') }
+  for (const adapter of f.adapters) adapter.route.destination = f.request.destination
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  for (const adapter of f.adapters) expect(adapter.propose).not.toHaveBeenCalled()
+})
 it('rejects bound request, asset or calldata manipulation independently of provider claims', async () => {
   for (const kind of ['asset', 'calldata', 'minimum']) {
     const f = fixture()
