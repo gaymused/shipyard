@@ -53,3 +53,67 @@
 @media (max-width: 767px) {
   .px-product .dev-matrix-scroll-hint { display: block; margin: 0 0 10px; font-size: 14px; color: #b4b4b4; }
 }
+
+/* Readiness evidence uses one reading scale at every viewport. */
+.px-product .dev-matrix th,
+.px-product .dev-matrix td {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.px-product .dev-matrix thead th {
+  color: var(--px-muted);
+  font-weight: 500;
+}
+.px-product .dev-matrix tbody th {
+  color: var(--px-text);
+  font-weight: 500;
+}
+.px-product .dev-matrix tbody td {
+  font-weight: 400;
+  color: var(--px-muted);
+}
+.px-product .dev-matrix tbody td code {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--px-text);
+}
+.px-product .dev-matrix caption,
+.px-product .dev-checkpoint dl,
+.px-product .dev-checkpoint a,
+.px-product .dev-release-track p {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.px-product .dev-state {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.px-product .dev-release-track > div > span,
+.px-product .dev-requirements article > span {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.px-product .dev-release-track h3 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.px-product .dev-checkpoint h3,
+.px-product .dev-requirements h3 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+@media (max-width: 479px) {
+  .px-product .dev-release-track h3 { font-size: 16px; gap: 8px; }
+  .px-product .dev-release-track h3 svg { flex-shrink: 0; width: 18px; height: 18px; }
+}
+.px-product .dev-matrix-wrap ~ .px-button,
+.px-product .dev-contract > .px-button { margin-top: 20px; }

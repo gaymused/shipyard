@@ -1,6 +1,6 @@
-# Faucet network mark provenance
+# Network mark provenance
 
-The marks identify networks in the faucet directory. They retain their original colors and proportions. The files are served locally.
+The marks identify networks in the faucet directory and bridge workbench. They retain their original colors and proportions. The files are served locally.
 
 | File | Network label | Source |
 | --- | --- | --- |

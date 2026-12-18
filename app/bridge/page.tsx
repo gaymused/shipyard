@@ -43,7 +43,7 @@ export default function BridgePage() {
         <ProductCode title="capabilities.ts">{`import { createShipyardClient } from './packages/sdk/dist/index.js'
 
 const client = createShipyardClient({
-  baseUrl: 'http://localhost:3002'
+  baseUrl: 'http://localhost:3000'
 })
 const availability = await client.products()
 console.log(availability.routes)`}</ProductCode>

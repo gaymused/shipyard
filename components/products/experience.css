@@ -68,3 +68,10 @@
   .px-product .px-closing h2 { font-size: 24px; line-height: 28px; }
 }
 .px-product .px-closing > svg { display: block; margin-inline: auto; }
+
+.px-product .sy-button,
+.px-product .sy-text-link { font-size: 14px; }
+
+@media (min-width: 1024px) {
+  .px-product .px-hero .px-lead { font-size: 20px; line-height: 1.6; }
+}

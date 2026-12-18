@@ -139,3 +139,44 @@
 @media (max-width: 767px) {
   .px-product .px-architecture-output { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 }
+
+.px-product .px-bridge-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+.px-product .px-bridge-icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.px-product .px-bridge-picker label { font-weight: 500; }
+.px-product .px-bridge-network select {
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 0;
+}
+.px-product .px-bridge-network > svg { pointer-events: none; }
+
+.px-product .px-transfer-top,
+.px-product .px-transfer-top > span:last-child {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.px-product .px-decision strong { font-weight: 600; font-size: 16px; }
+.px-product .px-decision p { font-family: 'Commit Mono', ui-monospace, monospace; }
+.px-product .px-architecture-checks > div {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.px-product .px-architecture-checks b,
+.px-product .px-architecture-checks span {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.px-product .px-security-architecture > p { font-size: 14px; line-height: 1.55; }

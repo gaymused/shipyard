@@ -2,15 +2,16 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { ArrowDownUp, ArrowRight, ChevronDown, Globe2, Route } from 'lucide-react'
+import { ArrowDownUp, ArrowRight, ChevronDown, Route } from 'lucide-react'
 import { atomicAmount } from '@/lib/products/amount'
 import { QUALIFIED_EXECUTION_ROUTES } from '@/lib/guardian/policy'
+import { NETWORK_MARKS } from '@/lib/products/network-marks'
 import './labs.css'
 
 const networks = [
-  { id: '4221', label: 'GenLayer testnet' },
-  { id: '84532', label: 'Base Sepolia' },
-  { id: '11155111', label: 'Ethereum Sepolia' },
+  { id: '4221', label: 'GenLayer testnet', blockchainId: 'genlayer-testnet' },
+  { id: '84532', label: 'Base Sepolia', blockchainId: 'base-sepolia' },
+  { id: '11155111', label: 'Ethereum Sepolia', blockchainId: 'ethereum-sepolia' },
 ]
 
 function NetworkPicker({ id, label, value, onChange }: {
@@ -19,13 +20,13 @@ function NetworkPicker({ id, label, value, onChange }: {
   value: string
   onChange: (id: string) => void
 }) {
+  const network = networks.find(item => item.id === value)
+  const mark = network && NETWORK_MARKS[network.blockchainId]
   return <div className="px-bridge-picker">
     <label htmlFor={id}>{label}</label>
     <div className="px-bridge-network">
       <span className="px-bridge-icon" aria-hidden="true">
-        {value === '4221'
-          ? <Image src="/brand/genlayer/GenLayer_Mark_White.svg" alt="" width={18} height={18} />
-          : <Globe2 size={19} strokeWidth={1.5} />}
+        {mark && <Image src={mark} alt="" width={24} height={24} unoptimized />}
       </span>
       <select id={id} value={value} onChange={event => onChange(event.target.value)}>
         {networks.map(network => <option key={network.id} value={network.id}>{network.label}</option>)}

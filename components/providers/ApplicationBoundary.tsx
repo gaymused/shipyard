@@ -17,8 +17,9 @@ export function ApplicationBoundary({
 }) {
   const pathname = usePathname() ?? '/'
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return children
+  // The product frame owns its own header, main landmark and footer.
+  if (isPublicProductPath(pathname)) return children
   const standalone =
-    isPublicProductPath(pathname) ||
     pathname === '/' ||
     pathname === '/blog' ||
     pathname.startsWith('/blog/') ||

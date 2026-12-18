@@ -3,18 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { FAUCET_PROVIDERS } from '@/lib/faucets/providers'
-
-const genLayerMark = '/brand/genlayer/GenLayer_Mark_White.svg'
-const networkMarks: Readonly<Record<string, string>> = {
-  'genlayer-testnet': genLayerMark,
-  studionet: genLayerMark,
-  'base-sepolia': '/brand/networks/base.svg',
-  'ethereum-sepolia': '/brand/networks/ethereum.svg',
-  'arbitrum-sepolia': '/brand/networks/arbitrum.svg',
-  'solana-devnet': '/brand/networks/solana.svg',
-  'bnb-testnet': '/brand/networks/bnb-chain.svg',
-  'xlayer-testnet': '/brand/networks/x-layer.svg',
-}
+import { NETWORK_MARKS } from '@/lib/products/network-marks'
 
 export default function FaucetDirectory() {
   const [network, setNetwork] = useState('all')
@@ -26,9 +15,9 @@ export default function FaucetDirectory() {
     <div className="px-directory-toolbar"><label>Search faucets<input type="search" placeholder="Network, asset or provider" value={search} onChange={event => setSearch(event.target.value)} /></label><label htmlFor="faucet-network">Faucet network<select id="faucet-network" value={network} onChange={event => setNetwork(event.target.value)}><option value="all">All networks</option>{FAUCET_PROVIDERS.map(provider => <option key={provider.id} value={provider.blockchainId}>{provider.network}</option>)}</select></label><label>Token<select value={asset} onChange={event => setAsset(event.target.value)}><option value="all">All test assets</option>{Array.from(new Set(FAUCET_PROVIDERS.map(provider => provider.asset))).map(value => <option key={value} value={value}>{value}</option>)}</select></label></div>
     <p className="px-directory-count" aria-live="polite">{visible.length} external provider entries. Source verification is separate from funding or claim success.</p>
     <div className="px-faucet-list">{visible.map(provider => <article className="px-faucet-entry" key={provider.id}>
-      <div className="px-faucet-identity">{networkMarks[provider.blockchainId] && (
+      <div className="px-faucet-identity">{NETWORK_MARKS[provider.blockchainId] && (
         <span className="px-faucet-mark" aria-hidden="true">
-          <Image src={networkMarks[provider.blockchainId]} alt="" width={30} height={30} unoptimized />
+          <Image src={NETWORK_MARKS[provider.blockchainId]} alt="" width={30} height={30} unoptimized />
         </span>
       )}<div><p className="px-kicker">{provider.network}</p><h3>{provider.name}</h3><span className="px-provider-mode">External provider · {provider.asset}</span></div></div>
       <div className="px-faucet-terms"><strong>{provider.claimAmount ?? 'Allocation set by provider'}</strong><p>{provider.cooldown ?? 'Check provider for current limits'}</p><details><summary>Eligibility and source evidence</summary><p>{provider.eligibility}</p><p>Source verified {provider.verifiedAt}. Documented conditions can change.</p><a href={provider.source} target="_blank" rel="noreferrer">Verify source and current conditions ↗</a></details></div>

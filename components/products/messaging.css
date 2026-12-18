@@ -102,3 +102,16 @@
   .px-product .mx-topology-map { min-height: 460px; }
   .px-product .mx-topology-map > .mx-settlement { top: 300px; }
 }
+
+/* Editorial labels and lifecycle controls share the reading scale. */
+.px-product .mx-editorial-columns > div > span {
+  font: 500 13px/1.5 Inter, ui-sans-serif, sans-serif;
+}
+.px-product .mx-editorial-columns h3 { font-size: 21px; line-height: 1.3; }
+.px-product .mx-stage-tabs button span,
+.px-product .mx-endpoints small { font-family: inherit; font-size: 13px; line-height: 1.5; }
+.px-product .mx-endpoints strong { font-size: 14px; line-height: 1.4; }
+.px-product .mx-footnote { font-size: 14px; line-height: 1.55; }
+@media (max-width: 767px) {
+  .px-product .mx-wire-sheet { transform: rotate(-3deg); }
+}
