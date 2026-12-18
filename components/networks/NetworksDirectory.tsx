@@ -47,13 +47,18 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
     } finally { if (!controller.signal.aborted) setBusy(false) }
   }
   return <div className="sy-stack">
-    <Notice title="Read observations only">This product prepares no transactions, approvals, transfers, or signatures. A reachable blockchain RPC does not establish Intelligent Contract availability. Mainnet identity still needs independent verification.</Notice>
+    <Notice title="Read observations only">This product prepares no transactions, approvals, transfers, or signatures. A reachable blockchain RPC does not establish Intelligent Contract availability. Independent Mainnet genesis corroboration remains pending.</Notice>
     <section className="sy-panel sy-stack" aria-labelledby="blockchain-heading">
       <h2 id="blockchain-heading">Blockchains and balances</h2>
       <div className="sy-field"><label htmlFor="read-blockchain">Blockchain</label><select id="read-blockchain" value={selected} onChange={event => { clear(); select(event.target.value) }}>{catalog.blockchains.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
       <Badge>{chain.environment} / execution disabled</Badge>
       <dl><dt>Wallet chain ID</dt><dd>{chain.chainId}</dd><dt>Native asset</dt><dd>{chain.nativeCurrency.symbol} / {chain.nativeCurrency.decimals} decimals</dd><dt>Expected genesis hash</dt><dd className="sy-break">{chain.genesisHash}</dd><dt>Genesis provenance</dt><dd>{chain.genesisProvenance}</dd><dt>Configuration evidence date</dt><dd>{chain.evidenceDate}</dd></dl>
       <p>{chain.limitations}</p>
+      {chain.settlementCheckpoint && (
+        <p><a className="sy-text-link" href={chain.settlementCheckpoint.confirmationUrl} target="_blank" rel="noreferrer">
+          View Ethereum settlement confirmation
+        </a>. Checkpoint corroborated <time dateTime={chain.settlementCheckpoint.verifiedAt}>{chain.settlementCheckpoint.verifiedAt}</time>.</p>
+      )}
       <div className="sy-inline-actions"><a className="sy-text-link" href={chain.source} target="_blank" rel="noreferrer">Official reference</a><a className="sy-text-link" href={chain.explorerUrl} target="_blank" rel="noreferrer">Blockchain explorer</a></div>
       {chain.walletMetadata && <details>
         <summary>View Mainnet wallet configuration</summary>

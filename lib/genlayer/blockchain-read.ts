@@ -15,12 +15,20 @@ export async function readBlockchainNetwork(id: unknown, address?: string, signa
   const chain = BLOCKCHAINS[id]
   const abort = signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000)
   const call = (method: string, params: unknown[]) => rpcRequest(chain.rpcUrl, method, params, abort)
-  const [identity, genesis, height] = await Promise.all([
+  const anchor = chain.settlementCheckpoint
+  const [identity, genesis, height, checkpoint] = await Promise.all([
     call('eth_chainId', []), call('eth_getBlockByNumber', ['0x0', false]), call('eth_blockNumber', []),
+    anchor ? call('eth_getBlockByNumber', [anchor.height, false]) : null,
   ])
   if (quantity(identity) !== String(chain.chainId) || record(genesis).hash !== chain.genesisHash)
     throw new Error('Blockchain identity could not be verified.')
   const blockNumber = quantity(height)
+  if (anchor) {
+    const observed = record(checkpoint)
+    if (observed.number !== anchor.height || observed.hash !== anchor.hash ||
+        observed.sendRoot !== anchor.sendRoot || BigInt(blockNumber) < BigInt(anchor.height))
+      throw new Error('Blockchain settlement checkpoint could not be verified.')
+  }
   const block = record(await call('eth_getBlockByNumber', [height, false]))
   if (quantity(block.number) !== blockNumber || typeof block.hash !== 'string' ||
       !/^0x[0-9a-f]{64}$/i.test(block.hash) || /^0x0{64}$/i.test(block.hash))

@@ -68,6 +68,7 @@ export const BLOCKCHAINS = {
     chainId: 4221, rpcUrl: chainRpcUrl, explorerUrl,
     nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 }, genesisHash,
     genesisProvenance: 'official-and-observed', source: 'https://docs.genlayer.com/developers/networks',
+    settlementCheckpoint: null,
   },
   'genlayer-mainnet': {
     id: 'genlayer-mainnet', name: 'GenLayer Chain mainnet', environment: 'mainnet',
@@ -75,6 +76,13 @@ export const BLOCKCHAINS = {
     nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 },
     genesisHash: '0xbd18399bbf15d4021ed40eabc6ef5ff00ee4dd94e0543fd5b653cfc659817b68',
     genesisProvenance: 'observed-awaiting-independent-verification', source: 'https://docs.genlayer.com/gen-token',
+    settlementCheckpoint: {
+      height: '0xb759',
+      hash: '0x869115f5e708602148a7c5e25e7c716c336a843f9a3d608b1835165391144fa5',
+      sendRoot: '0x9e19472b52efd4bdc5445fa6de4c3e9cfaaa4b4d2a1d235781271c65513bc1ab',
+      verifiedAt: '2026-12-18',
+      confirmationUrl: 'https://eth.blockscout.com/tx/0x26328f7a6332b65194e7428f13c689db9877b7891038cbbfdf8a5d63fd7c23d8',
+    },
   },
 } as const
 export type BlockchainId = keyof typeof BLOCKCHAINS
@@ -101,7 +109,7 @@ export function getPublicNetworkCatalog() {
       executionEnabled: false, evidenceDate: '2026-12-16',
       walletMetadata: chain.id === 'genlayer-mainnet' ? mainnetWalletMetadata() : null,
       limitations: chain.environment === 'mainnet'
-        ? 'Read observations only. Independent genesis verification is pending. All execution is prohibited.'
+        ? 'Read observations use an independently corroborated Ethereum settlement checkpoint. The genesis hash remains an endpoint observation. Mainnet execution is disabled.'
         : 'Read observations do not qualify Intelligent Contract execution.',
     })),
     deployments: getAllNetworks().map(network => ({
