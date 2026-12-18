@@ -81,12 +81,25 @@ export type BlockchainId = keyof typeof BLOCKCHAINS
 export const isBlockchainId = (value: unknown): value is BlockchainId =>
   typeof value === 'string' && Object.hasOwn(BLOCKCHAINS, value)
 
+// Static metadata from the fixed public blockchain entry. No wallet RPC is invoked.
+function mainnetWalletMetadata() {
+  const mainnet = BLOCKCHAINS['genlayer-mainnet']
+  return {
+    chainId: `0x${mainnet.chainId.toString(16)}`,
+    chainName: mainnet.name,
+    nativeCurrency: { ...mainnet.nativeCurrency },
+    rpcUrls: [mainnet.rpcUrl],
+    blockExplorerUrls: [mainnet.explorerUrl],
+  }
+}
+
 /** Explicit projection. Configuration URLs and SDK internals never cross this boundary. */
 export function getPublicNetworkCatalog() {
   return {
     blockchains: Object.values(BLOCKCHAINS).map(({ rpcUrl: _rpc, ...chain }) => ({
       ...chain, information: 'verified' as const, blockchainReads: 'unverified' as const,
       executionEnabled: false, evidenceDate: '2026-12-16',
+      walletMetadata: chain.id === 'genlayer-mainnet' ? mainnetWalletMetadata() : null,
       limitations: chain.environment === 'mainnet'
         ? 'Read observations only. Independent genesis verification is pending. All execution is prohibited.'
         : 'Read observations do not qualify Intelligent Contract execution.',

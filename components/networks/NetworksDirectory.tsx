@@ -55,6 +55,11 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
       <dl><dt>Wallet chain ID</dt><dd>{chain.chainId}</dd><dt>Native asset</dt><dd>{chain.nativeCurrency.symbol} / {chain.nativeCurrency.decimals} decimals</dd><dt>Expected genesis hash</dt><dd className="sy-break">{chain.genesisHash}</dd><dt>Genesis provenance</dt><dd>{chain.genesisProvenance}</dd><dt>Configuration evidence date</dt><dd>{chain.evidenceDate}</dd></dl>
       <p>{chain.limitations}</p>
       <div className="sy-inline-actions"><a className="sy-text-link" href={chain.source} target="_blank" rel="noreferrer">Official reference</a><a className="sy-text-link" href={chain.explorerUrl} target="_blank" rel="noreferrer">Blockchain explorer</a></div>
+      {chain.walletMetadata && <details>
+        <summary>View Mainnet wallet configuration</summary>
+        <p>Reference values for manual wallet setup. Shipyard leaves the wallet disconnected and Mainnet execution disabled.</p>
+        <pre className="sy-code-sample">{JSON.stringify(chain.walletMetadata, null, 2)}</pre>
+      </details>}
       <Field label="Public account address (optional)" value={address} onChange={event => { clear(); setAddress(event.target.value) }} placeholder="0x..." maxLength={42} hint="Sent to Shipyard and the configured blockchain RPC for this lookup. No wallet connection is needed." />
       <Button disabled={busy} onClick={check}>{busy ? 'Checking...' : 'Check connectivity and balance'}</Button>
       <div aria-live="polite" aria-busy={busy}>
