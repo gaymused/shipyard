@@ -43,6 +43,25 @@ describe('unpublished read-only SDK', () => {
     expect(sdk).not.toHaveProperty('sign')
     expect(sdk).not.toHaveProperty('transfer')
   })
+  it('exposes validated historical settlement references without promoting read observations', async () => {
+    const catalog = getPublicNetworkCatalog()
+    const result = await client({ sdkVersion: '2.2.0', catalog }).networks()
+    for (const chain of result.catalog.blockchains) {
+      expect(chain.settlementCheckpoint).toEqual(catalog.blockchains.find(item => item.id === chain.id)?.settlementCheckpoint)
+      expect(chain.executionEnabled).toBe(false)
+      expect(chain.blockchainReads).toBe('unverified')
+    }
+    const oldCatalog = { ...catalog, blockchains: catalog.blockchains.map(({ settlementCheckpoint: _checkpoint, ...chain }, index) =>
+      index === 0 ? { ...chain, settlementCheckpoint: null } : chain) }
+    const legacy = await client({ sdkVersion: '2.2.0', catalog: oldCatalog }).networks()
+    for (const chain of legacy.catalog.blockchains) expect(chain.settlementCheckpoint).toBeUndefined()
+    for (const invalid of [{ hash: `0x${'0'.repeat(64)}` }, { height: '0x00' },
+      { verifiedAt: '2026-02-30' }, { confirmationUrl: 'https://user:secret@example.com/tx' }]) {
+      const blockchain = catalog.blockchains[0]
+      const response = { ...catalog, blockchains: [{ ...blockchain, settlementCheckpoint: { ...blockchain.settlementCheckpoint, ...invalid } }] }
+      await expect(client({ sdkVersion: '2.2.0', catalog: response }).networks()).rejects.toMatchObject({ code: 'RESPONSE' })
+    }
+  })
   it('requires explicit safe origin and bounds timeouts', () => {
     for (const baseUrl of ['http://remote.example', 'https://user:pass@service.example', 'https://service.example/?key=x', 'file:///local', 'https://service.example/path'])
       expect(() => createShipyardClient({ baseUrl })).toThrow()

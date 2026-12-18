@@ -33,6 +33,10 @@ funding. A running compatible local service and its configured durable quota
 service are prerequisites. This example is not live operational qualification.
 
 `networks()` returns validated, explicitly selected catalog fields.
+When supplied by the service, `settlementCheckpoint` exposes the historical
+settlement height, block hash, send root, observation date and confirmation
+link. These references are discovery metadata. Current blockchain observations
+still require their own freshness and provenance checks.
 `products()` reads the existing external faucet directory and product capability
 projection from `/api/products`. It makes no faucet claims or third-party API
 calls. Provider restrictions and eligibility remain applicable, including any

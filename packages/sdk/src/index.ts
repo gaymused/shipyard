@@ -20,6 +20,13 @@ export interface BlockchainInformation {
   blockchainReads: string
   evidenceDate: string
   limitations: string
+  settlementCheckpoint?: {
+    height: string
+    hash: string
+    sendRoot: string
+    verifiedAt: string
+    confirmationUrl: string
+  }
 }
 export interface DeploymentInformation {
   id: string
@@ -81,6 +88,18 @@ function identity(id: unknown, chainId: unknown) {
   if (!((id === 'genlayer-testnet' && chainId === 4221) ||
     (id === 'genlayer-mainnet' && chainId === 42424242))) throw invalid()
 }
+function settlementCheckpoint(value: unknown): BlockchainInformation['settlementCheckpoint'] {
+  if (value === null || value === undefined) return undefined
+  const checkpoint = obj(value)
+  const height = text(checkpoint.height), blockHash = text(checkpoint.hash), sendRoot = text(checkpoint.sendRoot)
+  const verifiedAt = text(checkpoint.verifiedAt), confirmationUrl = new URL(text(checkpoint.confirmationUrl))
+  if (!/^0x[1-9a-f][0-9a-f]{0,63}$/i.test(height) ||
+    ![blockHash, sendRoot].every(value => hash.test(value) && !/^0x0{64}$/i.test(value)) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(verifiedAt) || new Date(verifiedAt).toISOString().slice(0, 10) !== verifiedAt ||
+    confirmationUrl.protocol !== 'https:' || confirmationUrl.username || confirmationUrl.password ||
+    confirmationUrl.search || confirmationUrl.hash) throw invalid()
+  return { height, hash: blockHash, sendRoot, verifiedAt, confirmationUrl: confirmationUrl.href }
+}
 function currency(value: unknown): BlockchainInformation['nativeCurrency'] {
   const data = obj(value)
   if (data.decimals !== 18 || data.symbol !== 'GEN' || data.name !== 'GEN') throw invalid()
@@ -129,12 +148,14 @@ function parseCatalog(value: unknown): NetworkCatalog {
     seen.add(text(chain.id))
     const explorer = new URL(text(chain.explorerUrl))
     if (explorer.protocol !== 'https:' || explorer.username || explorer.password) throw invalid()
+    const checkpoint = settlementCheckpoint(chain.settlementCheckpoint)
     return {
       id: chain.id as BlockchainId, name: text(chain.name), chainId: chain.chainId as number,
       environment: chain.id === 'genlayer-mainnet' ? 'mainnet' : 'testnet', genesisHash: text(chain.genesisHash), explorerUrl: explorer.href,
       nativeCurrency: currency(chain.nativeCurrency), executionEnabled: false,
       genesisProvenance: text(chain.genesisProvenance), information: text(chain.information),
-      blockchainReads: text(chain.blockchainReads), evidenceDate: text(chain.evidenceDate), limitations: text(chain.limitations)
+      blockchainReads: text(chain.blockchainReads), evidenceDate: text(chain.evidenceDate), limitations: text(chain.limitations),
+      ...(checkpoint ? { settlementCheckpoint: checkpoint } : {})
     }
   })
   const deploymentIds = new Set<string>()
