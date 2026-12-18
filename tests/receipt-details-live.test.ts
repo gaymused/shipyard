@@ -139,7 +139,7 @@ describe.runIf(process.env.SHIPYARD_RECEIPTS_LIVE === '1')(
           )
         )
       } finally {
-        await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { cookie } })
+        await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { origin: base.origin, cookie } })
       }
     }, 120000)
   }

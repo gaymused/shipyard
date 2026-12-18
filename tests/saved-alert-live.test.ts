@@ -110,7 +110,7 @@ describe.runIf(process.env.SHIPYARD_SAVED_ALERT_LIVE === '1')(
         inputs: { encoding: 'genlayer-calldata' },
         result: { encoding: 'genvm-result', code: 'contract_error' }
       })
-      await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { cookie } })
+      await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { origin: base.origin, cookie } })
       writeFileSync(
         '.qualification/phase8-alert-live.json',
         JSON.stringify(

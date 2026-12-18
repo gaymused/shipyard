@@ -293,7 +293,7 @@ describe.runIf(process.env.SHIPYARD_WEBHOOKS_LIVE === '1')('owned HTTPS webhook 
         expect(stored.data?.removed_at).toBeTruthy()
       }
       if (cookie)
-        await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { cookie } })
+        await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { origin: base.origin, cookie } })
       await new Promise<void>((resolve) => server.close(() => resolve()))
     }
   }, 240000)

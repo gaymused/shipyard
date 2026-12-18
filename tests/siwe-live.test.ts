@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { privateKeyToAccount } from 'viem/accounts'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { createSiweMessage } from 'viem/siwe'
 import { describe, expect, it } from 'vitest'
 
@@ -12,10 +12,7 @@ describe.runIf(process.env.SHIPYARD_SIWE_LIVE === '1')(
         const base = new URL(process.env.SHIPYARD_PREVIEW_URL ?? 'http://localhost:3012')
         if (!['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))
           throw new Error('Use only a local preview for session qualification.')
-        const key = JSON.parse(
-          readFileSync('.qualification/studionet-test-account.json', 'utf8')
-        ).privateKey
-        const account = privateKeyToAccount(key)
+        const account = privateKeyToAccount(generatePrivateKey())
         const challenge = await fetch(new URL('/api/auth/nonce', base))
         expect(challenge.status).toBe(200)
         const nonceCookie = challenge.headers
@@ -37,7 +34,7 @@ describe.runIf(process.env.SHIPYARD_SIWE_LIVE === '1')(
         const verify = () =>
           fetch(new URL('/api/auth/verify', base), {
             method: 'POST',
-            headers: { 'content-type': 'application/json', cookie: nonceCookie },
+            headers: { 'content-type': 'application/json', cookie: nonceCookie, origin: base.origin },
             body: JSON.stringify({ message, signature })
           })
         const signed = await verify()
@@ -95,7 +92,7 @@ describe.runIf(process.env.SHIPYARD_SIWE_LIVE === '1')(
         }
         const logout = await fetch(new URL('/api/auth/logout', base), {
           method: 'POST',
-          headers: { cookie: sessionCookie }
+          headers: { origin: base.origin, cookie: sessionCookie }
         })
         expect(logout.status).toBe(200)
         expect(
@@ -107,6 +104,10 @@ describe.runIf(process.env.SHIPYARD_SIWE_LIVE === '1')(
         expect(JSON.stringify(await anonymous.json()).toLowerCase()).not.toContain(
           account.address.toLowerCase()
         )
+        const revoked = await fetch(new URL('/api/auth/session', base), {
+          headers: { cookie: sessionCookie }
+        })
+        expect(await revoked.json()).toMatchObject({ address: null })
         writeFileSync(
           '.qualification/siwe-live.json',
           JSON.stringify(

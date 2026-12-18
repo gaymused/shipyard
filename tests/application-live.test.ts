@@ -128,7 +128,7 @@ describe.runIf(process.env.SHIPYARD_APPLICATION_LIVE === '1')(
           })
         ])
       )
-      await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { cookie } })
+      await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { origin: base.origin, cookie } })
       writeFileSync(
         '.qualification/application-live.json',
         JSON.stringify(

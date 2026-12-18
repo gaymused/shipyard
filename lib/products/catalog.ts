@@ -4,7 +4,13 @@ import { FAUCET_PROVIDERS } from '@/lib/faucets/providers'
 export function getProductCatalog() {
   return {
     schemaVersion: 1,
-    faucets: FAUCET_PROVIDERS.map(provider => ({ ...provider })),
+    faucets: FAUCET_PROVIDERS.map(({
+      id, blockchainId, name, network, asset, mode, enabled, url, source,
+      verifiedAt, eligibility, claimAmount, cooldown,
+    }) => ({
+      id, blockchainId, name, network, asset, mode, enabled, url, source,
+      verifiedAt, eligibility, claimAmount, cooldown,
+    })),
     // No qualified provider adapters are configured. Do not synthesize routes.
     routes: [],
     capabilities: { faucetDirectory: 'implemented', managedClaims: 'unavailable',

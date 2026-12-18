@@ -194,7 +194,7 @@ describe.runIf(process.env.SHIPYARD_WORKSPACES_LIVE === '1')(
         ).status
       ).toBe(403)
       for (const cookie of [ownerCookie, editorCookie, viewerCookie, strangerCookie])
-        await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { cookie } })
+        await fetch(new URL('/api/auth/logout', base), { method: 'POST', headers: { origin: base.origin, cookie } })
       writeFileSync(
         '.qualification/phase8-hosted-workflow.json',
         JSON.stringify(

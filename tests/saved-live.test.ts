@@ -104,7 +104,7 @@ describe.runIf(process.env.SHIPYARD_SAVED_LIVE === '1')('saved applications host
     for (const session of [cookie, stranger])
       await fetch(new URL('/api/auth/logout', base), {
         method: 'POST',
-        headers: { cookie: session }
+        headers: { origin: base.origin, cookie: session }
       })
     writeFileSync(
       '.qualification/phase8-saved-live.json',
