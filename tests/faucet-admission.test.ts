@@ -1,19 +1,25 @@
 import { describe, expect, it, vi } from 'vitest'
 import { privateKeyToAccount } from 'viem/accounts'
-import { claimAdmission, CLAIM_ADMISSION_SCRIPT, type AuthenticatedClaimContext, type ClaimChallenge } from '@/lib/faucets/claim-admission'
+import { claimAdmission, CLAIM_ADMISSION_SCRIPT, CLAIM_ISSUANCE_SCRIPT, type AuthenticatedClaimContext, type ClaimChallenge } from '@/lib/faucets/claim-admission'
 
 // Public deterministic fixture only. No RPC, key storage, transaction or funded account.
 const wallet = privateKeyToAccount(`0x${'11'.repeat(32)}`)
 const identity: AuthenticatedClaimContext = { accountDigest: `0x${'66'.repeat(32)}`, wallet: wallet.address, ipDigest: `0x${'22'.repeat(32)}` }
-const policy = { faucet: 'fixture', chainId: 4221, genesisHash: `0x${'33'.repeat(32)}` as const, origin: 'https://fixture.invalid', accountDailyLimit: 1, ipDailyLimit: 2 }
+const policy = {
+  faucet: 'fixture', chainId: 4221, genesisHash: `0x${'33'.repeat(32)}` as const, origin: 'https://fixture.invalid',
+  accountDailyLimit: 1, ipDailyLimit: 2, accountDailyChallengeLimit: 3, ipDailyChallengeLimit: 4
+}
 function fixture() {
-  let time = 1000000, enabled = true
+  let time = 1000000, enabled = true, ledger = true
   const records = new Map<string, string>(), counts = new Map<string, number>()
   const evalScript = vi.fn(async (script: string, keys: string[], args: string[]) => {
-    if (script !== CLAIM_ADMISSION_SCRIPT) { records.set(keys[0], args[0]); return 'OK' }
-    if (records.get(keys[0]) !== args[0]) return 'denied'
+    const issuing = script === CLAIM_ISSUANCE_SCRIPT
+    if (!ledger || (issuing ? records.has(keys[0]) : script !== CLAIM_ADMISSION_SCRIPT || records.get(keys[0]) !== args[0])) return 'denied'
     if ((counts.get(args[3]) ?? 0) >= Number(args[1]) || (counts.get(args[4]) ?? 0) >= Number(args[2])) return 'limited'
-    records.delete(keys[0]); counts.set(args[3], (counts.get(args[3]) ?? 0) + 1); counts.set(args[4], (counts.get(args[4]) ?? 0) + 1)
+    counts.set(args[3], (counts.get(args[3]) ?? 0) + 1)
+    counts.set(args[4], (counts.get(args[4]) ?? 0) + 1)
+    if (issuing) { records.set(keys[0], args[0]); return 'OK' }
+    records.delete(keys[0])
     return 'admitted'
   })
   const captcha = vi.fn(async () => true)
@@ -22,7 +28,7 @@ function fixture() {
     const issued = await service.challenge(identity, 'fixture-request-0001')
     return { challenge: challenge ?? issued.challenge, signature: await wallet.signMessage({ message: issued.message }), captchaToken: 'fixture' }
   }
-  return { service, input, captcha, evalScript, setTime: (value: number) => { time = value }, pause: () => { enabled = false } }
+  return { service, input, captcha, evalScript, setTime: (value: number) => { time = value }, pause: () => { enabled = false }, loseLedger: () => { ledger = false } }
 }
 describe('disabled managed faucet admission integration seam', () => {
   it('binds exact ownership and consumes a nonce once without reserving or paying', async () => {
@@ -34,6 +40,28 @@ describe('disabled managed faucet admission integration seam', () => {
     const f = fixture()
     expect(await f.service.admit(identity, await f.input())).toBe('admitted')
     expect(await f.service.admit(identity, await f.input())).toBe('limited')
+  })
+  it('bounds concurrent challenge writes without consuming the admission quota', async () => {
+    const f = fixture(), input = await f.input()
+    const results = await Promise.allSettled(Array.from({ length: 4 }, () =>
+      f.service.challenge(identity, 'fixture-request-0001')))
+    expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(2)
+    expect(await f.service.admit(identity, input)).toBe('admitted')
+  })
+  it('limits issuance per IP across accounts and starts a new UTC-day window', async () => {
+    const f = fixture()
+    const account = (suffix: number): AuthenticatedClaimContext => ({
+      ...identity, accountDigest: `0x${String(suffix).repeat(64)}`
+    })
+    for (let i = 1; i <= 4; i++) await f.service.challenge(account(i), 'fixture-request-0001')
+    await expect(f.service.challenge(account(5), 'fixture-request-0001')).rejects.toThrow('Challenge storage unavailable')
+    f.setTime(86400000)
+    await expect(f.service.challenge(account(5), 'fixture-request-0001')).resolves.toHaveProperty('challenge')
+  })
+  it('requires a provisioned ledger for challenge issuance', async () => {
+    const f = fixture()
+    f.loseLedger()
+    await expect(f.service.challenge(identity, 'fixture-request-0001')).rejects.toThrow('Challenge storage unavailable')
   })
   it('rejects changed identity, IP and policy bindings', async () => {
     const f = fixture(), input = await f.input()

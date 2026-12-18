@@ -10,6 +10,8 @@ export interface ClaimAdmissionPolicy {
   origin: string
   accountDailyLimit: number
   ipDailyLimit: number
+  accountDailyChallengeLimit: number
+  ipDailyChallengeLimit: number
 }
 export interface AuthenticatedClaimContext {
   /** Server-keyed identity digest derived by trusted session middleware, never request JSON. */
@@ -28,9 +30,10 @@ export interface ClaimChallenge {
   issuedAt: number
   expiresAt: number
 }
-export const CLAIM_ADMISSION_SCRIPT = `
-local stored = redis.call('GET', KEYS[1])
-if not stored or stored ~= ARGV[1] then return 'denied' end
+// Issuance and admission share the disabled-by-default ledger, with separate UTC
+// day counters. Only the challenge expires. Provisioning and eventual archival
+// must preserve retained counters and stop issuance when capacity is exhausted.
+const CLAIM_QUOTA_SCRIPT = `
 local raw = redis.call('GET', KEYS[2])
 if not raw or string.len(raw) > 2097152 then return 'denied' end
 local ledger = cjson.decode(raw)
@@ -43,10 +46,21 @@ end
 local account = ledger.counts[ARGV[4]] or 0
 local ip = ledger.counts[ARGV[5]] or 0
 if account >= tonumber(ARGV[2]) or ip >= tonumber(ARGV[3]) then return 'limited' end
-if total > 8190 then return 'limited' end
+local newKeys = (ledger.counts[ARGV[4]] == nil and 1 or 0) + (ledger.counts[ARGV[5]] == nil and 1 or 0)
+if total + newKeys > 8192 then return 'limited' end
 ledger.counts[ARGV[4]] = account + 1
 ledger.counts[ARGV[5]] = ip + 1
 redis.call('SET', KEYS[2], cjson.encode(ledger))
+`
+export const CLAIM_ISSUANCE_SCRIPT = `
+if redis.call('EXISTS', KEYS[1]) ~= 0 then return 'denied' end
+${CLAIM_QUOTA_SCRIPT}
+return redis.call('SET', KEYS[1], ARGV[1], 'PX', 300000, 'NX') or 'denied'
+`
+export const CLAIM_ADMISSION_SCRIPT = `
+local stored = redis.call('GET', KEYS[1])
+if not stored or stored ~= ARGV[1] then return 'denied' end
+${CLAIM_QUOTA_SCRIPT}
 redis.call('DEL', KEYS[1])
 return 'admitted'
 `
@@ -65,7 +79,8 @@ export function claimAdmission(policy: ClaimAdmissionPolicy, redis: ClaimRedis, 
   const p = structuredClone(policy)
   if (!/^[a-z0-9-]{1,64}$/.test(p.faucet) || ![4221, 61999, 61997, 11155111, 84532, 421614, 97].includes(p.chainId) ||
     !hash(p.genesisHash) || /^0x0+$/.test(p.genesisHash) ||
-    ![p.accountDailyLimit, p.ipDailyLimit].every(value => Number.isSafeInteger(value) && value >= 1 && value <= 4096)) throw new Error('Invalid admission policy.')
+    ![p.accountDailyLimit, p.ipDailyLimit, p.accountDailyChallengeLimit, p.ipDailyChallengeLimit]
+      .every(value => Number.isSafeInteger(value) && value >= 1 && value <= 4096)) throw new Error('Invalid admission policy.')
   const origin = new URL(p.origin)
   if (origin.protocol !== 'https:' || origin.origin !== p.origin || origin.username || origin.password) throw new Error('Invalid claim origin.')
   const policyDigest = digest(p), prefix = `shipyard:faucet-admission:v1:${policyDigest}`
@@ -78,11 +93,13 @@ export function claimAdmission(policy: ClaimAdmissionPolicy, redis: ClaimRedis, 
       context(identity)
       if (!/^[a-zA-Z0-9_-]{16,128}$/.test(requestId) || await dependencies.enabled() !== true) throw new Error('Claims unavailable.')
       const time = now()
-      if (!Number.isSafeInteger(time) || time < 0) throw new Error('Invalid clock.')
+      if (!Number.isSafeInteger(time) || time < 0 || !Number.isSafeInteger(time + 300000)) throw new Error('Invalid clock.')
       const challenge: ClaimChallenge = { nonce: crypto.randomUUID(), requestId, wallet: identity.wallet.toLowerCase() as Hex,
         accountDigest: identity.accountDigest, ipDigest: identity.ipDigest, policyDigest, issuedAt: time, expiresAt: time + 300000 }
-      const encoded = JSON.stringify(challenge)
-      const stored = await redis.eval("return redis.call('SET', KEYS[1], ARGV[1], 'PX', 300000, 'NX')", [`${prefix}:challenge:${challenge.nonce}`], [encoded])
+      const day = Math.floor(time / 86400000)
+      const stored = await redis.eval(CLAIM_ISSUANCE_SCRIPT, [`${prefix}:challenge:${challenge.nonce}`, `${prefix}:ledger`],
+        [JSON.stringify(challenge), String(p.accountDailyChallengeLimit), String(p.ipDailyChallengeLimit),
+          `issue-account:${challenge.accountDigest}:${day}`, `issue-ip:${challenge.ipDigest}:${day}`, policyDigest])
       if (stored !== 'OK') throw new Error('Challenge storage unavailable.')
       return { challenge, message: message(challenge) }
     },
