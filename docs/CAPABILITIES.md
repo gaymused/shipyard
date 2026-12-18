@@ -1,6 +1,6 @@
 # Capability matrix
 
-Reviewed 2026-12-17 against the local working tree and baseline
+Reviewed 2026-12-18 against the local working tree and baseline
 `594dce852be1c85e2167b1f6b75a30a16c4136fd`. This matrix is the current
 capability statement. Earlier phase reports and deployment observations are
 dated evidence, not assertions about this working tree being deployed.
@@ -33,9 +33,10 @@ Each dimension is independent. A read check never authorizes signing.
 | Rewards | Read-only inspection only | Supporting deployment required | No claim signing, campaign, billing or payout workflow. See [reward scope](REWARDS_AND_CAMPAIGNS.md). |
 | Networks product | Implemented locally at `/networks` | Fixed-endpoint read API requires durable quotas | Blockchain identity/freshness and exact balances implemented; independent genesis/provider/runtime qualification remains limited. No Mainnet execution or new testnet signing enabled. Browser and release qualification recorded separately. |
 | Faucet directory | Implemented locally at `/faucet` | Eight external entries with network filtering | Provider sources reviewed 2026-12-17. Claims, funding, managed distribution and provider API integration remain unqualified. |
-| Guardian and settlement | Pure policy and settlement reducer | No qualified execution routes or live adapters | Synthetic tests and peer review cover policy denial and invalidation after a supplied verified reorg. Runtime proof verification and settlement remain open. |
-| Shipyard SDK | Private local read-only package | Offline tarball and CLI example | Isolated install, public export check and loopback example passed 2026-12-17. |
-| Managed faucet, bridge, cross-chain and interoperability execution | Roadmap | New execution unavailable | Directory links, pure policy/reducer modules and read-only SDK do not establish these workflows. Guardian enforcement must qualify before executable bridge functionality. |
+| Guardian and settlement | Local policy, pinned-block contract observation and settlement reducer | No qualified execution routes or live adapters | Independent source review and synthetic incident tests cover policy denial, runtime drift and settlement invalidation after a supplied reorg. Actual route safety, provider independence and settlement remain open. |
+| Shipyard SDK | Private local read-only package | Offline tarball, network and product discovery, and CLI example | Isolated install, public export check and loopback example passed 2026-12-18. |
+| Public product tools | Dedicated footer pages | Exact base-unit conversion, local payload digest and qualified route lookup | Tools run without wallet access. The qualified execution inventory is empty. |
+| Managed faucet, bridge, cross-chain and interoperability execution | Partial local components only | New execution unavailable | An open Hyperlane registry proposal identifies a testnet route candidate. Read probes on 2026-12-18 observed router, implementation and admin code. Base Sepolia block-zero corroboration, configuration, authorization and actual settlement remain open. Guardian enforcement must qualify before execution. [Registry proposal](https://github.com/hyperlane-xyz/hyperlane-registry/pull/1820) |
 
 ## Environment scope
 
@@ -47,7 +48,7 @@ Each dimension is independent. A read check never authorizes signing.
 | Clarke | Existing separate consensus identity on shared chain 4221 | On 2026-12-17 actual code, schema, deterministic view and finalized receipt were observed. Upgrade authority, endpoint operator independence and broader lifecycle evidence remain open. | Local signing gate denies execution while the deployment is unqualified |
 | Bradbury Phase 3 | Existing separate consensus identity on shared chain 4221 | On 2026-12-17 actual code, schema, deterministic view and finalized receipt were observed. Upgrade authority, endpoint operator independence and broader lifecycle evidence remain open. | Local signing gate denies execution while the deployment is unqualified |
 | Asimov | Historical registry identity retained | Historical compatibility only | New writes disabled |
-| GenLayer Chain Mainnet | Official chain/token HTML configuration and local information page | Application reader passed live identity, fresh snapshot and exact balance checks on 2026-12-17 against fixed RPC and pinned observed genesis. Independent genesis anchoring remains open. | Deployment, write, transfer, bridge, approval and signing prohibited in this program |
+| GenLayer Chain Mainnet | Official chain/token configuration, local information page and manual wallet metadata | Application reader passed live identity, fresh snapshot and exact balance checks on 2026-12-17 against fixed RPC and pinned observed genesis. Independent genesis anchoring remains open. | Deployment, write, transfer, bridge, approval and signing prohibited in this program |
 
 ## Maintenance
 
