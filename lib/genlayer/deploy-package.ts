@@ -5,6 +5,7 @@ import { encodeFormInvocation } from './form-values'
 import { parseContract } from './parser'
 import { executeTransaction, type TransactionOptions } from './transactions'
 import type { NetworkId } from '@/types'
+import { assertExecutionNetwork } from './networks'
 
 export async function deployContractPackage(
   bytes: Uint8Array,
@@ -13,6 +14,7 @@ export async function deployContractPackage(
   account: string,
   options: TransactionOptions
 ) {
+  assertExecutionNetwork(networkId)
   const pkg = inspectContractPackage(bytes)
   const schema = checkedRuntimeSchema(
     await (await createReadClient(networkId)).getContractSchemaForCode(pkg.bytes)

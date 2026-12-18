@@ -1,4 +1,4 @@
-import { createTopUpFeesDistribution, chains } from 'genlayer-js'
+import { createTopUpFeesDistribution } from 'genlayer-js'
 import {
   concat,
   encodeFunctionData,
@@ -100,8 +100,8 @@ export async function refreshRecoveryReceipts(
   saveTransaction(updated)
   return updated
 }
-function topUpData(hash: string, estimate: TransactionFeeEstimate) {
-  const consensus = chains.testnetBradbury.consensusMainContract
+function topUpData(networkId: TransactionRecord['networkId'], hash: string, estimate: TransactionFeeEstimate) {
+  const consensus = getSdkChain(networkId).consensusMainContract
   if (!consensus) throw new Error('The SDK does not provide a fee-management ABI.')
   return encodeFunctionData({
     abi: consensus.abi,
@@ -173,7 +173,7 @@ export async function recoveryCapabilities(
       client.estimateTransactionGas({
         from: checkedAddress(transaction.account),
         to: consensus.address,
-        data: topUpData(transaction.hash, estimate),
+        data: topUpData(transaction.networkId, transaction.hash, estimate),
         value: estimate.feeValue
       })
     )
@@ -311,7 +311,7 @@ export async function recoverTransaction(
           const submitted = record(Array.isArray(request.params) ? request.params[0] : null)
           if (typeof submitted.data !== 'string')
             throw new Error('The appeal transaction has no calldata.')
-          const consensus = chains.testnetBradbury.consensusMainContract
+          const consensus = getSdkChain(transaction.networkId).consensusMainContract
           if (!consensus) throw new Error('No appeal ABI is configured.')
           const decoded = decodeFunctionData({
             abi: consensus.abi,

@@ -15,7 +15,7 @@ export default function NetworkSelector() {
         {getAllNetworks().filter(network => network.status !== 'retired').map(network => (
           <label key={network.id} className="sy-environment-option">
             <span className="sy-inline-actions">
-              <input type="radio" name="deployment-environment" value={network.id} checked={selectedNetwork === network.id} disabled={!network.writeEnabled} onChange={() => { setSelectedNetwork(network.id); track('network_selected', { network: network.id }) }} />
+              <input type="radio" name="deployment-environment" value={network.id} checked={selectedNetwork === network.id} onChange={() => { setSelectedNetwork(network.id); track('network_selected', { network: network.id }) }} />
               <span>{network.name}</span>
               <span className="sy-caption">{!network.writeEnabled ? 'Execution unavailable' : health[network.id] === 'idle' ? 'Select to check your local instance' : health[network.id] === 'loading' ? 'Checking compatibility' : health[network.id] === 'down' ? 'Unavailable or incompatible' : health[network.id] === 'slow' ? 'Verified, responding slowly' : 'Verified'}</span>
             </span>

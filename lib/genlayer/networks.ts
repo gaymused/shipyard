@@ -7,6 +7,17 @@ const faucetUrl = 'https://testnet-faucet.genlayer.foundation'
 const bradburyRpc = process.env.NEXT_PUBLIC_BRADBURY_RPC_URL?.trim() ?? ''
 const clarkeRpc = process.env.NEXT_PUBLIC_CLARKE_RPC_URL?.trim() ?? ''
 
+export const TEST_DEPLOYMENT_NODE_URLS = {
+  'testnet-clarke': 'https://rpc.clarke.genlayer.com',
+  'testnet-bradbury': 'https://rpc.bradbury.genlayer.com',
+} as const
+
+export function assertBoundNodeEndpoint(network: Network) {
+  if (network.id !== 'testnet-clarke' && network.id !== 'testnet-bradbury') return
+  if (![TEST_DEPLOYMENT_NODE_URLS[network.id], `${TEST_DEPLOYMENT_NODE_URLS[network.id]}/`].includes(network.rpcUrl))
+    throw new Error('No deployment-specific Intelligent Contract node is configured for this environment.')
+}
+
 // Wallet chain identity and consensus deployment identity are separate.
 // Source: https://docs.genlayer.com/developers/networks.md, verified 2026-12-09.
 export const NETWORKS: Record<NetworkId, Network> = {

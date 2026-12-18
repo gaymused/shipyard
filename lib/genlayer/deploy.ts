@@ -7,6 +7,7 @@ import type { ContractParamsSchema } from 'genlayer-js/types'
 import { createReadClient } from './client'
 import { executeTransaction } from './transactions'
 import type { TransactionRecord } from './transaction-store'
+import { assertExecutionNetwork } from './networks'
 
 export class TransactionExecutionError extends Error {
   constructor(readonly transaction: TransactionRecord) {
@@ -16,6 +17,7 @@ export class TransactionExecutionError extends Error {
 }
 export async function deployContract(options: DeployOptions): Promise<DeployResult> {
   const { contractSource, constructorArgs, networkId, address, provider, onLog } = options
+  assertExecutionNetwork(networkId)
   const validation = validateContract(contractSource)
   if (!validation.valid) throw new Error(validation.errors.join(' '))
   const parsed = parseContract(contractSource)

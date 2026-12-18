@@ -10,9 +10,9 @@ const txId = `0x${'2'.repeat(64)}` as const
 const blockHash = `0x${'3'.repeat(64)}` as const
 const account = `0x${'4'.repeat(40)}`
 const createdEvent = parseAbi(['event CreatedTransaction(bytes32 indexed txId, uint256 txSlot)'])
-function fixture() {
-  const chain = chains.testnetClarke
-  const initial = { id: 'original', networkId: 'testnet-clarke', hash: settlement,
+function fixture(networkId: 'testnet-clarke' | 'testnet-bradbury' = 'testnet-clarke') {
+  const chain = networkId === 'testnet-clarke' ? chains.testnetClarke : chains.testnetBradbury
+  const initial = { id: 'original', networkId, hash: settlement,
     hashKind: 'settlement', account, kind: 'write', phase: 'submitted', successful: false,
     createdAt: 1, updatedAt: 1 } as TransactionRecord
   const log = { address: chain.consensusMainContract!.address, data: '0x',
@@ -27,8 +27,8 @@ function fixture() {
     lifecycle: { state: 'finalized', outcome: 'accepted' } })) } as unknown as GenLayerClient
   return { initial, log, receipt, block, client }
 }
-it('resolves one bound creation event from a canonical original settlement receipt', async () => {
-  const f = fixture()
+it.each(['testnet-clarke', 'testnet-bradbury'] as const)('resolves a canonical original settlement receipt for %s', async (id) => {
+  const f = fixture(id)
   f.initial.successful = true
   const persist = vi.fn()
   const result = await trackTransaction(f.initial, {}, {
@@ -120,4 +120,15 @@ it('keeps the original identity if persistence of the upgraded record fails', as
   expect(result.hash).toBe(settlement)
   expect(result.hashKind).toBe('settlement')
   expect(result.phase).toBe('unresolved')
+})
+
+it.each(['testnet-clarke', 'testnet-bradbury'] as const)('retains the original %s hash when the sibling deployment owns the receipt', async (id) => {
+  const f = fixture(id)
+  const other = fixture(id === 'testnet-clarke' ? 'testnet-bradbury' : 'testnet-clarke')
+  const result = await trackTransaction(f.initial, {}, {
+    verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+    settlementRpc: async () => other.receipt,
+  }, 0)
+  expect(result).toMatchObject({ networkId: id, hash: settlement, phase: 'unresolved' })
+  expect(f.client.getTransaction).not.toHaveBeenCalled()
 })

@@ -1,5 +1,5 @@
 import { chains } from 'genlayer-js'
-import { NETWORKS } from './networks'
+import { assertBoundNodeEndpoint, NETWORKS } from './networks'
 import type { NetworkId } from '@/types'
 import { encodeFunctionData, decodeFunctionResult, isAddress, parseAbi, zeroAddress } from 'viem'
 import { rpcRequest } from './rpc'
@@ -33,9 +33,12 @@ export async function resolveSdkChain(
 ): Promise<ResolvedChain> {
   const network = NETWORKS[networkId]
   const base = getSdkChain(networkId)
-  if (!network.addressManager || !network.rpcUrl) return base
+  if (!network.addressManager) return base
+  assertBoundNodeEndpoint(network)
   const cached = cache.get(networkId)
-  if (!force && cached && Date.now() - cached.checkedAt < 10_000) return cached.chain
+  if (!force && blockTag === 'latest' && cached &&
+      cached.chain.rpcUrls.default.http[0] === network.rpcUrl &&
+      Date.now() - cached.checkedAt < 10_000) return cached.chain
   signal = signal
     ? AbortSignal.any([signal, AbortSignal.timeout(15_000)])
     : AbortSignal.timeout(15_000)

@@ -1,6 +1,6 @@
 import { encodeFunctionData, decodeFunctionResult, isAddress } from 'viem'
 import { getSdkChain, resolveSdkChain, deploymentFingerprint } from './chains'
-import { NETWORKS } from './networks'
+import { assertBoundNodeEndpoint, NETWORKS } from './networks'
 import { record, rpcRequest } from './rpc'
 import type { NetworkId } from '@/types'
 
@@ -34,6 +34,7 @@ export async function verifyNetwork(
     ? AbortSignal.any([signal, AbortSignal.timeout(15_000)])
     : AbortSignal.timeout(15_000)
   const network = NETWORKS[networkId]
+  if (network.rpcUrl) assertBoundNodeEndpoint(network)
   if (network.status === 'retired' || !network.rpcUrl)
     throw new Error(
       network.unavailableReason ?? 'New transactions are unavailable on this environment.'
@@ -61,7 +62,7 @@ export async function verifyNetwork(
           to: chain.consensusDataContract.address,
           data: encodeFunctionData({ abi: addressManagerAbi, functionName: 'addressManager' }),
         },
-        'latest',
+        block,
       ],
       signal
     )
@@ -76,7 +77,7 @@ export async function verifyNetwork(
       throw new Error(
         'The SDK and RPC point to a different consensus deployment. Update the compatibility manifest before signing.'
       )
-    const code = await rpcRequest(network.rpcUrl, 'eth_getCode', [manager, 'latest'], signal)
+    const code = await rpcRequest(network.rpcUrl, 'eth_getCode', [manager, block], signal)
     if (typeof code !== 'string' || code === '0x')
       throw new Error('The expected AddressManager is not deployed at this endpoint.')
     const sync = await rpcRequest(network.rpcUrl, 'gen_syncing', [], signal)

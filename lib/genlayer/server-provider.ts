@@ -1,10 +1,11 @@
 import 'server-only'
 import { rpcRequest } from './rpc'
+import { TEST_DEPLOYMENT_NODE_URLS } from './networks'
 
 export type PublicTestDeployment = 'testnet-clarke' | 'testnet-bradbury'
 const definitions = {
-  'testnet-clarke': { prefix: 'CLARKE', canonical: 'https://rpc.clarke.genlayer.com' },
-  'testnet-bradbury': { prefix: 'BRADBURY', canonical: 'https://rpc.bradbury.genlayer.com' }
+  'testnet-clarke': { prefix: 'CLARKE', canonical: TEST_DEPLOYMENT_NODE_URLS['testnet-clarke'] },
+  'testnet-bradbury': { prefix: 'BRADBURY', canonical: TEST_DEPLOYMENT_NODE_URLS['testnet-bradbury'] }
 } as const
 const readMethods = new Set([
   'eth_chainId', 'eth_blockNumber', 'eth_getBlockByNumber', 'eth_getCode',

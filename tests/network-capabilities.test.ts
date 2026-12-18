@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { verifyNetwork } from '@/lib/genlayer/capabilities'
-import { NETWORKS } from '@/lib/genlayer/networks'
-import { encodeAbiParameters } from 'viem'
+import { NETWORKS, TEST_DEPLOYMENT_NODE_URLS } from '@/lib/genlayer/networks'
+import { createReadClient, readContractMethod } from '@/lib/genlayer/client'
+import { abi } from 'genlayer-js'
+import { encodeAbiParameters, toHex } from 'viem'
 
 const originalClarke = { ...NETWORKS['testnet-clarke'] }
+const originalBradbury = { ...NETWORKS['testnet-bradbury'] }
 afterEach(() => {
   vi.unstubAllGlobals()
   Object.assign(NETWORKS['testnet-clarke'], originalClarke)
+  Object.assign(NETWORKS['testnet-bradbury'], originalBradbury)
 })
 function responses(overrides: Record<string, unknown> = {}) {
   vi.stubGlobal(
@@ -55,27 +59,41 @@ describe('network readiness', () => {
     await expect(verifyNetwork('testnet-asimov')).rejects.toThrow('Historical access')
     expect(fetch).not.toHaveBeenCalled()
   })
-  it('verifies public deployment identity and blocks a node that is still syncing', async () => {
-    const network = NETWORKS['testnet-clarke']
-    Object.assign(network, { rpcUrl: 'https://node.invalid', writeEnabled: true })
+  it.each(['testnet-clarke', 'testnet-bradbury'] as const)('binds %s to its own node, genesis and manager', async (id) => {
+    const network = NETWORKS[id]
+    const other = id === 'testnet-clarke' ? 'testnet-bradbury' : 'testnet-clarke'
+    network.rpcUrl = TEST_DEPLOYMENT_NODE_URLS[id]
     let blocksBehind = 1
     let manager = network.addressManager!
+    let genesis = network.genesisHash
+    const address = `0x${'7'.repeat(40)}`
     const snapshots: string[] = []
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (_url: string, options: RequestInit) => {
+      vi.fn(async (url: string, options: RequestInit) => {
+        expect(url).toBe(TEST_DEPLOYMENT_NODE_URLS[id])
         const { method, params } = JSON.parse(String(options.body))
         let result: unknown
         if (method === 'eth_chainId') result = '0x107d'
         else if (method === 'eth_blockNumber') result = '0x100'
-        else if (method === 'eth_getBlockByNumber') result = { hash: network.genesisHash }
+        else if (method === 'eth_getBlockByNumber') result = { hash: genesis }
         else if (method === 'eth_getCode') result = '0x1234'
+        else if (method === 'gen_getContractCode') {
+          expect(params[0].address).toBe(address)
+          result = 'cHJvYmU='
+        } else if (method === 'gen_getContractSchema') {
+          expect(params).toEqual([{ code: 'cHJvYmU=' }])
+          result = { methods: { get_value: { params: [], kwparams: {}, readonly: true } } }
+        } else if (method === 'gen_call') {
+          expect(params[0]).toMatchObject({ type: 'read', to: address })
+          result = toHex(abi.calldata.encode(id))
+        }
         else if (method === 'gen_syncing')
           result = { syncedBlock: '0x100', latestBlock: '0x100', blocksBehind }
         else if (method === 'eth_call') {
           const registryLookup =
             params[0].to.toLowerCase() === network.addressManager!.toLowerCase()
-          if (registryLookup) snapshots.push(params[1])
+          snapshots.push(params[1])
           result = encodeAbiParameters(
             [{ type: 'address' }],
             [registryLookup ? `0x${'4'.repeat(40)}` : (manager as `0x${string}`)]
@@ -84,14 +102,23 @@ describe('network readiness', () => {
         return Response.json({ jsonrpc: '2.0', id: 1, result })
       })
     )
-    await expect(verifyNetwork('testnet-clarke')).rejects.toThrow('still syncing')
+    await expect(verifyNetwork(id)).rejects.toThrow('still syncing')
     blocksBehind = 0
-    expect(await verifyNetwork('testnet-clarke')).toMatchObject({
+    expect(await verifyNetwork(id)).toMatchObject({
       chainId: 4221,
       deploymentId: network.deploymentId,
     })
     expect(snapshots.every((snapshot) => snapshot === '0x100')).toBe(true)
-    manager = `0x${'5'.repeat(40)}`
-    await expect(verifyNetwork('testnet-clarke')).rejects.toThrow('different consensus deployment')
+    await expect(readContractMethod(id, address, 'get_value')).resolves.toBe(id)
+    manager = NETWORKS[other].addressManager!
+    await expect(createReadClient(id)).rejects.toThrow('different consensus deployment')
+    genesis = `0x${'0'.repeat(64)}`
+    await expect(createReadClient(id)).rejects.toThrow('genesis')
+    vi.mocked(fetch).mockClear()
+    for (const url of ['', network.chainRpcUrl, TEST_DEPLOYMENT_NODE_URLS[other]]) {
+      network.rpcUrl = url
+      await expect(createReadClient(id)).rejects.toThrow(/configured|qualification/)
+    }
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

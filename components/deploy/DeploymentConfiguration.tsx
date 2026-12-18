@@ -33,7 +33,7 @@ export default function DeploymentConfiguration() {
       ? runtimeCheck.schema
       : null
   const prepare = (testing = false) => {
-    if (!schema) return
+    if (!schema || (!testing && !network.writeEnabled)) return
     try {
       encodeFormInvocation(constructorArgs, schema.ctor)
       setInputError(null)
@@ -80,7 +80,11 @@ export default function DeploymentConfiguration() {
           {inputError}
         </Notice>
       )}
-      {!isConnected ? (
+      {!network.writeEnabled ? (
+        <Notice title="Deployment and fee review unavailable">
+          {network.unavailableReason}
+        </Notice>
+      ) : !isConnected ? (
         <Notice title="Connect to deploy">
           <p>
             Your wallet signs the transaction. Reading and source preparation remain available

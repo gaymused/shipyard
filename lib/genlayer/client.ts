@@ -1,13 +1,14 @@
 import { createClient } from 'genlayer-js'
 import type { CalldataEncodable, TransactionHash } from 'genlayer-js/types'
 import { getAddress, isAddress } from 'viem'
-import { resolveSdkChain } from './chains'
+import { deploymentFingerprint, resolveSdkChain } from './chains'
+import { verifyNetwork } from './capabilities'
 import { asWalletProvider } from './provider'
 import { encodeSchemaInvocation } from './schema'
 import { readWithDeadline } from './deadline'
 import { decodeContractCode } from './code-bytes'
 import type { NetworkId } from '@/types'
-import { assertExecutionNetwork } from './networks'
+import { assertExecutionNetwork, NETWORKS } from './networks'
 
 type SdkClient = ReturnType<typeof createClient>
 export type GenLayerClient = SdkClient & {
@@ -55,9 +56,16 @@ export async function createReadClient(
   networkId: NetworkId,
   account?: string
 ): Promise<GenLayerClient> {
+  const network = NETWORKS[networkId]
+  const verified = network.addressManager ? await verifyNetwork(networkId) : null
+  const chain = await resolveSdkChain(networkId)
+  if (verified && (verified.deploymentId !== network.deploymentId ||
+      verified.deploymentFingerprint !== deploymentFingerprint(chain))) {
+    throw new Error('The selected consensus deployment changed during the read check.')
+  }
   return boundedReads(
     createClient({
-      chain: await resolveSdkChain(networkId),
+      chain,
       ...(account ? { account: checkedAddress(account) } : {})
     })
   )

@@ -119,9 +119,11 @@ function fixture(receipt = finalized) {
   return { client, provider, deps, persisted, events, review }
 }
 
-it.each([true, false])('requires a wallet-observed settlement hash for non-Studio submission (captured=%s)', async captured => {
+it.each([
+  ['testnet-clarke', true], ['testnet-clarke', false],
+  ['testnet-bradbury', true], ['testnet-bradbury', false]
+] as const)('requires a wallet-observed settlement hash for %s (captured=%s)', async (networkId, captured) => {
   const f = fixture()
-  const networkId = 'testnet-clarke' as const
   const network = NETWORKS[networkId]
   const original = network.writeEnabled
   const sdkHash = `0x${'8'.repeat(64)}` as const
@@ -154,6 +156,20 @@ it.each([true, false])('requires a wallet-observed settlement hash for non-Studi
     network.writeEnabled = original
   }
 })
+
+it.each(['testnet-clarke', 'testnet-bradbury'] as const)(
+  'blocks %s deployment, writes and fee review before wallet access',
+  async (networkId) => {
+    const f = fixture()
+    for (const kind of ['deploy', 'write'] as const) {
+      await expect(executeTransaction({ ...intent, kind, networkId },
+        { provider: f.provider, reviewQuote: f.review }, f.deps)).rejects.toThrow('Transaction execution is unavailable')
+    }
+    expect(f.deps.verify).not.toHaveBeenCalled()
+    expect(f.provider.request).not.toHaveBeenCalled()
+    expect(f.review).not.toHaveBeenCalled()
+  }
+)
 
 describe('transaction submission and outcomes', () => {
   it('requires explicit permission renewal after wallet error 4100 without retrying or inventing a submission', async () => {

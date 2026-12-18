@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useDeployStore } from '@/hooks/useDeployStore'
 import ContractPanel from '@/components/interact/ContractPanel'
-import { NETWORKS, isNetworkId } from '@/lib/genlayer/networks'
+import { getAllNetworks, NETWORKS, isNetworkId } from '@/lib/genlayer/networks'
 import type { NetworkId } from '@/types'
 import AppPage from '@/components/layout/AppPage'
 import { Badge, Notice } from '@/components/ui/Foundation'
@@ -82,6 +82,18 @@ export default function InteractPage() {
       actions={<Badge>{NETWORKS[networkId].name}</Badge>}
     >
       <BackLink />
+      {networkParam === null && !expectedEnvironmentId && !workspaceId && !releaseId && (
+        <label className="sy-field">
+          Contract environment
+          <select value={networkId} onChange={(event) => {
+            const id = event.target.value
+            if (isNetworkId(id)) setSelectedNetwork(id)
+          }}>
+            {getAllNetworks().filter((network) => network.status !== 'retired' || network.id === networkId)
+              .map((network) => <option key={network.id} value={network.id}>{network.name}</option>)}
+          </select>
+        </label>
+      )}
 
       {releaseLinkInvalid ? (
         <Notice title="Incomplete release link" error>
