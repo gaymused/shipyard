@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const npmCli = process.env.npm_execpath
@@ -17,6 +18,13 @@ const files = packed.files.map(file => file.path).sort()
 assert.deepEqual(files, ['LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'examples/network-read.mjs', 'package.json'])
 const packageInfo = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 assert.equal(packageInfo.private, true)
+const localApi = process.argv[2]
+if (localApi) {
+  const origin = new URL(localApi)
+  assert.ok(origin.protocol === 'http:' && origin.hostname === 'localhost' && origin.port &&
+    !origin.username && !origin.password && origin.pathname === '/' && !origin.search && !origin.hash,
+  'Use the explicitly selected local qualification preview.')
+}
 writeFileSync(join(temporary, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
 npm(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(temporary, packed.filename)], temporary)
 writeFileSync(join(temporary, 'consumer.mjs'), `
@@ -37,6 +45,31 @@ for(const module of ['faucet','guardian','bridge','crossChain','interoperability
 assert.deepEqual(await catalogClient.faucet.directory(),[]);
 `)
 execFileSync(process.execPath, [join(temporary, 'consumer.mjs')], { cwd: temporary, stdio: 'pipe' })
+
+if (localApi) {
+  writeFileSync(join(temporary, 'local-api.mjs'), `
+import assert from 'node:assert/strict';
+import { createShipyardClient } from 'shipyard-sdk-local';
+const client = createShipyardClient({ baseUrl: process.argv[2] });
+const [networks, products] = await Promise.all([client.networks(), client.products()]);
+const shared = networks.catalog.deployments.filter(item => ['testnet-clarke', 'testnet-bradbury'].includes(item.id));
+assert.equal(shared.length, 2);
+assert.ok(shared.every(item => item.chainId === 4221 && item.executionEnabled === false));
+assert.notEqual(shared[0].deploymentId, shared[1].deploymentId);
+assert.equal(products.executionEnabled, false);
+assert.deepEqual(products.routes, []);
+assert.ok((await client.faucet.directory()).some(item => item.mode === 'external' && item.enabled));
+for (const name of ['faucet', 'guardian', 'bridge', 'crossChain', 'interoperability', 'settlement']) {
+  assert.equal((await client[name].status()).availability, 'unavailable');
+}
+// The isolated preview intentionally lacks durable RPC quota configuration.
+// A naked local API must deny before making a provider request.
+for (const chain of ['genlayer-testnet', 'genlayer-mainnet']) {
+  await assert.rejects(client.readBlockchain(chain), { code: 'HTTP', status: 503 });
+}
+`)
+  execFileSync(process.execPath, [join(temporary, 'local-api.mjs'), localApi], { cwd: temporary, stdio: 'pipe' })
+}
 
 const requests = []
 const server = createServer((request, response) => {
@@ -74,6 +107,8 @@ try {
   assert.equal(requests.length, 1)
 } finally { await new Promise(resolveClosed => server.close(resolveClosed)) }
 console.log(JSON.stringify({ package: packageInfo.name, version: packageInfo.version, files,
+  artifactSha256: createHash('sha256').update(readFileSync(join(temporary, packed.filename))).digest('hex'),
   isolatedImport: 'passed', cliLoopback: 'passed', invalidInput: 'passed',
-  scope: 'Offline local tarball consumer and synthetic loopback response. No live RPC, signing or publication.' }, null, 2))
+  localApi: localApi ? 'Catalogs, module availability and durable quota denial passed' : 'not requested',
+  scope: 'Offline tarball, synthetic successful CLI read and optional isolated app API checks. No live RPC, signing or publication.' }, null, 2))
 // Keep the isolated artifact for inspection; it contains only public package files.
