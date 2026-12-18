@@ -52,7 +52,8 @@ export const NETWORKS: Record<NetworkId, Network> = {
   },
   'testnet-asimov': {
     id: 'testnet-asimov', name: 'Testnet Asimov', sdkPreset: 'testnetAsimov', chainId: 4221,
-    rpcUrl: 'https://rpc-asimov.genlayer.com', chainRpcUrl, explorerUrl: 'https://explorer-asimov.genlayer.com',
+    rpcUrl: 'https://rpc-asimov.genlayer.com', chainRpcUrl: 'https://rpc-asimov.genlayer.com',
+    explorerUrl: 'https://explorer-asimov.genlayer.com',
     status: 'retired', isLive: false, writeEnabled: false, resetsExpected: false,
     deploymentId: 'asimov:legacy', unavailableReason: 'Historical access only. New transactions are disabled.',
     description: 'Legacy environment retained for historical records and links.',
@@ -120,7 +121,7 @@ export function getPublicNetworkCatalog() {
     })),
     deployments: getAllNetworks().map(network => ({
       id: network.id, name: network.name, chainId: network.chainId,
-      blockchainId: network.chainId === 4221 ? 'genlayer-testnet' : network.id,
+      blockchainId: network.id === 'testnet-clarke' || network.id === 'testnet-bradbury' ? 'genlayer-testnet' : network.id,
       deploymentId: network.deploymentId, addressManager: network.addressManager,
       status: network.status, resetsExpected: network.resetsExpected,
       description: network.description, explorerUrl: network.explorerUrl,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { PUBLIC_PRODUCTS, isPublicProductPath } from '@/lib/product-pages'
 import { NAV_ITEMS } from '@/components/layout/navItems'
-import { assertExecutionNetwork, getPublicNetworkCatalog } from '@/lib/genlayer/networks'
+import { assertExecutionNetwork, getPublicLegacyNetworks, getPublicNetworkCatalog } from '@/lib/genlayer/networks'
 
 describe('isolated public products', () => {
   it('publishes implemented products without adding application navigation', () => {
@@ -33,5 +33,18 @@ describe('isolated public products', () => {
     })
     expect(mainnet?.executionEnabled).toBe(false)
     expect(() => assertExecutionNetwork(mainnet?.id)).toThrow()
+  })
+
+  it('separates historical Asimov from the shared Clarke and Bradbury blockchain', () => {
+    const { blockchains, deployments } = getPublicNetworkCatalog()
+    expect(deployments.filter(item => item.blockchainId === 'genlayer-testnet').map(item => item.id).sort())
+      .toEqual(['testnet-bradbury', 'testnet-clarke'])
+    expect(deployments.find(item => item.id === 'testnet-asimov')).toMatchObject({
+      blockchainId: 'testnet-asimov', deploymentId: 'asimov:legacy', chainId: 4221, status: 'retired', executionEnabled: false,
+    })
+    expect(blockchains.map(item => item.id)).not.toContain('testnet-asimov')
+    expect(getPublicLegacyNetworks().find(item => item.id === 'testnet-asimov')?.chainRpcUrl)
+      .toBe('https://rpc-asimov.genlayer.com')
+    expect(() => assertExecutionNetwork('testnet-asimov')).toThrow()
   })
 })
