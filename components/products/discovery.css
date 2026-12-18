@@ -40,3 +40,62 @@
   .px-product .px-identity-window, .px-product .px-eligibility-window { padding: 14px; box-shadow: none; }
   .px-product .px-identity-art { margin-right: 0; }
 }
+
+/* Keep directory labels and evidence readable alongside the larger hero type. */
+.px-product .px-directory-toolbar label,
+.px-product .px-network-index small,
+.px-product .px-provider-mode,
+.px-product .px-directory-count {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.px-product .px-directory-toolbar label { font-weight: 500; }
+.px-product .px-read-console dl,
+.px-product .px-deployment-entry dl,
+.px-product .px-read-console .sy-notice,
+.px-product .px-read-console p,
+.px-product .px-deployment-entry > p,
+.px-product .px-faucet-terms,
+.px-product .px-provider-link,
+.px-product .px-directory-footnote {
+  font-size: 14px;
+}
+.px-product .px-provider-link { color: #dedede; }
+.px-product .px-faucet-terms summary { min-height: 44px; }
+.px-product .px-art-chrome,
+.px-product .px-chain-header div > span,
+.px-product .px-faucet-provider div > span,
+.px-product .px-identity-row,
+.px-product .px-eligibility-line,
+.px-product .px-identity-row code,
+.px-product .px-consensus-pair > div > span,
+.px-product .px-consensus-pair code,
+.px-product .px-identity-window > p,
+.px-product .px-eligibility-window > p,
+.px-product .px-allocation-line span {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.px-product .px-network-index small { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .px-product .px-network-index strong { font-size: 15px; }
+  .px-product .px-art-chrome { flex-wrap: wrap; }
+}
+
+.px-product .px-faucet-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  flex: 0 0 52px;
+  align-self: start;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  background: #111;
+}
+.px-product .px-faucet-mark img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}

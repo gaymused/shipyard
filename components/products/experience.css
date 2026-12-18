@@ -35,3 +35,36 @@
   .px-product h2 { font-size: 28px; }
   .px-product .px-bridge-hero { grid-template-columns: 1fr; gap: 34px; padding: 52px 0 48px; }
 }
+
+/* Shared reading scale and footer hierarchy. */
+.px-product { font-size: 16px; --px-muted: #b4b4b4; }
+.px-product .px-header nav { font-size: 14px; }
+.px-product .px-kicker { font-size: 13px !important; letter-spacing: .09em; }
+.px-product .px-note { font-size: 14px !important; line-height: 1.55 !important; }
+.px-product .px-overline, .px-product .px-rule span, .px-product .px-mono { font-size: 13px; line-height: 1.5; }
+.px-product .px-rule span { text-align: end; }
+.px-product .px-code-bar { font-size: 13px; line-height: 1.45; }
+.px-product .px-code pre, .px-product .sy-code-sample { font-size: 14px; line-height: 1.65; }
+.px-product .sy-field label, .px-product .sy-inline-actions, .px-product .sy-notice { font-size: 14px; }
+.px-product .sy-badge { font-size: 13px; }
+.px-product .px-footer {
+  max-width: 1220px;
+  padding: 64px 40px 28px;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.px-product .px-footer nav { min-width: 0; gap: 0; }
+.px-product .px-footer nav > p { margin: 0 0 5px; color: #fff; font-weight: 500; }
+.px-product .px-footer nav a { color: #d4d4d4; font-size: 14px; font-weight: 400; line-height: 20px; }
+.px-product .px-footer nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.px-product .px-footer-brand > p { max-width: 195px; margin-top: 14px; }
+.px-product .px-footer-caption { grid-column: 1 / -1; padding-top: 22px; border-top: 1px solid var(--px-line); color: #b4b4b4; }
+.px-product .px-closing p { font-size: 16px; line-height: 26px; }
+@media (max-width: 767px) {
+  .px-product .px-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 36px 20px 24px; gap: 26px 17px; }
+  .px-product .px-footer-brand { grid-column: 1 / -1; }
+  .px-product .px-closing h2 { font-size: 24px; line-height: 28px; }
+}
+.px-product .px-closing > svg { display: block; margin-inline: auto; }

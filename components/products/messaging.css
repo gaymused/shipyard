@@ -35,3 +35,70 @@
 
 
 .px-product .mx-wire-front { height: auto; min-height: 360px; }
+
+/* Keep protocol labels legible without lettering colliding on the wireframes. */
+.px-product .mx-wire-title,
+.px-product .mx-wire-field > span,
+.px-product .mx-wire-field strong,
+.px-product .mx-wire-bottom,
+.px-product .mx-node-rule {
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.px-product .mx-message-scene { min-height: 480px; }
+.px-product .mx-wire-title { flex-wrap: wrap; }
+.px-product .mx-wire-bottom { flex-wrap: wrap; }
+.px-product .mx-window-heading,
+.px-product .mx-demo-label,
+.px-product .mx-endpoints small,
+.px-product .mx-packet-line span,
+.px-product .mx-topology-node small,
+.px-product .mx-topology-caption > span,
+.px-product .mx-comparison .mx-table-label {
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.px-product .mx-topology-node strong,
+.px-product .mx-comparison > div,
+.px-product .mx-integration pre {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.px-product .mx-topology-node:focus-visible { z-index: 3; }
+.px-product .mx-topology-node { min-width: 0; overflow-wrap: anywhere; }
+.px-product .mx-packet-line span { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+@media (max-width: 767px) {
+  .px-product .mx-window-heading { flex-wrap: wrap; }
+  .px-product .mx-topology-map { gap: 16px; padding-inline: 14px; }
+  .px-product .mx-topology-node { transform: none; }
+  .px-product .mx-topology-caption > span { overflow-wrap: anywhere; }
+  .px-product .mx-packet-line span { white-space: normal; text-align: center; }
+  .px-product .mx-comparison > div { grid-template-columns: minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr); gap: 9px; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 1100px) {
+  .px-product .mx-topology-map {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+    padding: 24px;
+    gap: 16px;
+  }
+  .px-product .mx-topology-map > svg { display: none; }
+  .px-product .mx-topology-map > .mx-topology-node {
+    position: static;
+    width: auto;
+    transform: none;
+    min-height: 150px;
+  }
+}
+@media (max-width: 440px) {
+  .px-product .mx-topology-map { padding: 16px; gap: 12px; }
+}
+
+@media (min-width: 1101px) {
+  .px-product .mx-topology-map { min-height: 460px; }
+  .px-product .mx-topology-map > .mx-settlement { top: 300px; }
+}

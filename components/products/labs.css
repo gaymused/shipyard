@@ -101,3 +101,41 @@
   .px-product .px-guardian-grid .px-guardian-lab { margin-top: 0; }
   .px-product .px-bridge-workbench { box-shadow: none; }
 }
+
+.px-product .px-guardian-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+.px-product .px-guardian-hero .px-guardian-intro { padding: 0; }
+.px-product .px-guardian-grid .px-guardian-lab { margin-top: 0; }
+.px-product .px-bridge-lifecycle .px-lifecycle-demo { margin-top: 0; }
+.px-product .px-bridge-swap { height: 44px; }
+.px-product .px-bridge-picker label,
+.px-product .px-bridge-amount label,
+.px-product .px-bridge-review,
+.px-product .px-bridge-estimate,
+.px-product .px-bridge-workbench-head small,
+.px-product .px-review-result,
+.px-product .px-disabled-transfer,
+.px-product .px-lab-label,
+.px-product .px-scenario-label,
+.px-product .px-inspection-details > div,
+.px-product .px-inspection-details code,
+.px-product .px-decision p { font-size: 14px !important; }
+.px-product .px-stage-tabs button { font-size: 13px; overflow-wrap: anywhere; }
+.px-product .px-stage-tabs button span { font-size: 12px; }
+.px-product .px-lifecycle-demo > p:last-child { font-size: 15px; min-height: 0; }
+.px-product .px-inspection-wire { font-size: 12px; }
+.px-product .px-inspection-details > div { flex-wrap: wrap; }
+.px-product .px-inspection-details code { max-width: 100%; }
+@media (max-width: 900px) {
+  .px-product .px-guardian-hero { grid-template-columns: 1fr; gap: 35px; }
+}
+@media (max-width: 479px) {
+  .px-product .px-stage-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .px-product .px-architecture-output { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+}

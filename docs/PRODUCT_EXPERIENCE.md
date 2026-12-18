@@ -26,14 +26,23 @@ envelope, code playground and qualification track.
 Reusable primitives provide the frame, section headings and code presentation.
 They deliberately do not prescribe identical page layouts. New visualizations
 must communicate a real product concept and remain useful without animation.
-The reduced-motion preference disables decorative animation and transitions.
+Guardian and Bridge include original animated evidence diagrams. They play once
+when visible and can be replayed with a keyboard. A reduced-motion preference
+shows the static diagram and disables playback. The diagrams make no network
+requests and show protocol concepts rather than live decisions.
+
+The footer uses 14px Inter with 20px line height, weight 500 for group labels
+and 400 for links. The closing action uses a 32px heading on desktop and 24px
+on mobile. Motion, footer and directory styles stay inside the product frame.
 
 ## Functional boundaries
 
 - Network discovery consumes the existing sanitized catalog. Its explicit
   read request retains abort, freshness, chain identity and exact-balance checks.
 - Faucet discovery consumes the existing provider list. External eligibility,
-  allocation and source dates remain visible. No managed claim is enabled.
+  allocation and source dates remain visible. Local marks identify the network
+  for each listing. Sources and attribution live in `public/brand/networks`.
+  No managed claim is enabled.
 - Bridge inspection uses exact local amount conversion and the actual route
   inventory. An unavailable route never produces an invented quote or fee.
 - The Guardian demonstration calls the actual local evaluator with synthetic

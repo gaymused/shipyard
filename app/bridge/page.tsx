@@ -1,3 +1,4 @@
+import ProductMotion from '@/components/products/ProductMotion'
 import Link from 'next/link'
 import ProductFrame, { ProductCode, ProductSection } from '@/components/products/ProductFrame'
 import BridgeExperience, { BridgeLifecycle } from '@/components/products/BridgeExperience'
@@ -23,7 +24,7 @@ export default function BridgePage() {
       <div id="transfer-workbench"><BridgeExperience /></div>
     </section>
     <ProductSection kicker="Transfer lifecycle" title="Follow the transfer through settlement.">
-      <BridgeLifecycle />
+      <div className="px-split px-bridge-lifecycle"><ProductMotion diagram="settlement" /><BridgeLifecycle /></div>
       <div className="px-split px-bridge-story">
         <div><h3>Completion needs evidence from both sides.</h3><p className="px-note">The settlement reducer tracks evidence supplied by verifiers. Each verifier must authenticate its evidence against the original route.</p><Link href="/guardian" className="px-button px-button-secondary">Explore Guardian</Link></div>
         <ol className="px-list">
