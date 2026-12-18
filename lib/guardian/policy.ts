@@ -75,6 +75,31 @@ const sameChain = (a: ChainIdentity, b: ChainIdentity) =>
 /** Fixed positive testnet set. A route claiming testnet status cannot authorize Mainnet. */
 const permittedTestChainIds = new Set([4221, 61999, 61997, 61127, 11155111, 84532, 421614, 97])
 
+function validEmergencyPolicy(emergency: EmergencyPolicy) {
+  return Boolean(emergency && typeof emergency.disableAll === 'boolean' && Array.isArray(emergency.disabledRoutes) &&
+    Array.isArray(emergency.disabledChains) && emergency.disabledRoutes.every(value => typeof value === 'string') &&
+    emergency.disabledChains.every(value => Number.isSafeInteger(value)))
+}
+
+function emergencyBlocksRoute(route: RoutePolicy, emergency: EmergencyPolicy) {
+  return emergency.disableAll || emergency.disabledRoutes.includes(route.id) ||
+    emergency.disabledChains.includes(route.source.chainId) || emergency.disabledChains.includes(route.destination.chainId)
+}
+
+function permittedRouteChains(route: RoutePolicy) {
+  return permittedTestChainIds.has(route.source.chainId) && permittedTestChainIds.has(route.destination.chainId)
+}
+
+function validRouteChains(route: RoutePolicy) {
+  return sameChain(route.source, route.source) && sameChain(route.destination, route.destination)
+}
+
+/** Check eligibility before sharing a quote request with a configured provider. */
+export function canRequestRouteQuote(route: RoutePolicy, emergency: EmergencyPolicy) {
+  return route.enabled === true && validEmergencyPolicy(emergency) && permittedRouteChains(route) &&
+    validRouteChains(route) && !emergencyBlocksRoute(route, emergency)
+}
+
 /** Validate unsigned work only. This subsystem never holds keys or invokes a wallet.
  * Policy and independently decoded quote come from trusted application configuration,
  * not arbitrary provider/client JSON. Every operation must revalidate before signing. */
@@ -107,20 +132,14 @@ function evaluateCheckedTransaction(input: EvaluationInput): GuardianDecision {
   }
   const deny = (reason: string) => { decision.reasons.push(reason) }
   const { route, evidence, quote, transaction: tx, emergency } = input
-  if (typeof emergency.disableAll !== 'boolean' || !Array.isArray(emergency.disabledRoutes) ||
-      !Array.isArray(emergency.disabledChains) ||
-      emergency.disabledRoutes.some(value => typeof value !== 'string') ||
-      emergency.disabledChains.some(value => !Number.isSafeInteger(value))) {
+  if (!validEmergencyPolicy(emergency)) {
     deny('invalid-emergency-policy'); return decision
   }
   if (!Number.isSafeInteger(now) || now < 0) deny('invalid-clock')
   if (!route || route.enabled !== true) { deny('route-unavailable'); return decision }
-  if (emergency.disableAll || emergency.disabledRoutes.includes(route.id) ||
-      emergency.disabledChains.includes(route.source.chainId) || emergency.disabledChains.includes(route.destination.chainId))
-    deny('emergency-disabled')
-  if (!permittedTestChainIds.has(route.source.chainId) || !permittedTestChainIds.has(route.destination.chainId))
-    deny('execution-network-prohibited')
-  if (!sameChain(route.source, route.source) || !sameChain(route.destination, route.destination)) deny('invalid-chain-identity')
+  if (emergencyBlocksRoute(route, emergency)) deny('emergency-disabled')
+  if (!permittedRouteChains(route)) deny('execution-network-prohibited')
+  if (!validRouteChains(route)) deny('invalid-chain-identity')
   if (!route.id || !route.version || quote.routeId !== route.id || quote.routeVersion !== route.version) deny('route-changed')
   if (typeof quote.id !== 'string' || !quote.id.trim()) deny('missing-quote-identity')
   if (!Number.isSafeInteger(quote.expiresAt) || quote.expiresAt <= now || quote.expiresAt > now + 5 * 60_000) deny('quote-expired-or-unbounded')

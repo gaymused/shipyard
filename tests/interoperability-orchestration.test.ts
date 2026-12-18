@@ -46,6 +46,55 @@ it('keeps incomparable units stable and never bypasses emergency checks for fast
   expect((await orchestrateRoutes(f)).proposals.map(item => item.providerId)).toEqual(['expensive', 'cheap'])
   expect((await orchestrateRoutes({ ...fixture(), mode: 'fastest', emergency: async () => ({ disableAll: true, disabledRoutes: [], disabledChains: [] }) })).proposals).toEqual([])
 })
+it('does not send user quote inputs to disabled, prohibited or wrong-chain providers', async () => {
+  const paused = fixture()
+  paused.emergency = async () => ({ disableAll: false, disabledRoutes: ['expensive'], disabledChains: [] })
+  expect((await orchestrateRoutes(paused)).proposals.map(item => item.providerId)).toEqual(['cheap'])
+  expect(paused.adapters[0].propose).not.toHaveBeenCalled()
+
+  const blocked = fixture()
+  blocked.adapters[0].route.enabled = false
+  blocked.adapters[1].route.source = { chainId: 42424242, genesisHash: h('c') }
+  expect((await orchestrateRoutes(blocked)).proposals).toEqual([])
+  for (const adapter of blocked.adapters) expect(adapter.propose).not.toHaveBeenCalled()
+
+  const wrongGenesis = fixture()
+  wrongGenesis.adapters[0].route.destination = { chainId: 84532, genesisHash: h('f') }
+  expect((await orchestrateRoutes(wrongGenesis)).proposals.map(item => item.providerId)).toEqual(['cheap'])
+  expect(wrongGenesis.adapters[0].propose).not.toHaveBeenCalled()
+})
+it('withholds quote requests when emergency policy cannot be read', async () => {
+  const f = fixture()
+  f.emergency = async () => { throw new Error('Unavailable') }
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  for (const adapter of f.adapters) expect(adapter.propose).not.toHaveBeenCalled()
+})
+it('rejects malformed account intent before sharing it with any provider', async () => {
+  const f = fixture()
+  f.request.recipient = 'invalid'
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  for (const adapter of f.adapters) expect(adapter.propose).not.toHaveBeenCalled()
+})
+it('withholds adapter verification after the route is paused during proposal', async () => {
+  const f = fixture()
+  const adapter = f.adapters[0]
+  f.adapters = [adapter]
+  let paused = false
+  f.emergency = async () => ({ disableAll: paused, disabledRoutes: [], disabledChains: [] })
+  vi.mocked(adapter.propose).mockImplementationOnce(async () => { paused = true; return {} })
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  expect(adapter.propose).toHaveBeenCalledOnce()
+  expect(adapter.verify).not.toHaveBeenCalled()
+})
+it('shares only declared quote inputs with adapters', async () => {
+  const f = fixture()
+  const request = { ...f.request, session: 'internal', source: { ...f.request.source, providerToken: 'internal' } }
+  expect((await orchestrateRoutes({ ...f, request })).proposals).toHaveLength(2)
+  for (const adapter of f.adapters) {
+    expect(adapter.propose).toHaveBeenCalledExactlyOnceWith(f.request, expect.any(AbortSignal))
+    expect(adapter.verify).toHaveBeenCalledExactlyOnceWith(expect.anything(), f.request)
+  }
+})
 it('treats provider outages, expired final clock and malformed input as unavailable', async () => {
   const f = fixture(); f.adapters[0].propose = async () => { throw new Error('private') }
   expect((await orchestrateRoutes(f)).proposals.map(item => item.providerId)).toEqual(['cheap'])
@@ -55,7 +104,7 @@ it('treats provider outages, expired final clock and malformed input as unavaila
 it('rejects live route destination drift during final policy resolution', async () => {
   const f = fixture(); let reads = 0
   f.emergency = async () => {
-    if (++reads === 3) {
+    if (++reads === 4) {
       f.adapters[0].route.destination = { chainId: 11155111, genesisHash: h('f') }
       f.adapters[0].evidence.destination = f.adapters[0].route.destination
     }
@@ -67,7 +116,7 @@ it('bounds unavailable final policy and rejects ticker-only fee identities', asy
   vi.useFakeTimers()
   try {
     const f = fixture(); let reads = 0
-    f.emergency = () => ++reads === 3 ? new Promise(() => {}) : Promise.resolve({ disableAll: false, disabledChains: [], disabledRoutes: [] })
+    f.emergency = () => ++reads === 4 ? new Promise(() => {}) : Promise.resolve({ disableAll: false, disabledChains: [], disabledRoutes: [] })
     const pending = orchestrateRoutes(f)
     await vi.advanceTimersByTimeAsync(1001)
     expect((await pending).proposals).toEqual([])

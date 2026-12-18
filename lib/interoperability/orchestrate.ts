@@ -1,5 +1,6 @@
-import { evaluateTransaction, type ChainIdentity, type EmergencyPolicy, type ReviewedQuote,
+import { canRequestRouteQuote, evaluateTransaction, type ChainIdentity, type EmergencyPolicy, type ReviewedQuote,
   type RouteEvidence, type RoutePolicy, type UnsignedTransaction } from '@/lib/guardian/policy'
+import { isAddress, zeroAddress } from 'viem'
 
 export interface RouteRequest {
   id: string
@@ -63,35 +64,47 @@ export async function orchestrateRoutes(input: OrchestrationInput): Promise<Orch
   catch { return { proposals: [], ranking: 'stable', unavailableProviders: [] } }
 }
 async function orchestrateChecked(input: OrchestrationInput): Promise<OrchestrationResult> {
-  const request = structuredClone(input.request)
+  const { id, source, destination, sourceAsset, destinationAsset, account, recipient, amount, minimumOutput } = input.request
+  const request: RouteRequest = {
+    id, source: { chainId: source.chainId, genesisHash: source.genesisHash },
+    destination: { chainId: destination.chainId, genesisHash: destination.genesisHash },
+    sourceAsset, destinationAsset, account, recipient, amount, minimumOutput,
+  }
   const empty = { proposals: [], ranking: 'stable' as const, unavailableProviders: [] }
   if (![request.id, request.sourceAsset, request.destinationAsset].every(value =>
       typeof value === 'string' && /^[a-zA-Z0-9:._-]{1,256}$/.test(value)) ||
+      ![request.account, request.recipient].every(value => typeof value === 'string' && isAddress(value) && value !== zeroAddress) ||
       !integer(request.amount) || BigInt(request.amount) === 0n || !integer(request.minimumOutput) ||
       BigInt(request.minimumOutput) === 0n || !['security-first', 'lowest-cost', 'fastest'].includes(input.mode) ||
       !Array.isArray(input.adapters) || input.adapters.length > 20 ||
       new Set(input.adapters.map(adapter => adapter.id)).size !== input.adapters.length) return empty
+  if (input.adapters.length === 0) return empty
+  const initialPolicy = await boundedPolicy(input.emergency)
   const results = await Promise.all(input.adapters.map(async adapter => {
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     try {
       // Snapshot trusted route/evidence before awaiting an untrusted provider.
       const route = structuredClone(adapter.route), evidence = structuredClone(adapter.evidence), providerId = adapter.id
+      if (!canRequestRouteQuote(route, initialPolicy) ||
+          !sameRequest({ ...request, source: route.source, destination: route.destination }, request)) return null
       const configDigest = JSON.stringify([route, evidence])
       const task = async () => {
         const raw = await adapter.propose(structuredClone(request), controller.signal)
         if (controller.signal.aborted) return null
+        const verificationPolicy = await boundedPolicy(input.emergency)
+        if (controller.signal.aborted || !canRequestRouteQuote(route, verificationPolicy)) return null
         const verified = await adapter.verify(raw, structuredClone(request))
         if (controller.signal.aborted) return null
         if (!verified) return null
         const proposal = structuredClone(verified)
-        if (!sameRequest(proposal.request, request) || !sameRequest({ ...request, source: route.source, destination: route.destination }, request) ||
+        if (!sameRequest(proposal.request, request) ||
             proposal.quote.amount !== request.amount || proposal.quote.minimumOutput !== request.minimumOutput ||
             !feeIdentity(proposal.feeUnit) ||
             (proposal.deliverySeconds !== undefined && (!Number.isSafeInteger(proposal.deliverySeconds) || proposal.deliverySeconds < 0))) return null
         const decision = evaluateTransaction({ route, evidence, quote: proposal.quote, transaction: proposal.transaction,
           expectedAccount: request.account, expectedRecipient: request.recipient, expectedAmount: request.amount,
-          emergency: await boundedPolicy(input.emergency), now: input.now() })
+          emergency: verificationPolicy, now: input.now() })
         return decision.allowed && !controller.signal.aborted ? { providerId, proposal, route, evidence, configDigest } : null
       }
       return await Promise.race([task(), new Promise<null>(resolve => {

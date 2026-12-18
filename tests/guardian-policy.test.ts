@@ -62,8 +62,55 @@ describe('Guardian unsigned transaction policy', () => {
   it('keeps emergency controls effective after a quote is prepared', () => {
     for (const emergency of [{ disableAll: true, disabledRoutes: [], disabledChains: [] },
       { disableAll: false, disabledRoutes: ['isolated-fixture'], disabledChains: [] },
-      { disableAll: false, disabledRoutes: [], disabledChains: [84532] }])
-      expect(evaluateTransaction({ ...fixture(), emergency }).reasons).toContain('emergency-disabled')
+      { disableAll: false, disabledRoutes: [], disabledChains: [4221] },
+      { disableAll: false, disabledRoutes: [], disabledChains: [84532] }]) {
+      const decision = evaluateTransaction({ ...fixture(), emergency })
+      expect(decision.allowed).toBe(false)
+      expect(decision.reasons).toContain('emergency-disabled')
+    }
+  })
+  it('enforces the reviewed fee and transaction value limits independently', () => {
+    const f = fixture()
+    f.quote.fee = f.route.maxFee
+    f.quote.value = f.transaction.value = f.route.maxValue
+    expect(evaluateTransaction(f).allowed).toBe(true)
+
+    f.quote.fee = (BigInt(f.route.maxFee) + 1n).toString()
+    expect(evaluateTransaction(f)).toMatchObject({ allowed: false, reasons: ['fee-or-value-bound'] })
+
+    f.quote.fee = f.route.maxFee
+    f.quote.value = f.transaction.value = (BigInt(f.route.maxValue) + 1n).toString()
+    expect(evaluateTransaction(f)).toMatchObject({ allowed: false, reasons: ['fee-or-value-bound'] })
+
+    f.quote.value = f.route.maxValue
+    expect(evaluateTransaction(f)).toMatchObject({ allowed: false, reasons: ['transaction-binding-mismatch'] })
+  })
+  it('rejects a quote beyond the five-minute review window or at its expiry', () => {
+    const f = fixture()
+    f.quote.expiresAt = now + 5 * 60_000
+    expect(evaluateTransaction(f).allowed).toBe(true)
+
+    for (const expiresAt of [now, now + 5 * 60_000 + 1]) {
+      f.quote.expiresAt = expiresAt
+      expect(evaluateTransaction(f)).toMatchObject({ allowed: false, reasons: ['quote-expired-or-unbounded'] })
+    }
+  })
+  it('rejects a different recipient, target or transaction chain after review', () => {
+    const changedRecipient = fixture()
+    changedRecipient.quote.recipient = target
+    expect(evaluateTransaction(changedRecipient)).toMatchObject({
+      allowed: false, reasons: ['account-recipient-or-target-mismatch']
+    })
+
+    const changedTarget = fixture()
+    changedTarget.transaction.to = recipient
+    expect(evaluateTransaction(changedTarget)).toMatchObject({
+      allowed: false, reasons: ['account-recipient-or-target-mismatch']
+    })
+
+    const changedChain = fixture()
+    changedChain.transaction.chainId = destination.chainId
+    expect(evaluateTransaction(changedChain)).toMatchObject({ allowed: false, reasons: ['transaction-binding-mismatch'] })
   })
   it('rejects malformed amounts, chain identity and changed route versions', () => {
     for (const invalid of ['-1', '1.5', '01', '0', (2n ** 256n).toString()]) {
