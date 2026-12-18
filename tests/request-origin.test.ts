@@ -6,6 +6,24 @@ const request = (url: string, headers: Record<string, string> = {}) => ({
   headers: new Headers(headers)
 })
 
+describe('Next loopback origin normalization', () => {
+  it.each([
+    ['localhost:3015', '127.0.0.1:3015'],
+    ['localhost:3015', '[::1]:3015'],
+    ['127.0.0.1:3015', 'localhost:3015'],
+  ])('compares Origin with the browser authority when %s represents %s', (bound, host) => {
+    expect(requestOrigin(request(`http://${bound}/api`, {
+      host,
+      origin: 'http://outside.example',
+      'x-forwarded-host': 'outside.example'
+    }))).toBe(`http://${host}`)
+  })
+
+  it.each(['outside.example:3015', '127.0.0.1:3016', '0.0.0.0:3015'])('does not rewrite a loopback authority to %s', host => {
+    expect(requestOrigin(request('http://localhost:3015/api', { host }))).toBe('http://localhost:3015')
+  })
+})
+
 describe('request origin on a server bound to all interfaces', () => {
   it('uses the browser destination host for local and LAN previews', () => {
     for (const host of ['localhost:3013', '127.0.0.1:3013', '172.20.10.2:3013', '[::1]:3013'])
