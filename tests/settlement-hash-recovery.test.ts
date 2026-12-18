@@ -82,7 +82,7 @@ it('records a revert only after validating the original hash, submitter and cano
   }
 })
 it('accepts paired creation events only when they agree on the exact transaction ID', async () => {
-  for (const pairedId of [txId, blockHash]) {
+  for (const pairedId of [txId, blockHash] as const) {
     const f = fixture()
     f.receipt.logs.push({ ...f.log,
       topics: encodeEventTopics({ abi: createdEvent, eventName: 'CreatedTransaction', args: { txId: pairedId } }),
