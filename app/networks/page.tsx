@@ -1,15 +1,13 @@
-import PublicFrame from '@/components/layout/PublicFrame'
+import { Layers3, Database, Fingerprint, ArrowDown, Network } from 'lucide-react'
+import Image from 'next/image'
+import ProductFrame from '@/components/products/ProductFrame'
 import NetworksDirectory from '@/components/networks/NetworksDirectory'
 import { getPublicNetworkCatalog } from '@/lib/genlayer/networks'
 import { createPageMetadata } from '@/lib/metadata/site'
+import '@/components/products/discovery.css'
 
-export const metadata = createPageMetadata({ title: 'Networks', description: 'Inspect GenLayer blockchains, consensus deployments, and read-only balance observations without connecting a wallet.', path: '/networks' })
+export const metadata = createPageMetadata({ title: 'Networks', description: 'Explore GenLayer blockchain identities, consensus deployments and explicit read-only connectivity.', path: '/networks' })
 
 export default function NetworksPage() {
-  return <PublicFrame><article className="sy-prose">
-    <p className="sy-eyebrow">Products / Networks</p>
-    <h1>Know your environment.</h1>
-    <p>Compare blockchain identity and consensus deployments. Check connectivity or look up a public GEN balance without connecting a wallet.</p>
-    <NetworksDirectory catalog={getPublicNetworkCatalog()} />
-  </article></PublicFrame>
+  return <ProductFrame product="Networks"><section className="px-hero px-hero-directory"><div><p className="px-kicker">Shipyard Networks / Environment intelligence</p><h1>Every environment.<br /><span>Its own identity.</span></h1><p className="px-lead">Understand the chain beneath your application. Explore consensus deployments, inspect evidence and check exact balances without connecting a wallet.</p><a className="px-button" href="#network-directory">Explore networks <span aria-hidden="true">↓</span></a></div><div className="px-identity-art" role="img" aria-label="Chain 4221 is shared by separate Clarke and Bradbury consensus deployments. Diagram shows configured identity, not live connectivity."><div className="px-art-offset" /><div className="px-identity-window"><div className="px-art-chrome"><span><Network size={16} strokeWidth={1.5} />Network identity</span><span>Configuration / read-only</span></div><div className="px-chain-header"><Image src="/brand/genlayer/GenLayer_Mark_White.svg" alt="GenLayer" width={40} height={38} /><div><strong>GenLayer testnet</strong><span>One blockchain. Separate execution contexts.</span></div></div><div className="px-identity-row"><span><Database size={16} strokeWidth={1.5} />Blockchain identity</span><code>CHAIN 4221</code></div><div className="px-identity-row"><span><Fingerprint size={16} strokeWidth={1.5} />Native balance</span><code>SHARED GEN</code></div><div className="px-branch-wire"><span /><ArrowDown size={16} strokeWidth={1.5} /><span /></div><div className="px-consensus-pair"><div><Layers3 size={20} strokeWidth={1.5} /><strong>Clarke</strong><span>Consensus deployment</span><code>0xa79d…1d0e</code></div><div><Layers3 size={20} strokeWidth={1.5} /><strong>Bradbury</strong><span>Consensus deployment</span><code>0x0192…1d79</code></div></div><p>Distinct managers. Distinct contract state.</p></div></div></section><section id="network-directory" className="px-section"><div className="px-section-head"><div><p className="px-kicker">Explore the registry</p><h2>Know where you build.</h2></div><p>Public configuration and dated evidence.<br />Availability is qualified per capability.</p></div><NetworksDirectory catalog={getPublicNetworkCatalog()} /></section></ProductFrame>
 }

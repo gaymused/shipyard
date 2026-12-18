@@ -1,42 +1,14 @@
 import Link from 'next/link'
-import PublicFrame from '@/components/layout/PublicFrame'
+import { Code2, ScanLine, ListChecks, Flag } from 'lucide-react'
+import ProductFrame from '@/components/products/ProductFrame'
 import { getPublicNetworkCatalog } from '@/lib/genlayer/networks'
 import { createPageMetadata } from '@/lib/metadata/site'
-
-export const metadata = createPageMetadata({
-  title: 'Testnet readiness',
-  description: 'Check which Shipyard testnet workflows are available and how to report an issue.',
-  path: '/testnet'
-})
-
-export default function TestnetPage() {
-  const { deployments } = getPublicNetworkCatalog()
-  return (
-    <PublicFrame>
-      <article className="sy-prose">
-        <h1>Testnet readiness</h1>
-        <p>The public beta is awaiting release qualification. Use the read-only tools below to identify your network and find test assets.</p>
-        <ul>
-          <li><Link href="/networks">Inspect network identity and public balances</Link></li>
-          <li><Link href="/faucet">Find an external test-token provider</Link></li>
-        </ul>
-        <h2>GenLayer environments</h2>
-        <ul>
-          {deployments.map(environment => (
-            <li key={environment.id}>
-              <strong>{environment.name}</strong>. Chain ID {environment.chainId}. {environment.description}
-            </li>
-          ))}
-        </ul>
-        <p>Clarke and Bradbury have separate consensus deployments and share the same testnet GEN balance. Signing on those deployments is gated pending qualification. Mainnet supports read observations only.</p>
-        <h2>Release limits</h2>
-        <p>Managed faucet claims, bridge transfers and cross-chain delivery are unavailable through this beta. Local tests and scoped peer reviews have been conducted. A professional audit is outstanding.</p>
-        <h2>Report an issue</h2>
-        <ul>
-          <li><a href="https://github.com/gaymused/shipyard/issues">Report a public product issue</a></li>
-          <li><a href="https://github.com/gaymused/shipyard/security/advisories/new">Report a security vulnerability privately</a></li>
-        </ul>
-      </article>
-    </PublicFrame>
-  )
-}
+import '@/components/products/developer.css'
+export const metadata=createPageMetadata({title:'Testnet readiness',description:'Inspect Shipyard network identities, scoped qualification evidence and the requirements for a public testnet beta.',path:'/testnet'})
+export default function TestnetPage(){const catalog=getPublicNetworkCatalog();return <ProductFrame product="Testnet readiness">
+<section className="px-hero dev-readiness-hero"><p className="px-kicker">SHIPYARD / QUALIFICATION</p><div className="dev-readiness-title"><h1>Evidence before<br/>execution.</h1><div><p className="px-lead">A transparent view of the environments, capabilities and release boundaries behind Shipyard.</p><p className="dev-release">Public beta <span>Awaiting release qualification</span></p><a href="#qualification" className="px-button">Inspect readiness ↓</a></div></div><div className="dev-release-track" aria-label="Release qualification stages">{[{n:'01',title:'Implementation',state:'Local components',Icon:Code2},{n:'02',title:'Verification',state:'Scoped observations',Icon:ScanLine},{n:'03',title:'Qualification',state:'Open requirements',Icon:ListChecks},{n:'04',title:'Release',state:'Not authorized',Icon:Flag}].map(({n,title,state,Icon})=><div key={n}><span>{n}</span><h3><Icon aria-hidden="true" />{title}</h3><p>{state}</p></div>)}</div></section>
+<section id="qualification" className="px-section"><div className="px-section-head"><p className="px-kicker">ENVIRONMENT MATRIX</p><h2>One chain ID is<br/>not one deployment.</h2><p>Clarke and Bradbury share chain 4221 and a GEN balance. Their consensus deployments and contract state are separate. The registry below is configuration, not a live health report.</p></div><div className="dev-matrix-wrap" role="region" aria-label="Network qualification matrix" tabIndex={0}><table className="dev-matrix"><caption>Configured GenLayer consensus environments</caption><thead><tr><th scope="col">Environment</th><th scope="col">Chain ID</th><th scope="col">Registry state</th><th scope="col">Product execution</th></tr></thead><tbody>{catalog.deployments.map(item=><tr key={item.id}><th scope="row">{item.name}</th><td><code>{item.chainId}</code></td><td>{item.status}</td><td><span className="dev-state">Disabled</span></td></tr>)}</tbody></table></div><p className="px-note">Existing application workflows retain their own guards. This matrix describes the public product execution surface. Historical Asimov remains represented for compatibility.</p><Link href="/networks" className="px-button-secondary">Inspect identities and read connectivity ↗</Link></section>
+<section className="px-section dev-checkpoints"><div><p className="px-kicker">PUBLIC-SAFE EVIDENCE</p><h2>Check the anchor.<br/>Respect its scope.</h2><p>Settlement checkpoints bind historical L2 observations to a corroborated confirmation. They do not prove current provider independence, genesis provenance or every later state transition.</p></div><div>{catalog.blockchains.map(chain=><article className="dev-checkpoint" key={chain.id}><span className="dev-state">{chain.environment}</span><h3>{chain.name}</h3><p>Configuration evidence <time>{chain.evidenceDate}</time></p>{chain.settlementCheckpoint&&<><dl><dt>Historical checkpoint</dt><dd><code>{chain.settlementCheckpoint.height}</code></dd><dt>Corroborated</dt><dd>{chain.settlementCheckpoint.verifiedAt}</dd></dl><a href={chain.settlementCheckpoint.confirmationUrl} target="_blank" rel="noreferrer">View settlement confirmation ↗</a></>}<p>{chain.limitations}</p></article>)}</div></section>
+<section className="px-section"><div className="px-section-head"><p className="px-kicker">RELEASE CRITERIA</p><h2>What still has to hold.</h2></div><div className="dev-requirements">{[['Network workflows','Deployment, state changes, fee outcomes, finality and interrupted recovery must be qualified against the exact environment and runtime. Scoped isolated observations do not open a public signer.'],['Security and operations','Local tests and scoped peer reviews are distinct from professional audit and hosted security qualification. Storage durability, rollback and incident exercises need qualified isolated resources.'],['External infrastructure','Managed faucet allocation, verified bridge routes, authenticated messaging peers and relayers remain dependencies. No execution capability is implied by a directory entry or offline vector.'],['Production boundaries','Mainnet remains read-only. Public deployment, production changes and package publication require separate release authorization. No public beta availability is claimed.']].map(([title,copy],i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
+<section className="px-section dev-incident"><div><p className="px-kicker">WHEN SOMETHING LOOKS WRONG</p><h2>Preserve identity.<br/>Recover deliberately.</h2><p>Keep the original transaction hash, environment, provider and route identity. An unknown outcome is not permission to resubmit. A source receipt alone does not prove destination settlement.</p></div><div className="dev-incident-links"><a href="https://github.com/gaymused/shipyard/issues">Report a public product issue <span>↗</span></a><a href="https://github.com/gaymused/shipyard/security/advisories/new">Report a vulnerability privately <span>↗</span></a><Link href="/faucet">Find external test assets <span>↗</span></Link><Link href="/guardian">Inspect the policy boundary <span>↗</span></Link></div></section>
+</ProductFrame>}

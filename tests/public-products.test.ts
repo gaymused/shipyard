@@ -9,7 +9,7 @@ describe('isolated public products', () => {
     for (const product of PUBLIC_PRODUCTS) {
       expect(isPublicProductPath(product.path)).toBe(true)
       expect(NAV_ITEMS.some(item => String(item.href) === product.path)).toBe(false)
-      expect(readFileSync(`app${product.path}/page.tsx`, 'utf8')).toContain('PublicFrame')
+      expect(readFileSync(`app${product.path}/page.tsx`, 'utf8')).toContain('ProductFrame')
     }
     expect(isPublicProductPath('/networks/unknown')).toBe(false)
   })

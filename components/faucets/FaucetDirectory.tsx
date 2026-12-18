@@ -5,17 +5,19 @@ import { FAUCET_PROVIDERS } from '@/lib/faucets/providers'
 
 export default function FaucetDirectory() {
   const [network, setNetwork] = useState('all')
-  const visible = FAUCET_PROVIDERS.filter(provider => provider.enabled && (network === 'all' || provider.blockchainId === network))
-  return <section className="sy-stack" aria-labelledby="directory-heading">
-    <h2 id="directory-heading">Choose a testing environment</h2>
-    <div className="sy-field"><label htmlFor="faucet-network">Faucet network</label><select id="faucet-network" value={network} onChange={event => setNetwork(event.target.value)}><option value="all">All verified directory entries</option>{FAUCET_PROVIDERS.map(provider => <option key={provider.id} value={provider.blockchainId}>{provider.network}</option>)}</select></div>
-    <p aria-live="polite">{visible.length} external provider entries. Source verification is separate from funding or claim success.</p>
-    {visible.map(provider => <article className="sy-panel" key={provider.id}>
-      <h3>{provider.name}</h3>
-      <dl><dt>Network and asset</dt><dd>{provider.network} / {provider.asset}</dd><dt>Mode</dt><dd>External provider</dd><dt>Source verified</dt><dd>{provider.verifiedAt}</dd><dt>Documented amount</dt><dd>{provider.claimAmount ?? 'Not independently verified; check provider'}</dd><dt>Documented limits</dt><dd>{provider.cooldown ?? 'Not independently verified; check provider'}</dd></dl>
-      <p>{provider.eligibility}</p>
-      <p><a className="sy-button sy-button-primary" href={provider.url} target="_blank" rel="noreferrer">{provider.id === 'genlayer-foundation' ? 'Open official faucet' : `Open ${provider.network} provider`}</a></p>
-      <a className="sy-text-link" href={provider.source} target="_blank" rel="noreferrer">Verify source and current conditions</a>
-    </article>)}
+  const [asset, setAsset] = useState('all')
+  const [search, setSearch] = useState('')
+  const visible = FAUCET_PROVIDERS.filter(provider => provider.enabled && (network === 'all' || provider.blockchainId === network) && (asset === 'all' || provider.asset === asset) && `${provider.name} ${provider.network} ${provider.asset}`.toLowerCase().includes(search.toLowerCase()))
+  return <section className="px-faucet-directory" aria-labelledby="directory-heading">
+    <div className="px-section-head"><div><p className="px-kicker">The test asset directory</p><h2 id="directory-heading">Find your starting point.</h2></div><p>Real provider references. Clear conditions.<br />No wallet connection required.</p></div>
+    <div className="px-directory-toolbar"><label>Search faucets<input type="search" placeholder="Network, asset or provider" value={search} onChange={event => setSearch(event.target.value)} /></label><label htmlFor="faucet-network">Faucet network<select id="faucet-network" value={network} onChange={event => setNetwork(event.target.value)}><option value="all">All verified directory entries</option>{FAUCET_PROVIDERS.map(provider => <option key={provider.id} value={provider.blockchainId}>{provider.network}</option>)}</select></label><label>Token<select value={asset} onChange={event => setAsset(event.target.value)}><option value="all">All test assets</option>{Array.from(new Set(FAUCET_PROVIDERS.map(provider => provider.asset))).map(value => <option key={value} value={value}>{value}</option>)}</select></label></div>
+    <p className="px-directory-count" aria-live="polite">{visible.length} external provider entries. Source verification is separate from funding or claim success.</p>
+    <div className="px-faucet-list">{visible.map(provider => <article className="px-faucet-entry" key={provider.id}>
+      <div className="px-faucet-identity"><span className="px-asset-symbol" aria-hidden="true">{provider.asset === 'GEN' ? '◈' : provider.asset === 'Test ETH' ? '◇' : '↗'}</span><div><p className="px-kicker">{provider.network}</p><h3>{provider.name}</h3><span className="px-provider-mode">External provider · {provider.asset}</span></div></div>
+      <div className="px-faucet-terms"><strong>{provider.claimAmount ?? 'Allocation set by provider'}</strong><p>{provider.cooldown ?? 'Check provider for current limits'}</p><details><summary>Eligibility and source evidence</summary><p>{provider.eligibility}</p><p>Source verified {provider.verifiedAt}. Documented conditions can change.</p><a href={provider.source} target="_blank" rel="noreferrer">Verify source and current conditions ↗</a></details></div>
+      <a className="px-provider-link" href={provider.url} target="_blank" rel="noreferrer">{provider.id === 'genlayer-foundation' ? 'Open official faucet' : `Open ${provider.network} provider`} <span aria-hidden="true">↗</span></a>
+    </article>)}</div>
+    {visible.length === 0 && <p className="px-empty">No providers match these filters. Try a different network or asset.</p>}
+    <div className="px-directory-footnote"><span aria-hidden="true">↳</span><p>Shipyard does not distribute tokens, reserve allocations or execute claims. Provider checks and restrictions apply. Test assets have no mainnet utility.</p></div>
   </section>
 }

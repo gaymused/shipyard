@@ -1,19 +1,13 @@
+import Image from 'next/image'
+import { Droplets, ExternalLink, Github, Wallet, CalendarClock } from 'lucide-react'
 import Link from 'next/link'
 import FaucetDirectory from '@/components/faucets/FaucetDirectory'
-import PublicFrame from '@/components/layout/PublicFrame'
+import ProductFrame from '@/components/products/ProductFrame'
 import { createPageMetadata } from '@/lib/metadata/site'
+import '@/components/products/discovery.css'
 
-export const metadata = createPageMetadata({ title: 'Testnet faucet directory', description: 'Find verified external faucet providers for GenLayer and other development networks. Shipyard does not execute claims.', path: '/faucet' })
+export const metadata = createPageMetadata({ title: 'Testnet faucet directory', description: 'Discover external test-token providers, documented allocations and eligibility requirements.', path: '/faucet' })
 
 export default function FaucetPage() {
-  return <PublicFrame><article className="sy-prose">
-    <p className="sy-eyebrow">Products / Faucet directory</p>
-    <h1>Find test tokens.</h1>
-    <p>This directory links to external providers. Shipyard does not distribute tokens, execute claims, reserve allocations, or bypass provider eligibility. No wallet connection is needed to read this page.</p>
-    <FaucetDirectory />
-    <h2>Availability and scope</h2>
-    <p>The provider documentation was verified; successful claims and current funding were not tested here. No managed Shipyard faucet or third-party claim API is enabled. Documented amounts and limits may change; the external provider makes the eligibility decision.</p>
-    <p>These assets are for testing. This directory supplies no mainnet assets.</p>
-    <Link className="sy-text-link" href="/networks">Inspect network identity and public balances</Link>
-  </article></PublicFrame>
+  return <ProductFrame product="Faucet"><section className="px-hero px-faucet-hero"><p className="px-kicker">Shipyard Faucet / Developer starting points</p><h1>Small tokens.<br /><span>Room to experiment.</span></h1><p className="px-lead">Find test assets for your next idea. Compare external providers and understand the conditions before you leave Shipyard.</p><a className="px-button" href="#faucet-directory">Find test tokens <span aria-hidden="true">↓</span></a><div className="px-faucet-art" role="img" aria-label="Illustration of documented GenLayer Foundation faucet eligibility, not an active claim form"><div className="px-faucet-art-label"><Droplets size={20} strokeWidth={1.5} /><span>Test assets,<br />without the guesswork.</span><div className="px-drip-line" /><span className="px-art-document">Provider conditions<br />before you claim</span></div><div className="px-eligibility-window"><div className="px-art-chrome"><span>Provider reference</span><ExternalLink size={16} strokeWidth={1.5} /></div><div className="px-faucet-provider"><Image src="/brand/genlayer/GenLayer_Mark_White.svg" width={32} height={31} alt="GenLayer" /><div><strong>GenLayer Foundation</strong><span>External faucet · testnet GEN</span></div></div><div className="px-allocation-line"><strong>100 <span>GEN</span></strong><span>Documented allocation<br />Once per week</span></div><div className="px-eligibility-line"><Github size={16} strokeWidth={1.5} /><span>GitHub account requirements</span></div><div className="px-eligibility-line"><Wallet size={16} strokeWidth={1.5} /><span>Eligible ETH balance required</span></div><div className="px-eligibility-line"><CalendarClock size={16} strokeWidth={1.5} /><span>Provider cooldown applies</span></div><p>Documentation reference only. Provider decides eligibility. No claim is submitted here.</p></div></div></section><section id="faucet-directory" className="px-section"><FaucetDirectory /></section><section className="px-section px-onboarding"><div><p className="px-kicker">From discovery to development</p><h2>Start with the<br />right environment.</h2><Link className="px-button" href="/networks">Inspect network identity ↗</Link></div><ol><li><span>01</span><div><h3>Confirm your chain</h3><p>Clarke and Bradbury share chain 4221. Studio balances belong to a different environment.</p></div></li><li><span>02</span><div><h3>Check provider eligibility</h3><p>Follow the provider&apos;s normal claim flow, limits and human verification. No managed Shipyard claims are enabled.</p></div></li><li><span>03</span><div><h3>Verify your public balance</h3><p>Use the Networks reader to request an exact base-unit balance. A directory listing does not prove a provider is funded.</p></div></li></ol></section></ProductFrame>
 }

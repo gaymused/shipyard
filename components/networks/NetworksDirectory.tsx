@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { formatUnits, isAddress } from 'viem'
 import { Badge, Button, Field, Notice } from '@/components/ui/Foundation'
@@ -11,6 +12,10 @@ type Catalog = ReturnType<typeof getPublicNetworkCatalog>
 type Observation = { blockchainId: string; chainId: number; blockNumber: string; blockHash: string; checkedAt: string; expiresAt: string; balanceBaseUnits?: string; address?: string; independentlyVerified: false; executionEnabled: false }
 
 export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
+  const [search, setSearch] = useState('')
+  const [kind, setKind] = useState('all')
+  const visible = catalog.blockchains.filter(item => (kind === 'all' || item.environment === kind) && `${item.name} ${item.chainId} ${catalog.deployments.filter(deployment => deployment.blockchainId === item.id).map(deployment => deployment.name).join(' ')}`.toLowerCase().includes(search.toLowerCase()))
+  const deployments = catalog.deployments.filter(item => `${item.name} ${item.chainId} ${item.status}`.toLowerCase().includes(search.toLowerCase()) && (kind === 'all' || kind === 'testnet'))
   const [selected, select] = useState<string>(catalog.blockchains[0].id)
   const [address, setAddress] = useState('')
   const [busy, setBusy] = useState(false)
@@ -46,7 +51,10 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
       if (!controller.signal.aborted) setError(cause instanceof ReadFailure ? cause.message : 'Read service is unavailable.')
     } finally { if (!controller.signal.aborted) setBusy(false) }
   }
-  return <div className="sy-stack">
+  return <div className="px-discovery">
+    <div className="px-directory-toolbar"><label>Search networks<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name or chain ID" /></label><label>Environment<select value={kind} onChange={event => setKind(event.target.value)}><option value="all">All environments</option>{Array.from(new Set(catalog.blockchains.map(item => item.environment))).map(value => <option key={value} value={value}>{value}</option>)}</select></label></div>
+    <div className="px-network-index" aria-label="Network directory">{visible.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => { clear(); select(item.id) }}><span className="px-network-icon" aria-hidden="true"><Image src="/brand/genlayer/GenLayer_Mark_White.svg" alt="" width={32} height={31} /></span><span><strong>{item.name}</strong><small>{item.environment} · Chain {item.chainId}</small></span><span aria-hidden="true">↗</span></button>)}{visible.length === 0 && <p>No networks match this search.</p>}</div>
+    <div className="px-observation-layout"><div className="px-observation-note"><span className="px-kicker">Inspect the actual boundary</span><h2>One chain.<br />Distinct consensus.</h2><p>Clarke and Bradbury share chain 4221 and native GEN balances. Contract state and consensus deployment identities remain separate.</p><div className="px-chain-diagram"><span>Chain 4221</span><i aria-hidden="true" /><div><span>Clarke</span><span>Bradbury</span></div></div><p>Connectivity is an observation. It never grants permission to sign.</p></div><div className="px-read-console">
     <Notice title="Read observations only">This product prepares no transactions, approvals, transfers, or signatures. A reachable blockchain RPC does not establish Intelligent Contract availability. Independent Mainnet genesis corroboration remains pending.</Notice>
     <section className="sy-panel sy-stack" aria-labelledby="blockchain-heading">
       <h2 id="blockchain-heading">Blockchains and balances</h2>
@@ -72,6 +80,6 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
         {result && <div className="sy-stack"><h3>Last requested observation</h3><p>Block {result.blockNumber}. Observed {result.checkedAt}. Freshness window ends {result.expiresAt}. This is a snapshot, not a live subscription or an independent node comparison.</p>{result.balanceBaseUnits !== undefined && <p className="sy-break">Balance for {result.address}: {formatUnits(BigInt(result.balanceBaseUnits), chain.nativeCurrency.decimals)} {chain.nativeCurrency.symbol} ({result.balanceBaseUnits} base units).</p>}</div>}
       </div>
     </section>
-    <section aria-labelledby="deployment-heading" className="sy-stack"><h2 id="deployment-heading">Consensus deployments</h2><p>Clarke and Bradbury use the same testnet blockchain and account balance. Their consensus managers and contract state are separate. These entries do not qualify new product execution.</p>{catalog.deployments.map(item => <article key={item.id} className="sy-panel"><h3>{item.name}</h3><Badge>{item.status}</Badge><p>{item.description}</p><dl><dt>Wallet chain ID</dt><dd>{item.chainId}</dd><dt>Deployment identity</dt><dd className="sy-break">{item.deploymentId}</dd>{item.addressManager && <><dt>AddressManager</dt><dd className="sy-break">{item.addressManager}</dd></>}<dt>Intelligent Contract reads</dt><dd>{item.intelligentContractReads}</dd><dt>Product execution</dt><dd>Disabled</dd></dl>{item.resetsExpected && <p>Resets are expected. Previously observed state may disappear.</p>}</article>)}</section>
+    </div></div><section aria-labelledby="deployment-heading" className="px-deployments"><h2 id="deployment-heading">Consensus deployments</h2><p>Clarke and Bradbury use the same testnet blockchain and account balance. Their consensus managers and contract state are separate. These entries do not qualify new product execution.</p>{deployments.map(item => <article key={item.id} className="px-deployment-entry"><h3>{item.name}</h3><Badge>{item.status}</Badge><p>{item.description}</p><dl><dt>Wallet chain ID</dt><dd>{item.chainId}</dd><dt>Deployment identity</dt><dd className="sy-break">{item.deploymentId}</dd>{item.addressManager && <><dt>AddressManager</dt><dd className="sy-break">{item.addressManager}</dd></>}<dt>Intelligent Contract reads</dt><dd>{item.intelligentContractReads}</dd><dt>Product execution</dt><dd>Disabled</dd></dl>{item.resetsExpected && <p>Resets are expected. Previously observed state may disappear.</p>}</article>)}</section>
   </div>
 }
