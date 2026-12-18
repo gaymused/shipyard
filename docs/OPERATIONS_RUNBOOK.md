@@ -67,6 +67,45 @@ duration remain release decisions. No person or monitoring service has been
 assigned by assumption. Public administration remains accessible as requested;
 that access does not grant private report text or moderator authority.
 
+## Testnet beta incident triage
+
+Open a restricted incident record when a trigger below is observed. Record UTC
+time, affected environment and capability, the active release and configuration,
+the last known good observation, and the first conflicting observation. Assign an
+incident lead and an operator. Use the narrowest available containment, then verify
+that new affected operations fail while safe observation and recovery still work.
+If a selective control is unavailable, withhold the candidate or seek approval for
+a protected release change or rollback. Only authorized operators may change hosted
+configuration or deploy a rollback under the deployment policy.
+
+Preserve the original transaction, message and delivery identifiers, chain and
+deployment identities, block hashes, route versions, sanitized errors and audit
+records that apply. Keep pending operations bound to their original identities.
+Keep secrets, session tokens and user payloads out of the incident record. Give
+affected users the scope, safe actions and confirmed facts through approved
+channels. Receive sensitive reports through the private advisory process described
+in [SECURITY.md](../SECURITY.md). Record the containment decision, evidence,
+remediation, independent review and approval before reopening the capability.
+
+| Incident and trigger | Immediate containment and recovery | Evidence to reactivate |
+| --- | --- | --- |
+| Key compromise: suspected exposure or unexpected signing, session, or webhook activity | Follow the session procedure below when relevant. Withdraw affected manual maintenance grants when the exposed authority has them. Pause affected webhook subscriptions and keep dispatch unscheduled. Coordinate credential revocation or rotation with the authorized owner or external issuer. | Prove old authority is rejected and replacement authority works only within its intended scope. Reconcile in-flight operations and check tenant isolation. |
+| Malicious dependency: a confirmed advisory affects a reachable path, or reviewed source and artifact digests disagree | Withhold the affected artifact. If already deployed, seek approval to restore a known-good Worker and verify its matching configuration. Preserve the lockfile, package provenance and artifact identity for review. | Verify provenance and integrity of the corrected locked dependency and rebuilt artifact. Run focused regressions, dependency review and isolated build checks. |
+| RPC outage or compromise: repeated verification failures, sync lag, or disagreement about chain, genesis, deployment, runtime or receipts | Withhold new operations through the affected endpoint. Keep reads that rely on it unverified when trustworthy evidence is unavailable. Preserve the original deployment and pending transaction IDs. Qualify any allowed replacement independently before use. | Obtain fresh identity, code, synchronization, read and receipt observations and independent source agreement for the affected capability. |
+| Bridge incident: route, expected destination or amount, provider, or contract evidence no longer matches | Keep the current empty executable route inventory in place. For any future qualified route, block initiation through Guardian once the emergency policy is wired and verified in the operating environment. Preserve original transfer identity and continue safe read-only observation. A protocol-level pause belongs to the external operator. | Requalify route, contract, and provider evidence, compare source and destination observations, and prove pending recovery works during initiation denial. |
+| Contract upgrade: runtime, implementation, controller, or deployment fingerprint changes | Mark the previous evidence stale. Hold new operations on the affected deployment, retaining historical records and safe observations. An externally controlled contract upgrade requires its operator's evidence. | Verify the new implementation and upgrade authority against independent evidence. Recheck compatible SDK, ABI, read, and lifecycle behavior before reopening the affected capability. |
+| Wrong transaction: reviewed destination, chain, account, amount, calldata, or intent differs from the wallet request or submitted transaction | Cancel before signing when possible. After broadcast, preserve the original hash and reviewed intent, withhold retries and inspect the original receipt. Roll back the affected interface through the protected release process if a release caused the mismatch. | Demonstrate denial of mismatched proposals in isolated regression tests. Reconcile outstanding records against exact intent and the observed chain outcome. |
+| Faucet abuse: abuse report, unexplained depletion, or verified eligibility or destination drift | Keep managed Shipyard claims disabled. Hold any candidate containing an unsafe provider entry and remove or correct the link through the reviewed release process. Report provider-side abuse through the provider's authorized channel. | Verify the provider's official destination, current terms and eligibility. Managed claims additionally require authorized allocation, durable limits and isolated abuse regressions. |
+| Data exposure: protected data appears outside its authorized tenant, output or channel | Pause affected webhook subscriptions where applicable. Withdraw relevant grants or obtain an authorized denial or rollback for the affected entry point. Preserve access logs without copying exposed content into incident records. Coordinate credential changes and affected-user communication. | Reproduce the former access safely with two isolated identities and confirm server and database denial. Verify safe response and logging behavior and account for any outstanding deliveries. |
+| Replay: the same authenticated intent or delivery produces duplicate effects, or recorded IDs conflict | Pause an affected webhook subscription and stop manual retries. Use the receiver's durable delivery deduplication when applicable. Keep live cross-chain relaying disabled while it remains unqualified. Preserve IDs, timestamps and outcome records for reconciliation. | Verify duplicate and conflicting submissions fail safely with durable storage, concurrent requests and restarts. Confirm recovery observes original work without resubmitting it. |
+| Settlement inconsistency: evidence disagrees across chains, a reorg invalidates a confirmation, or destination proof disappears | Retain the original route, provider, message and transaction identities. Hold affected initiation or retries, keep settlement pending or unavailable as evidence allows, and continue independent observation. | Verify canonical source finality and independent destination proof for the original identity. Exercise invalidation and recovery while initiation remains disabled. |
+
+The [isolated recovery drill](../tests/incident-recovery-drill.test.ts) covers
+Guardian policy denial, continued observation, reorg invalidation and recovery of
+the original operation with synthetic fixtures. Its results cover local policy
+and settlement behavior. Record separate drill results for the other scenarios
+and actual operator controls before beta acceptance.
+
 ## Restoration and rollback
 
 The current public-schema rehearsal restored 35 tables to a uniquely named local

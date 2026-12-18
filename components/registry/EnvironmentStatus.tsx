@@ -35,7 +35,7 @@ export default function EnvironmentStatus() {
             {result && <p>Checked <time dateTime={result.checkedAt}>{new Date(result.checkedAt).toLocaleString()}</time></p>}
           </div>
           <Badge state={!network.rpcUrl ? 'neutral' : checking ? 'pending' : result?.ready ? 'success' : 'error'}>
-            {!network.rpcUrl ? 'Endpoint not configured' : checking ? 'Checking' : result?.ready ? 'Read check passed' : 'Check failed'}
+            {!network.rpcUrl ? 'Endpoint not configured' : checking ? 'Checking' : result?.ready ? 'Endpoint checks passed' : 'Check failed'}
           </Badge>
         </li>
       })}

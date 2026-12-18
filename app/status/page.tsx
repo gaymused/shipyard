@@ -15,7 +15,11 @@ export default function StatusPage() {
     <p><Link href="/networks">Check a Mainnet or testnet blockchain snapshot and public balance</Link>.</p>
     <h2>External provider availability</h2>
     <p>External faucet funding is unmeasured. The <Link href="/faucet">faucet directory</Link> lists provider eligibility and links.</p>
-    <p>Bridge quotes, settlement and cross-chain messaging are unavailable in the beta candidate.</p>
+    <dl>
+      <dt>Bridge quotes</dt><dd>Unavailable. No route is qualified to return a Shipyard quote.</dd>
+      <dt>Settlement monitoring</dt><dd>Unavailable. Shipyard has no active bridge transfer to monitor.</dd>
+      <dt>Cross-chain messaging</dt><dd>Unavailable. Shipyard has no active message transport.</dd>
+    </dl>
     <LiveCoverage />
   </article></PublicFrame>
 }
