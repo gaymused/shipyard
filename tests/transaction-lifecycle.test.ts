@@ -19,6 +19,7 @@ import {
 import type { GenLayerClient } from '@/lib/genlayer/client'
 import { asWalletProvider, type WalletProvider } from '@/lib/genlayer/provider'
 import { readCachedSource } from '@/lib/genlayer/source-cache'
+import { NETWORKS } from '@/lib/genlayer/networks'
 
 const hash = `0x${'1'.repeat(64)}` as const
 const account = `0x${'2'.repeat(40)}` as const
@@ -117,6 +118,42 @@ function fixture(receipt = finalized) {
   const review = vi.fn(async () => ({ action: 'approve' as const }))
   return { client, provider, deps, persisted, events, review }
 }
+
+it.each([true, false])('requires a wallet-observed settlement hash for non-Studio submission (captured=%s)', async captured => {
+  const f = fixture()
+  const networkId = 'testnet-clarke' as const
+  const network = NETWORKS[networkId]
+  const original = network.writeEnabled
+  const sdkHash = `0x${'8'.repeat(64)}` as const
+  vi.mocked(f.provider.request).mockImplementation(async ({ method }) =>
+    method === 'eth_chainId' ? '0x107d' : method === 'eth_accounts' ? [account] : hash)
+  vi.mocked(f.deps.verify).mockResolvedValue({ networkId, deploymentId: network.deploymentId,
+    deploymentFingerprint: 'local-test', checkedAt: 1000, chainId: 4221, feesEnabled: true })
+  const settlementRpc = vi.fn(async () => null)
+  f.deps.settlementRpc = settlementRpc
+  vi.mocked(f.deps.signer).mockImplementation(async (_network, _account, provider) => {
+    f.client.deployContract.mockImplementation(async () => {
+      if (captured) await asWalletProvider(provider).request({ method: 'eth_sendTransaction', params: [{}] })
+      return sdkHash
+    })
+    return f.client
+  })
+  network.writeEnabled = true
+  try {
+    const execution = executeTransaction({ ...intent, networkId }, { provider: f.provider, reviewQuote: f.review }, f.deps)
+    if (captured) {
+      await expect(execution).resolves.toMatchObject({ hash, hashKind: 'settlement', phase: 'unresolved' })
+      expect(settlementRpc).toHaveBeenCalledWith(network.chainRpcUrl, 'eth_getTransactionReceipt', [hash], undefined)
+    } else {
+      await expect(execution).rejects.toThrow('wallet submission hash was not recorded')
+      expect(settlementRpc).not.toHaveBeenCalled()
+    }
+    expect(f.persisted.every(item => item.hash === hash)).toBe(true)
+    expect(f.client.getTransaction).not.toHaveBeenCalled()
+  } finally {
+    network.writeEnabled = original
+  }
+})
 
 describe('transaction submission and outcomes', () => {
   it('requires explicit permission renewal after wallet error 4100 without retrying or inventing a submission', async () => {

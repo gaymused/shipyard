@@ -81,6 +81,7 @@ export interface TransactionOptions {
   signal?: AbortSignal
 }
 export interface TransactionDependencies {
+  settlementRpc?: typeof rpcRequest
   environmentIdentity?: typeof readEnvironmentIdentity
   verify: typeof verifyNetwork
   signer: typeof createSignerClientWithProvider
@@ -329,18 +330,45 @@ export async function trackTransaction(
   )
     return current
   try {
-    await deps.verify(current.networkId, options.signal)
+    const verified = await deps.verify(current.networkId, options.signal)
     const client = await deps.reader(current.networkId)
     if (current.hashKind === 'settlement') {
-      const envelope = record(
-        await rpcRequest(
-          NETWORKS[current.networkId].chainRpcUrl,
-          'eth_getTransactionReceipt',
-          [current.hash],
-          options.signal
-        )
+      if (current.deploymentId && (current.deploymentId !== NETWORKS[current.networkId].deploymentId ||
+          (verified && verified.deploymentId !== current.deploymentId)))
+        throw new Error('The recorded consensus deployment changed. Keep the original hash for recovery.')
+      const settlementRpc = deps.settlementRpc ?? rpcRequest
+      const settlementCall = (method: string, params: unknown[]) => settlementRpc(
+        NETWORKS[current.networkId].chainRpcUrl, method, params, options.signal
       )
-      if (envelope.status === '0x0')
+      const envelope = record(
+        await settlementCall('eth_getTransactionReceipt', [current.hash])
+      )
+      const expectedConsensus = client.chain.consensusMainContract?.address
+      const hash = (value: unknown): value is string => typeof value === 'string' && /^0x[0-9a-f]{64}$/i.test(value) && !/^0x0+$/i.test(value)
+      const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+      if (!hash(envelope.transactionHash) || !same(envelope.transactionHash, current.hash) ||
+          typeof envelope.from !== 'string' || !isAddress(envelope.from) || !same(envelope.from, current.account) ||
+          !expectedConsensus || typeof envelope.to !== 'string' || !isAddress(envelope.to) || !same(envelope.to, expectedConsensus) ||
+          (envelope.status !== '0x0' && envelope.status !== '0x1') || !hash(envelope.blockHash) ||
+          typeof envelope.blockNumber !== 'string' || envelope.blockNumber.length > 66 || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/i.test(envelope.blockNumber) ||
+          typeof envelope.transactionIndex !== 'string' || envelope.transactionIndex.length > 66 || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/i.test(envelope.transactionIndex))
+        throw new Error('The settlement receipt identity is unresolved. Keep the original hash and resume later.')
+      const block = record(await settlementCall('eth_getBlockByNumber', [envelope.blockNumber, false]))
+      const index = BigInt(envelope.transactionIndex)
+      if (!hash(block.hash) || !same(block.hash, envelope.blockHash) || block.number !== envelope.blockNumber ||
+          !Array.isArray(block.transactions) || index >= BigInt(block.transactions.length) ||
+          typeof block.transactions[Number(index)] !== 'string' || !same(block.transactions[Number(index)], current.hash))
+        throw new Error('The settlement receipt is not in the canonical block. Keep the original hash and resume later.')
+      const finalized = record(await settlementCall('eth_getBlockByNumber', ['finalized', false]))
+      if (!hash(finalized.hash) || typeof finalized.number !== 'string' || finalized.number.length > 66 ||
+          !/^0x(?:0|[1-9a-f][0-9a-f]*)$/i.test(finalized.number) ||
+          BigInt(finalized.number) < BigInt(envelope.blockNumber) ||
+          (finalized.number === envelope.blockNumber && !same(finalized.hash, envelope.blockHash)))
+        throw new Error('The settlement inclusion is not finalized. Keep the original hash and resume later.')
+      if (envelope.status === '0x0') {
+        const confirmation = record(await settlementCall('eth_getBlockByNumber', [envelope.blockNumber, false]))
+        if (confirmation.hash !== block.hash || confirmation.number !== block.number)
+          throw new Error('The settlement block changed during recovery. Keep the original hash and resume later.')
         return publish(
           {
             ...current,
@@ -352,6 +380,7 @@ export async function trackTransaction(
           options,
           deps
         )
+      }
       const chain = client.chain
       const fallback = [
         {
@@ -363,9 +392,19 @@ export async function trackTransaction(
           ]
         }
       ] as const
-      let resolved: string | undefined
+      const matches: string[] = []
+      let invalidCreation = false
+      const creationTopics = new Set([
+        keccak256(toHex('NewTransaction(bytes32,address,address)')),
+        keccak256(toHex('CreatedTransaction(bytes32,uint256)')),
+      ])
       for (const rawLog of Array.isArray(envelope.logs) ? envelope.logs : []) {
         const log = record(rawLog)
+        const creationCandidate = typeof log.address === 'string' &&
+          log.address.toLowerCase() === chain.consensusMainContract?.address.toLowerCase() &&
+          Array.isArray(log.topics) && typeof log.topics[0] === 'string' &&
+          creationTopics.has(log.topics[0].toLowerCase() as `0x${string}`)
+        const previousMatches = matches.length
         if (
           typeof log.address !== 'string' ||
           log.address.toLowerCase() !== chain.consensusMainContract?.address.toLowerCase() ||
@@ -374,7 +413,10 @@ export async function trackTransaction(
           !log.topics.length ||
           !log.topics.every((topic) => typeof topic === 'string' && /^0x[0-9a-f]{64}$/i.test(topic))
         )
+        {
+          if (creationCandidate) invalidCreation = true
           continue
+        }
         for (const abi of [chain.consensusMainContract.abi, fallback]) {
           try {
             const decoded = decodeEventLog({
@@ -385,18 +427,31 @@ export async function trackTransaction(
             const args = record(decoded.args)
             if (
               ['NewTransaction', 'CreatedTransaction'].includes(decoded.eventName ?? '') &&
-              typeof args.txId === 'string'
-            )
-              resolved = args.txId
+              hash(args.txId)
+            ) {
+              if (log.removed !== false || !hash(log.transactionHash) || !same(log.transactionHash, current.hash) ||
+                  !hash(log.blockHash) || !same(log.blockHash, envelope.blockHash) ||
+                  log.blockNumber !== envelope.blockNumber || log.transactionIndex !== envelope.transactionIndex) {
+                invalidCreation = true
+                break
+              }
+              matches.push(args.txId)
+              break
+            }
           } catch {
             /* Other receipt events do not identify the submitted action. */
           }
         }
+        if (creationCandidate && matches.length === previousMatches) invalidCreation = true
       }
-      if (!resolved)
+      if (invalidCreation || matches.length !== 1)
         throw new Error(
           'The settlement receipt does not yet identify a GenLayer transaction. Keep this hash and resume later.'
         )
+      const resolved = matches[0]
+      const confirmedBlock = record(await settlementCall('eth_getBlockByNumber', [envelope.blockNumber, false]))
+      if (confirmedBlock.hash !== block.hash || confirmedBlock.number !== block.number)
+        throw new Error('The settlement block changed during recovery. Keep the original hash and resume later.')
       const oldId = current.id
       if (typeof window !== 'undefined') {
         try {
@@ -410,16 +465,22 @@ export async function trackTransaction(
           /* Tracking remains available when source caching is unavailable. */
         }
       }
-      current = publish(
-        {
+      const upgraded: TransactionRecord = {
           ...current,
           id: transactionKey(current.networkId, resolved),
           hash: checkedHash(resolved),
           hashKind: 'genlayer',
-          settlementHash: current.hash
-        },
+          settlementHash: current.hash,
+          successful: false,
+          phase: 'submitted',
+        }
+      // Persist the new identity before dropping its recoverable original. A
+      // failed write must leave current bound to the original settlement hash.
+      deps.persist(upgraded)
+      current = publish(
+        upgraded,
         options,
-        deps
+        { ...deps, persist: () => {} }
       )
       removeTransaction(oldId)
     }
@@ -695,6 +756,12 @@ export async function executeTransaction(
       } catch (cause) {
         if (captured) return captured
         throw cause
+      }
+      // SDK output does not replace canonical finalized settlement evidence.
+      // Preserve the wallet-observed submission even for corrupt SDK responses.
+      if (!getSdkChain(intent.networkId).isStudio) {
+        if (captured) return captured
+        throw new Error('The wallet submission hash was not recorded. Check your wallet activity before retrying.')
       }
       if (typeof rawHash !== 'string')
         throw new Error(
