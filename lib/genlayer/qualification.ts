@@ -37,15 +37,14 @@ export function qualificationDecision(
     }
   }
   if (evidence.invalidatedAt !== undefined) return historical('Observation invalidated.')
-  const digest = /^0x[0-9a-f]{64}$/i
-  if (!digest.test(evidence.sourceDigest) || !digest.test(evidence.genesisHash) ||
-      (evidence.packageDigest !== null && !digest.test(evidence.packageDigest)) ||
+  const digest = (value: unknown) => typeof value === 'string' &&
+    /^0x[0-9a-f]{64}$/i.test(value) && !/^0x0+$/i.test(value)
+  if (!digest(evidence.sourceDigest) || !digest(evidence.genesisHash) ||
+      (evidence.packageDigest !== null && !digest(evidence.packageDigest)) ||
       !/^0x[0-9a-f]{40}$/i.test(evidence.consensusAddress) ||
       !Number.isSafeInteger(evidence.chainId) || evidence.chainId < 1 ||
       typeof evidence.observationId !== 'string' || !evidence.observationId.trim() ||
-      /^0x0+$/i.test(evidence.sourceDigest) || /^0x0+$/i.test(evidence.genesisHash) ||
-      /^0x0+$/i.test(evidence.consensusAddress) ||
-      (typeof evidence.packageDigest === 'string' && /^0x0+$/i.test(evidence.packageDigest)))
+      /^0x0+$/i.test(evidence.consensusAddress))
     return historical('Incomplete observation identity.')
   for (const field of ['sourceDigest', 'packageDigest', 'runner', 'sdk', 'runtime', 'chainId',
     'genesisHash', 'consensusAddress', 'environmentId', 'action', 'scenario'] as const) {

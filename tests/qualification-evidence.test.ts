@@ -53,4 +53,14 @@ describe('environment-bound qualification', () => {
       expect(qualificationDecision({ ...observation, observationId } as unknown as QualificationEvidence,
         observation, now).status).toBe('historical')
   })
+
+  it('requires a package digest string without coercing objects or arrays', () => {
+    const packageDigest = `0x${'d'.repeat(64)}`
+    const packaged = { ...observation, packageDigest }
+    expect(qualificationDecision(packaged, packaged, now).status).toBe('current')
+    for (const value of [[packageDigest], { toString: () => packageDigest }]) {
+      const malformed = { ...observation, packageDigest: value } as unknown as QualificationEvidence
+      expect(qualificationDecision(malformed, malformed, now).status).toBe('historical')
+    }
+  })
 })
