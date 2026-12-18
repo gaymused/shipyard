@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { takeReviewCapability } from '@/lib/handoff/review-capability'
 import { useConnection } from 'wagmi'
 import { ConnectButton } from '@/components/wallet/ConnectButton'
 import { decodeSharedSource } from '@/lib/genlayer/shared-source'
@@ -760,22 +761,34 @@ function HandoffLoader() {
     registration: Registration
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const capability = useRef<{ id: string; token: string } | null>(null)
   useEffect(() => {
     if (!requestId) return
     let current = true
     setLoaded(null)
     setError(null)
     const storageKey = `shipyard:handoff-review:${requestId}`
-    let token = new URLSearchParams(window.location.hash.slice(1)).get('review')
+    const fragment = takeReviewCapability(window.location.href)
+    if (fragment.present) capability.current = null
+    if (fragment.token) capability.current = { id: requestId, token: fragment.token }
     try {
-      if (token) sessionStorage.setItem(storageKey, token)
-      else token = sessionStorage.getItem(storageKey)
+      // Remove legacy persisted capabilities without restoring them.
+      sessionStorage.removeItem(storageKey)
     } catch {
-      /* The original fragment can still authorize this review. */
+      /* Storage denial cannot affect this in-memory review. */
     }
+    if (window.location.pathname + window.location.search + window.location.hash !== fragment.cleanUrl) {
+      try { window.history.replaceState(window.history.state, '', fragment.cleanUrl) }
+      catch {
+        capability.current = null
+        setError('The private review link could not be cleared. Close this page and retry the original link.')
+        return
+      }
+    }
+    const token = capability.current?.id === requestId ? capability.current.token : null
     if (!token) {
       setError(
-        'The private review capability is missing. Open the exact review link supplied by the caller.'
+        'The private review capability is missing. Reopen the exact review link supplied by the caller; refreshing this page does not restore it.'
       )
       return
     }

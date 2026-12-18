@@ -3,16 +3,14 @@ import { fileURLToPath } from 'node:url'
 /** @type {import('next').NextConfig} */
 
 // ─── Enforced baseline security headers (all routes) ───────────────────────────
-// Deliberately no script/style CSP here: see the Report-Only policy below. The
-// enforced CSP contains ONLY frame-ancestors, which cannot affect resource
-// loading; it just blocks the site (notably the /handoff wallet approval page)
-// from being embedded in a hostile iframe (clickjacking).
+// Resource/script policy remains report-only pending wallet/editor qualification.
+// Enforce frame, plugin and document-base restrictions independently.
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
 ]
 
 // ─── Content-Security-Policy: REPORT-ONLY (does not block anything) ─────────────
