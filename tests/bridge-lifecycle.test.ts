@@ -45,6 +45,17 @@ it('retains original identity during unknown outcomes and never permits a fresh 
   expect(() => f.apply({ kind: 'awaiting-signature', emergency })).toThrow()
   expect(f.observe('source-confirmed').stage).toBe('source-confirmed')
 })
+it('retains a delayed bridge without accepting an unfinalized source failure', () => {
+  const f = setup()
+  f.submit()
+  expect(() => f.apply({ kind: 'failed', proof: { ...proof, finalized: false } })).toThrow('Verified finality required.')
+  expect(f.state().stage).toBe('submitted')
+  f.observe('source-confirmed')
+  expect(f.apply({ kind: 'awaiting-settlement', at: 1_000_000 }).stage).toBe('awaiting-settlement')
+  expect(() => f.apply({ kind: 'completed', proof })).toThrow()
+  expect(f.state().settlement?.identity.sourceTransaction).toBe(identity.sourceTransaction)
+  expect(() => f.apply({ kind: 'submitted', identity })).toThrow()
+})
 it('enforces emergency initiation and expiry while pending recovery needs no initiation grant', () => {
   const f = setup()
   f.apply({ kind: 'quoted', expiresAt: 100 }); f.apply({ kind: 'validated', decision: { allowed: true, checkedAt: 2 } })
