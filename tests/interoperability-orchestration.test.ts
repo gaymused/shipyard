@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { keccak256 } from 'viem'
+import type { EmergencyPolicy } from '@/lib/guardian/policy'
 import { orchestrateRoutes, type AdapterProposal, type RouteRequest, type VerifiedAdapter } from '@/lib/interoperability/orchestrate'
 const h = (c: string) => `0x${c.repeat(64)}`
 const account = `0x${'1'.repeat(40)}`, recipient = `0x${'2'.repeat(40)}`, target = `0x${'3'.repeat(40)}`
@@ -17,7 +18,7 @@ function fixture() {
     return { id, route, evidence, propose: vi.fn(async () => proposal), verify: vi.fn(async raw => raw as AdapterProposal) }
   }
   return { request, adapters: [adapter('expensive', '5'), adapter('cheap', '1')], mode: 'lowest-cost' as const,
-    emergency: async () => ({ disableAll: false, disabledChains: [], disabledRoutes: [] }), now: () => 1000 }
+    emergency: async (): Promise<EmergencyPolicy> => ({ disableAll: false, disabledChains: [], disabledRoutes: [] }), now: () => 1000 }
 }
 it('filters unsafe proposals before ranking exact comparable fees', async () => {
   const f = fixture(); f.adapters[1].evidence.targetRuntimeHash = h('e')
