@@ -1,0 +1,15 @@
+import Link from 'next/link'
+import PublicFrame from '@/components/layout/PublicFrame'
+import { createPageMetadata } from '@/lib/metadata/site'
+
+export const metadata = createPageMetadata({ title: 'Shipyard read-only SDK', description: 'Shipyard read-only SDK: current local capabilities, practical read-only tools and execution limitations.', path: '/sdk' })
+
+export default function ProductPage() {
+  return <PublicFrame><article className="sy-prose"><p className="sy-eyebrow">Products / Shipyard read-only SDK</p><h1>Integrate explicit network reads.</h1><p>Version 0.1.0-dev.0 is a private, local and unpublished development package in this repository. No public package name or registry installation is available. It exposes network catalogs, public product availability and blockchain observations only.</p><h2>Build and run from the repository</h2><pre className="sy-code-sample">{`node node_modules/typescript/bin/tsc -p packages/sdk/tsconfig.json
+node packages/sdk/examples/network-read.mjs http://localhost:3000 genlayer-testnet`}</pre><p>A compatible local service and configured durable read quotas are required. These commands build and run read-only code. They do not publish a package.</p><h2>Use the local ESM build</h2><pre className="sy-code-sample">{`import { createShipyardClient } from './packages/sdk/dist/index.js'
+const client = createShipyardClient({ baseUrl: 'http://localhost:3000' })
+const catalog = await client.networks()
+const products = await client.products()
+const observation = await client.readBlockchain('genlayer-testnet')
+console.log(observation.blockNumber)`}</pre><h2>Runtime and error contract</h2><p>Requires native Fetch, AbortSignal.timeout, Web Streams and bigint, such as Node 22.13 or newer. Use explicit HTTPS or HTTP loopback origins. Reads omit credentials and reject redirects; responses are bounded to 256 KiB. Observation validity is limited to thirty seconds. Treat balances as exact base-unit strings using BigInt.</p><p>ShipyardError codes are CONFIGURATION, INPUT, TRANSPORT, HTTP, RESPONSE and UNAVAILABLE. HTTP errors retain status without exposing upstream bodies. Missing infrastructure may return 429 or 503; it does not establish a zero balance.</p><p>No wallets, authentication, signing, deployment, approval, transfer, bridge or messaging method is exported. Mainnet read support never authorizes Mainnet execution. Package review, provenance and publication require separate release approval.</p><h2>Public product availability</h2><p>The products() method validates /api/products: external faucet directory metadata, an empty qualified route inventory and explicit unavailable execution capabilities. Availability metadata does not authorize a transaction or prove a provider is funded. Source, build instructions and current interfaces are in packages/sdk/README.md in the local checkout; this local development package is not published.</p><p><Link href="/testnet">Review testnet readiness and release limits</Link></p></article></PublicFrame>
+}

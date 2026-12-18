@@ -1,0 +1,10 @@
+import Link from 'next/link'
+import PublicFrame from '@/components/layout/PublicFrame'
+import { createPageMetadata } from '@/lib/metadata/site'
+import { QUALIFIED_EXECUTION_ROUTES, GUARDIAN_POLICY_VERSION } from '@/lib/guardian/policy'
+
+export const metadata = createPageMetadata({ title: 'Guardian policy', description: 'Guardian policy: current local capabilities, practical read-only tools and execution limitations.', path: '/guardian' })
+
+export default function ProductPage() {
+  return <PublicFrame><article className="sy-prose"><p className="sy-eyebrow">Products / Guardian policy</p><h1>Review the policy boundary.</h1><p>Guardian is a local policy module for evaluating unsigned transaction proposals. It checks testnet identities, route versions, quote expiry, amounts, recipient, calldata, deployment evidence and emergency controls. It is not an independent audit or an onchain protection service.</p><section className="sy-panel"><h2>Current route inventory</h2><p>Policy version {GUARDIAN_POLICY_VERSION}. Qualified execution routes: {QUALIFIED_EXECUTION_ROUTES.length}.</p><p>No bridge or messaging transaction can be initiated by this product. A source URL or SDK preset never qualifies a route.</p></section><h2>What must be checked before a route can open</h2><ol><li>Source and destination chain ID plus trusted genesis identity.</li><li>Contract runtime, implementation and upgrade authority, supported selector and decoded arguments.</li><li>Account, recipient, asset, exact amount, fee bounds and reviewed quote expiry.</li><li>Independent deployment evidence and current emergency policy.</li><li>Explicit wallet review, revalidation before signing, and independent destination settlement.</li></ol><p>Current tests cover synthetic policy cases. No live protocol enforcement, independent provider proof verifier or professional audit is established here. Interface restrictions do not pause onchain contracts.</p><p><Link href="/testnet">Review testnet readiness and release limits</Link></p></article></PublicFrame>
+}

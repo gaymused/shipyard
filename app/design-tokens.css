@@ -185,6 +185,7 @@ code, pre, .font-mono { font-family: var(--sy-mono); }
 .sy-source-editor > .sy-section-heading { padding:12px 16px; border-bottom:1px solid var(--sy-line); margin:0; }
 .sy-code-input { display:block; width:100%; resize:vertical; min-height:300px; box-sizing:border-box; padding:18px; background:var(--sy-raised); color:var(--sy-text); border:0; font:calc(13px * var(--sy-text-scale, 1))/1.8 var(--sy-mono); tab-size:4; }
 .sy-code-input:focus-visible { outline:2px solid var(--sy-text); outline-offset:-3px; }
+.sy-code-sample { max-width:100%; margin:0; padding:18px; box-sizing:border-box; background:var(--sy-raised); color:var(--sy-text); font:calc(13px * var(--sy-text-scale, 1))/1.8 var(--sy-mono); white-space:pre-wrap; overflow-wrap:anywhere; }
 .sy-field textarea { width:100%; box-sizing:border-box; padding:12px; background:var(--sy-raised); color:var(--sy-text); border:1px solid var(--sy-strong-line); font:calc(14px * var(--sy-text-scale, 1))/1.7 var(--sy-font); resize:vertical; }
 .sy-field textarea:focus-visible { outline:2px solid var(--sy-text); outline-offset:3px; }
 .sy-notice p { overflow-wrap:anywhere; }

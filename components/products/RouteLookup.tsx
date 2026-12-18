@@ -1,0 +1,9 @@
+'use client'
+import { useState } from 'react'
+import { Button } from '@/components/ui/Foundation'
+
+export default function RouteLookup({ routes }: { routes: Array<{ id: string; source: number; destination: number }> }) {
+  const [source, setSource] = useState('4221'), [destination, setDestination] = useState('84532'), [result, setResult] = useState('')
+  const networks = [['4221', 'GenLayer testnet'], ['61999', 'Studionet'], ['11155111', 'Ethereum Sepolia'], ['84532', 'Base Sepolia'], ['421614', 'Arbitrum Sepolia'], ['97', 'BNB Testnet']]
+  return <section className="sy-panel sy-stack"><h2>Look up qualified routes</h2><p>This checks Shipyard&apos;s current route inventory locally. It does not fetch provider quotes or discover liquidity.</p><div className="sy-field"><label htmlFor="route-source">Source environment</label><select id="route-source" value={source} onChange={event => { setSource(event.target.value); setResult('') }}>{networks.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div><div className="sy-field"><label htmlFor="route-destination">Destination environment</label><select id="route-destination" value={destination} onChange={event => { setDestination(event.target.value); setResult('') }}>{networks.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div><Button onClick={() => { const found = routes.filter(route => route.source === Number(source) && route.destination === Number(destination)); setResult(found.length ? `${found.length} registry entries: ${found.map(route => route.id).join(', ')}. Each still requires current evidence and policy checks.` : 'No qualified route for this pair. Quotes, transaction construction and execution are unavailable.') }}>Check route inventory</Button><p role="status">{result}</p></section>
+}
