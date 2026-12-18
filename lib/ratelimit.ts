@@ -1,4 +1,5 @@
 import { getRedis } from './redis'
+import { ingressClientIp } from './server/ingress'
 
 // Shared fixed-window rate limiter. Uses Upstash Redis when configured so the
 // limit is global across instances. Sensitive and cost-bearing callers request
@@ -54,21 +55,8 @@ export async function rateLimit(
   }
 }
 
-/**
- * The real client IP. Cloudflare supplies `CF-Connecting-IP`; on Vercel the edge appends the true client IP as the LAST
- * `x-forwarded-for` entry and mirrors it in `x-real-ip`, so neither is spoofable
- * by a client-supplied header: unlike the leftmost `x-forwarded-for` value, which
- * the client controls. Prefer `x-real-ip`, then the last forwarded entry.
- */
-export function getClientIp(req: Request): string {
-  const cloudflareIp = req.headers.get('cf-connecting-ip')?.trim()
-  if (cloudflareIp) return cloudflareIp
-  const realIp = req.headers.get('x-real-ip')?.trim()
-  if (realIp) return realIp
-  const xff = req.headers.get('x-forwarded-for')
-  if (xff) {
-    const parts = xff.split(',').map((s) => s.trim()).filter(Boolean)
-    if (parts.length) return parts[parts.length - 1]
-  }
-  return 'unknown'
+// Unsupported ingress shares a conservative quota. Only the Worker entry point
+// supplies per-client identity from platform metadata and its connecting IP.
+export function getClientIp(_request: Request): string {
+  return ingressClientIp()
 }

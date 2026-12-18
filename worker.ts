@@ -1,4 +1,5 @@
 import handler from 'vinext/server/fetch-handler'
+import { withWorkerIngress } from './lib/server/ingress'
 
 interface ShipyardEnv {
   CRON_SECRET: string
@@ -13,7 +14,7 @@ interface CronController {
 
 const shipyardWorker = {
   fetch(request: Request, env: ShipyardEnv, ctx: WorkerContext) {
-    return handler.fetch(request, env, ctx)
+    return withWorkerIngress(request, () => handler.fetch(request, env, ctx))
   },
 
   async scheduled(controller: CronController, env: ShipyardEnv, ctx: WorkerContext) {

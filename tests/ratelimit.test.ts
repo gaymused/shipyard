@@ -1,46 +1,50 @@
 import { describe, it, expect } from 'vitest'
 import { getClientIp } from '@/lib/ratelimit'
+import { withWorkerIngress } from '@/lib/server/ingress'
 
-// getClientIp is what every rate limit keys on. If it can be spoofed, the limits
-// (incl. the OpenRouter cost cap) are meaningless: so its header handling is
-// security-relevant, not cosmetic.
-
-function reqWith(headers: Record<string, string>): Request {
-  return new Request('http://example.com/', { headers })
+function request(ip: string, cf?: { colo: string }, worker?: string) {
+  return Object.assign(new Request('https://genshipyard.com/', {
+    headers: {
+      'cf-connecting-ip': ip,
+      'x-real-ip': '198.51.100.2',
+      'x-forwarded-for': '198.51.100.3',
+      ...(worker === undefined ? {} : { 'cf-worker': worker })
+    }
+  }), { cf })
 }
 
-describe('getClientIp', () => {
-  it('prefers the Cloudflare-authenticated connecting IP', () => {
-    expect(getClientIp(reqWith({
-      'cf-connecting-ip': '203.0.113.8',
-      'x-real-ip': '198.51.100.2',
-    }))).toBe('203.0.113.8')
+describe('rate-limit ingress identity', () => {
+  it('uses one quota for direct requests regardless of forwarding headers', () => {
+    expect(getClientIp(request('203.0.113.7'))).toBe('unknown')
+    expect(getClientIp(request('203.0.113.8', { colo: 'LOS' }))).toBe('unknown')
   })
 
-  it('prefers x-real-ip', () => {
-    expect(getClientIp(reqWith({ 'x-real-ip': '203.0.113.7' }))).toBe('203.0.113.7')
+  it('uses the platform IP only during the trusted Worker invocation', () => {
+    const inbound = request('203.0.113.8', { colo: 'LOS' })
+    expect(withWorkerIngress(inbound, () => getClientIp(new Request(inbound.url)))).toBe('203.0.113.8')
+    expect(getClientIp(inbound)).toBe('unknown')
   })
 
-  it('trims whitespace on x-real-ip', () => {
-    expect(getClientIp(reqWith({ 'x-real-ip': '  203.0.113.7  ' }))).toBe('203.0.113.7')
+  it.each([
+    ['missing metadata', '203.0.113.8', undefined],
+    ['Worker subrequest', '203.0.113.8', { colo: 'LOS' }, 'example.com'],
+    ['malformed IP', '203.0.113.8, 203.0.113.9', { colo: 'LOS' }],
+  ] as const)('uses the shared quota for %s', (_, ip, cf, worker) => {
+    const inbound = request(ip, cf, worker)
+    expect(withWorkerIngress(inbound, () => getClientIp(inbound))).toBe('unknown')
   })
 
-  it('falls back to the LAST x-forwarded-for entry (the platform-appended one)', () => {
-    expect(getClientIp(reqWith({ 'x-forwarded-for': '198.51.100.5' }))).toBe('198.51.100.5')
-    expect(getClientIp(reqWith({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2, 203.0.113.9' }))).toBe(
-      '203.0.113.9'
-    )
-  })
-
-  it('is not spoofable via a client-supplied leftmost x-forwarded-for', () => {
-    // A client sends a fake IP; the platform appends the true one last. We must
-    // key on the trusted last value, never the attacker-controlled first.
-    const spoofed = reqWith({ 'x-forwarded-for': 'evil-spoof, 203.0.113.42' })
-    expect(getClientIp(spoofed)).toBe('203.0.113.42')
-    expect(getClientIp(spoofed)).not.toBe('evil-spoof')
-  })
-
-  it('returns "unknown" when no IP headers are present', () => {
-    expect(getClientIp(reqWith({}))).toBe('unknown')
+  it('isolates overlapping Worker requests across asynchronous work', async () => {
+    const first = request('203.0.113.8', { colo: 'LOS' })
+    const second = request('2001:db8::1', { colo: 'LOS' })
+    const inspect = async (inbound: Request) => {
+      await Promise.resolve()
+      return getClientIp(inbound)
+    }
+    await expect(Promise.all([
+      withWorkerIngress(first, () => inspect(first)),
+      withWorkerIngress(second, () => inspect(second))
+    ])).resolves.toEqual(['203.0.113.8', '2001:db8::1'])
+    expect(getClientIp(first)).toBe('unknown')
   })
 })
