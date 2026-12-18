@@ -392,7 +392,7 @@ export async function trackTransaction(
           ]
         }
       ] as const
-      const matches: string[] = []
+      const matches = new Map<string, string>()
       let invalidCreation = false
       const creationTopics = new Set([
         keccak256(toHex('NewTransaction(bytes32,address,address)')),
@@ -404,7 +404,7 @@ export async function trackTransaction(
           log.address.toLowerCase() === chain.consensusMainContract?.address.toLowerCase() &&
           Array.isArray(log.topics) && typeof log.topics[0] === 'string' &&
           creationTopics.has(log.topics[0].toLowerCase() as `0x${string}`)
-        const previousMatches = matches.length
+        let matched = false
         if (
           typeof log.address !== 'string' ||
           log.address.toLowerCase() !== chain.consensusMainContract?.address.toLowerCase() ||
@@ -435,20 +435,25 @@ export async function trackTransaction(
                 invalidCreation = true
                 break
               }
-              matches.push(args.txId)
+              const event = decoded.eventName!
+              if (matches.has(event)) invalidCreation = true
+              matches.set(event, args.txId.toLowerCase())
+              matched = true
               break
             }
           } catch {
             /* Other receipt events do not identify the submitted action. */
           }
         }
-        if (creationCandidate && matches.length === previousMatches) invalidCreation = true
+        if (creationCandidate && !matched) invalidCreation = true
       }
-      if (invalidCreation || matches.length !== 1)
+      // Some deployments emit one event of each supported type for the same ID.
+      const transactionIds = new Set(matches.values())
+      if (invalidCreation || transactionIds.size !== 1)
         throw new Error(
           'The settlement receipt does not yet identify a GenLayer transaction. Keep this hash and resume later.'
         )
-      const resolved = matches[0]
+      const [resolved] = transactionIds
       const confirmedBlock = record(await settlementCall('eth_getBlockByNumber', [envelope.blockNumber, false]))
       if (confirmedBlock.hash !== block.hash || confirmedBlock.number !== block.number)
         throw new Error('The settlement block changed during recovery. Keep the original hash and resume later.')

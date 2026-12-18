@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { encodeEventTopics } from 'viem'
+import { encodeAbiParameters, encodeEventTopics, parseAbi } from 'viem'
 import { chains, createClient } from 'genlayer-js'
 import { trackTransaction } from '@/lib/genlayer/transactions'
 import type { GenLayerClient } from '@/lib/genlayer/client'
@@ -9,6 +9,7 @@ const settlement = `0x${'1'.repeat(64)}`
 const txId = `0x${'2'.repeat(64)}`
 const blockHash = `0x${'3'.repeat(64)}`
 const account = `0x${'4'.repeat(40)}`
+const createdEvent = parseAbi(['event CreatedTransaction(bytes32 indexed txId, uint256 txSlot)'])
 function fixture() {
   const chain = chains.testnetClarke
   const initial = { id: 'original', networkId: 'testnet-clarke', hash: settlement,
@@ -78,6 +79,20 @@ it('records a revert only after validating the original hash, submitter and cano
     }, 0)
     expect(result.phase).toBe(forged ? 'unresolved' : 'failed')
     expect(result.hash).toBe(settlement)
+  }
+})
+it('accepts paired creation events only when they agree on the exact transaction ID', async () => {
+  for (const pairedId of [txId, blockHash]) {
+    const f = fixture()
+    f.receipt.logs.push({ ...f.log,
+      topics: encodeEventTopics({ abi: createdEvent, eventName: 'CreatedTransaction', args: { txId: pairedId } }),
+      data: encodeAbiParameters([{ type: 'uint256' }], [1n]),
+    })
+    const result = await trackTransaction(f.initial, {}, {
+      verify: vi.fn(), reader: async () => f.client, persist: vi.fn(), now: () => 1,
+      settlementRpc: async (_url, method) => method === 'eth_getTransactionReceipt' ? f.receipt : f.block,
+    }, 0)
+    expect(result.hash).toBe(pairedId === txId ? txId : settlement)
   }
 })
 it('retains pre-final settlement success and revert as unresolved', async () => {
