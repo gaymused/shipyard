@@ -6,8 +6,8 @@ import type { GenLayerClient } from '@/lib/genlayer/client'
 import type { TransactionRecord } from '@/lib/genlayer/transaction-store'
 
 const settlement = `0x${'1'.repeat(64)}`
-const txId = `0x${'2'.repeat(64)}`
-const blockHash = `0x${'3'.repeat(64)}`
+const txId = `0x${'2'.repeat(64)}` as const
+const blockHash = `0x${'3'.repeat(64)}` as const
 const account = `0x${'4'.repeat(40)}`
 const createdEvent = parseAbi(['event CreatedTransaction(bytes32 indexed txId, uint256 txSlot)'])
 function fixture() {
