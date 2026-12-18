@@ -25,7 +25,29 @@ it('filters unsafe proposals before ranking exact comparable fees', async () => 
   const result = await orchestrateRoutes(f)
   expect(result.proposals.map(item => item.providerId)).toEqual(['expensive'])
   expect(result.unavailableProviders).toEqual(['cheap'])
+  expect(f.adapters[1].propose).not.toHaveBeenCalled()
   expect((await orchestrateRoutes(fixture())).proposals.map(item => item.providerId)).toEqual(['cheap', 'expensive'])
+})
+it('requires fresh deployment evidence before sharing quote inputs', async () => {
+  const f = fixture()
+  f.adapters[0].evidence.expiresAt = 1000
+  f.adapters[1].evidence.independentReview = ' '
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  for (const adapter of f.adapters) expect(adapter.propose).not.toHaveBeenCalled()
+})
+it('rechecks deployment evidence freshness before handing a response to verification', async () => {
+  const f = fixture()
+  const [adapter] = f.adapters
+  f.adapters = [adapter]
+  let now = 1000
+  f.now = () => now
+  vi.mocked(adapter.propose).mockImplementationOnce(async () => {
+    now = adapter.evidence.expiresAt
+    return null
+  })
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  expect(adapter.propose).toHaveBeenCalledOnce()
+  expect(adapter.verify).not.toHaveBeenCalled()
 })
 it('requires the adapter identity to agree with its configured policy provider', async () => {
   const f = fixture()
@@ -99,6 +121,18 @@ it('withholds adapter verification after the route is paused during proposal', a
   let paused = false
   f.emergency = async () => ({ disableAll: paused, disabledRoutes: [], disabledChains: [] })
   vi.mocked(adapter.propose).mockImplementationOnce(async () => { paused = true; return {} })
+  expect((await orchestrateRoutes(f)).proposals).toEqual([])
+  expect(adapter.propose).toHaveBeenCalledOnce()
+  expect(adapter.verify).not.toHaveBeenCalled()
+})
+it('withholds adapter verification after trusted deployment configuration drifts', async () => {
+  const f = fixture()
+  const adapter = f.adapters[0]
+  f.adapters = [adapter]
+  vi.mocked(adapter.propose).mockImplementationOnce(async () => {
+    adapter.evidence.targetRuntimeHash = h('f')
+    return {}
+  })
   expect((await orchestrateRoutes(f)).proposals).toEqual([])
   expect(adapter.propose).toHaveBeenCalledOnce()
   expect(adapter.verify).not.toHaveBeenCalled()

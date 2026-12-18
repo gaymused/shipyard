@@ -1,5 +1,5 @@
 import 'server-only'
-import { canRequestRouteQuote, evaluateTransaction, type EmergencyPolicy } from '@/lib/guardian/policy'
+import { canRequestQuoteWithEvidence, evaluateTransaction, type EmergencyPolicy } from '@/lib/guardian/policy'
 import { orchestrateRoutes, type AdapterProposal, type RouteRequest, type VerifiedAdapter } from '@/lib/interoperability/orchestrate'
 import { settlementRecovery } from '@/lib/settlement/journal'
 import { settlementReplayKey, type SettlementIdentity, type SettlementState } from '@/lib/settlement/monitor'
@@ -50,10 +50,11 @@ export function bridgeAdapter(input: {
       try {
         if (configuration() !== initialConfiguration) return false
         const route = structuredClone(input.adapter.route)
+        const evidence = structuredClone(input.adapter.evidence)
         const emergency = await policy()
         return configuration() === initialConfiguration && route.source.chainId !== route.destination.chainId &&
           (route.providerId === undefined || route.providerId === monitoring.providerId) &&
-          canRequestRouteQuote(route, emergency) &&
+          canRequestQuoteWithEvidence(route, evidence, emergency, input.now()) &&
           JSON.stringify([route.source, route.destination]) === JSON.stringify([request.source, request.destination])
       } catch { return false }
     },

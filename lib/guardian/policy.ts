@@ -144,6 +144,33 @@ export function canRequestRouteQuote(route: RoutePolicy, emergency: EmergencyPol
     validRouteChains(route) && !emergencyBlocksRoute(route, emergency)
 }
 
+function checkDeploymentEvidence(route: RoutePolicy, evidence: RouteEvidence, now: number, deny: (reason: string) => void) {
+  if (evidence.routeId !== route.id || evidence.routeVersion !== route.version) deny('evidence-route-mismatch')
+  if (typeof evidence.target !== 'string' || !isAddress(evidence.target) ||
+      evidence.target.toLowerCase() !== route.target.toLowerCase()) deny('evidence-target-mismatch')
+  if (![evidence.id, evidence.independentReview, evidence.upgradeAuthority].every(value =>
+    typeof value === 'string' && value.trim())) deny('unreviewed-deployment')
+  if (!Number.isSafeInteger(evidence.observedAt) || !Number.isSafeInteger(evidence.expiresAt) ||
+      evidence.observedAt < 0 || evidence.observedAt > now || evidence.expiresAt <= now || evidence.expiresAt <= evidence.observedAt ||
+      evidence.expiresAt - evidence.observedAt > 24 * 60 * 60_000) deny('stale-evidence')
+  if (!sameChain(route.source, evidence.source) || !sameChain(route.destination, evidence.destination)) deny('deployment-chain-mismatch')
+  if (!hash(evidence.sourceBlockHash) || !hash(route.runtimeHash) || !hash(evidence.targetRuntimeHash) ||
+      route.runtimeHash.toLowerCase() !== evidence.targetRuntimeHash.toLowerCase()) deny('runtime-mismatch')
+  if (route.implementationHash !== evidence.implementationHash ||
+      (route.implementationHash !== null && !hash(route.implementationHash)) ||
+      route.upgradeAuthority !== evidence.upgradeAuthority) deny('implementation-or-authority-changed')
+}
+
+/** Local trust checks that must pass before sharing private intent with a provider. */
+export function canRequestQuoteWithEvidence(route: RoutePolicy, evidence: RouteEvidence | undefined, emergency: EmergencyPolicy, now: number) {
+  try {
+    if (!evidence || !Number.isSafeInteger(now) || now < 0 || !canRequestRouteQuote(route, emergency)) return false
+    let valid = true
+    checkDeploymentEvidence(route, evidence, now, () => { valid = false })
+    return valid
+  } catch { return false }
+}
+
 /** Validate unsigned work only. This subsystem never holds keys or invokes a wallet.
  * Policy and independently decoded quote come from trusted application configuration,
  * not arbitrary provider/client JSON. Every operation must revalidate before signing. */
@@ -208,20 +235,8 @@ function evaluateCheckedTransaction(input: EvaluationInput): GuardianDecision {
     deny('calldata-changed')
   if (!evidence) deny('missing-evidence')
   else {
-    if (evidence.routeId !== route.id || evidence.routeVersion !== route.version) deny('evidence-route-mismatch')
-    if (typeof evidence.target !== 'string' || !isAddress(evidence.target) ||
-        evidence.target.toLowerCase() !== route.target.toLowerCase()) deny('evidence-target-mismatch')
+    checkDeploymentEvidence(route, evidence, now, deny)
     if (typeof quote.evidenceId !== 'string' || quote.evidenceId !== evidence.id) deny('quote-evidence-changed')
-    if (!evidence.id || !evidence.independentReview || !evidence.upgradeAuthority) deny('unreviewed-deployment')
-    if (!Number.isSafeInteger(evidence.observedAt) || !Number.isSafeInteger(evidence.expiresAt) ||
-        evidence.observedAt > now || evidence.expiresAt <= now || evidence.expiresAt <= evidence.observedAt ||
-        evidence.expiresAt - evidence.observedAt > 24 * 60 * 60_000) deny('stale-evidence')
-    if (!sameChain(route.source, evidence.source) || !sameChain(route.destination, evidence.destination)) deny('deployment-chain-mismatch')
-    if (!hash(evidence.sourceBlockHash) || !hash(route.runtimeHash) || !hash(evidence.targetRuntimeHash) ||
-        route.runtimeHash.toLowerCase() !== evidence.targetRuntimeHash.toLowerCase()) deny('runtime-mismatch')
-    if (route.implementationHash !== evidence.implementationHash ||
-        (route.implementationHash !== null && !hash(route.implementationHash)) ||
-        route.upgradeAuthority !== evidence.upgradeAuthority) deny('implementation-or-authority-changed')
     decision.evidenceIds.push(evidence.id)
   }
   decision.allowed = decision.reasons.length === 0

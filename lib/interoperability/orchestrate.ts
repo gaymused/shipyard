@@ -1,4 +1,4 @@
-import { canRequestRouteQuote, evaluateTransaction, type ChainIdentity, type EmergencyPolicy, type ReviewedQuote,
+import { canRequestQuoteWithEvidence, evaluateTransaction, type ChainIdentity, type EmergencyPolicy, type ReviewedQuote,
   type RouteEvidence, type RoutePolicy, type UnsignedTransaction } from '@/lib/guardian/policy'
 import { isAddress, zeroAddress } from 'viem'
 
@@ -17,7 +17,9 @@ export interface AdapterProposal {
   request: RouteRequest
   quote: ReviewedQuote
   transaction: UnsignedTransaction
-  /** Fee unit must be an exact chain+asset identifier, not just a ticker. */
+  /** Independently verified chain+asset fee identity. Ranking checks its shape
+   * and equality across proposals. The qualified adapter must bind it to its trusted
+   * configuration before returning a proposal. Provider JSON is not evidence. */
   feeUnit: string
   deliverySeconds?: number
 }
@@ -87,14 +89,15 @@ async function orchestrateChecked(input: OrchestrationInput): Promise<Orchestrat
       // Snapshot trusted route/evidence before awaiting an untrusted provider.
       const route = structuredClone(adapter.route), evidence = structuredClone(adapter.evidence), providerId = adapter.id
       if ((route.providerId !== undefined && route.providerId !== providerId) ||
-          route.source.chainId === route.destination.chainId || !canRequestRouteQuote(route, initialPolicy) ||
+          route.source.chainId === route.destination.chainId || !canRequestQuoteWithEvidence(route, evidence, initialPolicy, input.now()) ||
           !sameRequest({ ...request, source: route.source, destination: route.destination }, request)) return null
       const configDigest = JSON.stringify([route, evidence])
       const task = async () => {
         const raw = await adapter.propose(structuredClone(request), controller.signal)
         if (controller.signal.aborted) return null
         const verificationPolicy = await boundedPolicy(input.emergency)
-        if (controller.signal.aborted || !canRequestRouteQuote(route, verificationPolicy)) return null
+        if (controller.signal.aborted || adapter.id !== providerId || JSON.stringify([adapter.route, adapter.evidence]) !== configDigest ||
+            !canRequestQuoteWithEvidence(route, evidence, verificationPolicy, input.now())) return null
         const verified = await adapter.verify(raw, structuredClone(request))
         if (controller.signal.aborted) return null
         if (!verified) return null

@@ -39,6 +39,13 @@ it('builds only retained verified unsigned proposals once, ignoring returned vie
   expect(await coordinator.buildTransactions(quoted!.handle, f.request)).toBeNull()
   expect(await coordinator.buildTransactions('invented', f.request)).toBeNull()
 })
+it('reports unsupported when the deployed route evidence expires', async () => {
+  const { f, coordinator } = local()
+  f.now = () => f.adapters[0].evidence.expiresAt
+  expect(await coordinator.supports(f.request)).toBe(false)
+  expect(await coordinator.quote(f.request)).toBeNull()
+  expect(f.adapters[0].propose).not.toHaveBeenCalled()
+})
 it('rejects settlement state when a reader changes the original reference', async () => {
   const { f, coordinator } = local(async identity => {
     identity.messageId = 'different-message'
