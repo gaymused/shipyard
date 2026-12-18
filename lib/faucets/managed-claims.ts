@@ -124,6 +124,10 @@ function checked(policy: ManagedFaucetPolicy) {
   const digest = keccak256(toHex(JSON.stringify([p.id, p.version, p.chainId, p.genesisHash, p.treasuryAddress.toLowerCase(), p.amountBaseUnits, p.dailyCapBaseUnits])))
   return { p, digest, limit: limit.toString(), key: `shipyard:managed-faucet:v1:${p.id}` }
 }
+/** The ledger and signer must agree on the exact reviewed allocation policy. */
+export function managedFaucetPolicyDigest(policy: ManagedFaucetPolicy): string {
+  return checked(policy).digest
+}
 function claimDigest(identity: ClaimIdentity) {
   if (typeof identity.requestId !== 'string' || typeof identity.recipient !== 'string' ||
     !/^[a-zA-Z0-9_-]{16,128}$/.test(identity.requestId) || !isAddress(identity.recipient) || /^0x0{40}$/i.test(identity.recipient))

@@ -1,11 +1,11 @@
 import 'server-only'
 import { isAddress, keccak256, parseTransaction, recoverTransactionAddress, type Hex, type TransactionSerializedEIP1559 } from 'viem'
-import type { ManagedFaucetPolicy } from './managed-claims'
+import { managedFaucetPolicyDigest, type ManagedFaucetPolicy } from './managed-claims'
 
 /** Local integration contract only. No runtime key binding or payment endpoint. */
 export interface FaucetSigningReservation {
   reservation: string
-  policyVersion: string
+  policyDigest: string
   chainId: number
   genesisHash: string
   sender: Hex
@@ -35,15 +35,16 @@ export function restrictedFaucetSigner(policy: ManagedFaucetPolicy, journal: Fau
   now?: () => number
 }) {
   const p = structuredClone(policy), now = adapter.now ?? Date.now
-  if (![4221, 61999, 61997, 11155111, 84532, 421614, 97].includes(p.chainId) ||
-    !isAddress(p.treasuryAddress) || !/^0x[0-9a-f]{64}$/.test(p.genesisHash) || /^0x0+$/.test(p.genesisHash) ||
-    !/^[1-9][0-9]{0,77}$/.test(p.amountBaseUnits) || BigInt(p.amountBaseUnits) >= 2n ** 256n) throw new Error('Invalid restricted faucet policy.')
+  const policyDigest = managedFaucetPolicyDigest(p)
+  function matchesPolicy(i: FaucetSigningReservation) {
+    return i.policyDigest === policyDigest && i.chainId === p.chainId && i.genesisHash === p.genesisHash &&
+      i.sender.toLowerCase() === p.treasuryAddress.toLowerCase() && i.amountBaseUnits === p.amountBaseUnits
+  }
   function eligible(i: FaucetSigningReservation) {
     const time = now()
     return Number.isSafeInteger(time) && Number.isSafeInteger(i.expiresAt) && i.expiresAt > time && i.expiresAt - time <= 300000 &&
-      /^[0-9a-f-]{36}$/.test(i.reservation) && i.policyVersion === p.version && i.chainId === p.chainId && i.genesisHash === p.genesisHash &&
-      i.sender.toLowerCase() === p.treasuryAddress.toLowerCase() && isAddress(i.recipient) && !/^0x0{40}$/i.test(i.recipient) &&
-      i.amountBaseUnits === p.amountBaseUnits && Number.isSafeInteger(i.nonce) && i.nonce >= 0 &&
+      /^[0-9a-f-]{36}$/.test(i.reservation) && matchesPolicy(i) && isAddress(i.recipient) && !/^0x0{40}$/i.test(i.recipient) &&
+      Number.isSafeInteger(i.nonce) && i.nonce >= 0 &&
       typeof i.maxGas === 'bigint' && i.maxGas >= 21000n && i.maxGas <= 100000n &&
       typeof i.maxFeePerGas === 'bigint' && i.maxFeePerGas > 0n && i.maxFeePerGas <= 1000000000000n
   }
@@ -91,7 +92,7 @@ export function restrictedFaucetSigner(policy: ManagedFaucetPolicy, journal: Fau
     async recovery(reservation: string): Promise<{ stage: FaucetSigningRecord['stage']; hash: Hex | null } | null> {
       try {
         const record = structuredClone(await journal.read(reservation))
-        if (!record || record.intent.reservation !== reservation) return null
+        if (!record || record.intent.reservation !== reservation || !matchesPolicy(record.intent)) return null
         return { stage: record.stage, hash: record.raw && record.hash && await validateRaw(record.raw, record.intent) === record.hash ? record.hash : null }
       } catch { return null }
     }

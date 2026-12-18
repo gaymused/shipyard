@@ -2,12 +2,13 @@ import { expect, it, vi } from 'vitest'
 import { privateKeyToAccount } from 'viem/accounts'
 import { keccak256 } from 'viem'
 import { restrictedFaucetSigner, type FaucetSigningRecord } from '@/lib/faucets/restricted-signer'
+import { managedFaucetPolicyDigest } from '@/lib/faucets/managed-claims'
 
 // Public test fixture only; never funded or connected to a network.
 const account = privateKeyToAccount(`0x${'11'.repeat(32)}`)
 const policy = { id: 'fixture', version: '1', chainId: 4221, genesisHash: `0x${'33'.repeat(32)}`, treasuryAddress: account.address, amountBaseUnits: '1', dailyCapBaseUnits: '10' }
 function fixture() {
-  let state: FaucetSigningRecord = { stage: 'reserved', intent: { reservation: '00000000-0000-4000-8000-000000000001', policyVersion: '1', chainId: 4221, genesisHash: policy.genesisHash,
+  let state: FaucetSigningRecord = { stage: 'reserved', intent: { reservation: '00000000-0000-4000-8000-000000000001', policyDigest: managedFaucetPolicyDigest(policy), chainId: 4221, genesisHash: policy.genesisHash,
     sender: account.address, recipient: `0x${'22'.repeat(20)}`, amountBaseUnits: '1', nonce: 0, expiresAt: 301000, maxGas: 21000n, maxFeePerGas: 100n } }
   const authorize = vi.fn(async () => true)
   const signNativeTestClaim = vi.fn(async (i: typeof state.intent) => account.signTransaction({ type: 'eip1559', chainId: i.chainId, nonce: i.nonce, to: i.recipient, value: BigInt(i.amountBaseUnits), gas: 21000n, maxFeePerGas: 100n, maxPriorityFeePerGas: 1n }))
@@ -19,6 +20,20 @@ function fixture() {
   const service = restrictedFaucetSigner(policy, journal, { authorize, signNativeTestClaim, broadcastSignedClaim, now: () => 1000 })
   return { service, authorize, signNativeTestClaim, broadcastSignedClaim, journal, state: () => state, id: state.intent.reservation }
 }
+it.each([{...policy, id: 'other-faucet'}, {...policy, dailyCapBaseUnits: '11'}])(
+  'does not use a reservation under a different allocation policy', async foreignPolicy => {
+    const f = fixture()
+    const foreign = restrictedFaucetSigner(foreignPolicy, f.journal, { authorize: f.authorize,
+      signNativeTestClaim: f.signNativeTestClaim, broadcastSignedClaim: f.broadcastSignedClaim, now: () => 1000 })
+    expect(await foreign.signOnce(f.id)).toBeNull()
+    expect(f.authorize).not.toHaveBeenCalled()
+    const original = await f.service.signOnce(f.id)
+    expect(original).toMatch(/^0x[0-9a-f]{64}$/)
+    expect(await foreign.broadcastOnce(f.id)).toBeNull()
+    expect(await foreign.recovery(f.id)).toBeNull()
+    expect(await f.service.recovery(f.id)).toEqual({ stage: 'signed', hash: original })
+    expect(f.broadcastSignedClaim).not.toHaveBeenCalled()
+  })
 it('journals original signed hash before broadcast and forbids repeated signing or broadcast', async () => {
   const f = fixture(), hash = await f.service.signOnce(f.id)
   expect(hash).toMatch(/^0x[0-9a-f]{64}$/)
@@ -29,6 +44,12 @@ it('journals original signed hash before broadcast and forbids repeated signing 
   expect(await f.service.recovery(f.id)).toEqual({ stage: 'broadcast', hash })
   expect(f.signNativeTestClaim).toHaveBeenCalledTimes(1)
   expect(f.broadcastSignedClaim).toHaveBeenCalledTimes(1)
+})
+it('does not report recovery for a mislabeled journal record', async () => {
+  const f = fixture()
+  expect(await f.service.signOnce(f.id)).toMatch(/^0x[0-9a-f]{64}$/)
+  f.state().intent.genesisHash = '0x' + '44'.repeat(32)
+  expect(await f.service.recovery(f.id)).toBeNull()
 })
 it('retains original hash after ambiguous broadcast and recovery never resends', async () => {
   const f = fixture(), hash = await f.service.signOnce(f.id)
