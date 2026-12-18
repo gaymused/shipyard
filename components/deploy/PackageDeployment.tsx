@@ -28,6 +28,8 @@ import type { TransactionRecord } from '@/lib/genlayer/transaction-store'
 export default function PackageDeployment() {
   const network = useDeployStore((state) => state.selectedNetwork)
   const { address, isConnected, connector } = useConnection()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const review = useTransactionReview()
   const [pkg, setPackage] = useState<ContractPackage | null>(null)
   const [filename, setFilename] = useState('')
@@ -229,7 +231,7 @@ export default function PackageDeployment() {
               Check the package runtime schema to load authoritative constructor fields.
             </p>
           )}
-          {!isConnected ? (
+          {!mounted || !isConnected ? (
             <ConnectButton />
           ) : (
             <Button

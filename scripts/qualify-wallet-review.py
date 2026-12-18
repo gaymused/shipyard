@@ -15,6 +15,7 @@ BASE=os.environ.get('SHIPYARD_PREVIEW_URL','http://localhost:3012').rstrip('/')
 OUT=Path('.qualification/wallet-review-browser')
 OUT.mkdir(parents=True,exist_ok=True)
 checks,errors,dialog_checks=[],[],[]
+stage='initial navigation'
 PROVIDER=r"""(() => {
   const listeners = new Map();
   const state = window.shipyardTestWallet = {
@@ -41,6 +42,15 @@ PROVIDER=r"""(() => {
       throw new Error('Unsupported qualification wallet method: '+method);
     },
   };
+  const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', {
+    detail: {
+      info: {uuid:'9f565de0-5dab-498f-90fd-be8430d6e1f9',name:'Shipyard Test Wallet',
+        icon:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',rdns:'test.shipyard.wallet'},
+      provider: window.ethereum,
+    },
+  }));
+  window.addEventListener('eip6963:requestProvider', announce);
+  announce();
 })();"""
 
 def record(name,page):
@@ -53,8 +63,9 @@ with sync_playwright() as playwright:
     browser=playwright.chromium.launch(channel='chrome',headless=True)
     context=browser.new_context(viewport={'width':1440,'height':1000},reduced_motion='reduce')
     context.add_init_script(PROVIDER)
+    context.route('**/api/analytics/**', lambda route: route.fulfill(status=204,body=''))
     page=context.new_page()
-    page.on('pageerror',lambda error:errors.append(str(error)))
+    page.on('pageerror',lambda error:errors.append({'stage':stage,'message':str(error)}))
     page.set_default_timeout(60000)
     page.goto(BASE+'/deploy/package',wait_until='domcontentloaded',timeout=120000)
     def scan_dialog(dialog,name):
@@ -70,11 +81,15 @@ with sync_playwright() as playwright:
                 dialog_checks.append({'dialog':name,'width':width,'theme':theme,'axeViolations':[]})
         page.set_viewport_size({'width':1440,'height':1000})
         page.emulate_media(color_scheme='light')
-    page.get_by_role('button',name='Connect wallet',exact=True).first.click()
-    connection=page.get_by_role('dialog',name='Connect a wallet',exact=True)
-    scan_dialog(connection,'wallet-connection')
-    connection.get_by_role('button',name='Browser wallet',exact=True).click()
+    wallet=page.locator('.wallet-connect').first
+    expect(wallet).to_have_attribute('data-wallet-status','connected',timeout=20000)
+    stage='connected wallet dialog'
+    wallet.click()
+    connection=page.get_by_role('dialog',name='Connected wallet',exact=True)
+    scan_dialog(connection,'connected-wallet')
+    connection.get_by_role('button',name='Close',exact=True).click()
     expect(connection).not_to_be_visible()
+    stage='package review and Escape cancellation'
     page.get_by_label('Contract ZIP package',exact=True).set_input_files('tests/fixtures/package-probe.zip')
     page.locator('input[value=studionet]').check()
     page.get_by_role('button',name='Check package runtime schema',exact=True).click()
@@ -96,6 +111,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_text('Transaction review cancelled. Nothing was submitted.',exact=True)).to_be_visible()
     assert page.evaluate('shipyardTestWallet.sends')==0
     record('Injected connection, actual network switch, exact package fee identity, and Escape cancellation without a send request',page)
+    stage='account change during review'
     open_review()
     page.evaluate("shipyardTestWallet.account='0x2222222222222222222222222222222222222222'")
     review.get_by_role('button',name='Continue to wallet',exact=True).click()
@@ -103,12 +119,14 @@ with sync_playwright() as playwright:
     assert page.evaluate('shipyardTestWallet.sends')==0
     page.evaluate("shipyardTestWallet.account='0x95ee422a194B2aD0E493Ed1E3AecB94f8a034dDc'")
     record('Account changes during fee review block submission',page)
+    stage='chain change during review'
     open_review()
     page.evaluate("shipyardTestWallet.chain='0x1'")
     review.get_by_role('button',name='Continue to wallet',exact=True).click()
     expect(page.get_by_text('The wallet network changed. Review the transaction again.',exact=True)).to_be_visible(timeout=120000)
     assert page.evaluate('shipyardTestWallet.sends')==0
     record('Chain changes during fee review block submission',page)
+    stage='rejected wallet request'
     open_review()
     review.get_by_role('button',name='Continue to wallet',exact=True).click()
     expect(page.get_by_text('Package needs attention',exact=True)).to_be_visible(timeout=120000)

@@ -132,7 +132,7 @@ export function ConnectButton({ chainStatus: _chainStatus }: { chainStatus?: 'no
           </>
         )}
         {error && <p role="alert">{error}</p>}
-        {!connection.isConnected && (
+        {(!mounted || !connection.isConnected) && (
           <button type="button" disabled={pending} onClick={() => void chooseWallet()}>
             Retry wallet connection
           </button>

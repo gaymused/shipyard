@@ -22,6 +22,7 @@ errors, requests = [], []
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel='chrome', headless=True)
     context = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    context.route('**/api/analytics/**', lambda route: route.fulfill(status=204, body=''))
     page = context.new_page()
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(BASE+'/interact/'+address+'?network=studionet', wait_until='domcontentloaded', timeout=120000)
