@@ -26,10 +26,10 @@ describe('rate-limit ingress identity', () => {
   })
 
   it.each([
-    ['missing metadata', '203.0.113.8', undefined],
-    ['Worker subrequest', '203.0.113.8', { colo: 'LOS' }, 'example.com'],
-    ['malformed IP', '203.0.113.8, 203.0.113.9', { colo: 'LOS' }],
-  ] as const)('uses the shared quota for %s', (_, ip, cf, worker) => {
+    { name: 'missing metadata', ip: '203.0.113.8' },
+    { name: 'Worker subrequest', ip: '203.0.113.8', cf: { colo: 'LOS' }, worker: 'example.com' },
+    { name: 'malformed IP', ip: '203.0.113.8, 203.0.113.9', cf: { colo: 'LOS' } },
+  ])('uses the shared quota for $name', ({ ip, cf, worker }) => {
     const inbound = request(ip, cf, worker)
     expect(withWorkerIngress(inbound, () => getClientIp(inbound))).toBe('unknown')
   })
