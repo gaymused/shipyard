@@ -4,11 +4,20 @@ import { readBlockchainNetwork } from '@/lib/genlayer/blockchain-read'
 import { getClientIp, rateLimit } from '@/lib/ratelimit'
 import { isAddress } from 'viem'
 
+const headers = {
+  'Cache-Control': 'no-store',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+}
+
+export function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers })
+}
+
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams
   const id = query.get('blockchain')
   const address = query.get('address') ?? undefined
-  const headers = { 'Cache-Control': 'no-store' }
   if (!isBlockchainId(id) || (address !== undefined && !isAddress(address)) ||
       [...query.keys()].some(key => !['blockchain', 'address'].includes(key)) ||
       query.getAll('blockchain').length !== 1 || query.getAll('address').length > 1)

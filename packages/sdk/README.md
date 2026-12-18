@@ -54,7 +54,9 @@ No authentication, private cookies, bearer tokens, wallets, signing, approval,
 bridging, deployment or transfer method is exposed. All requests are GET with
 credentials omitted and redirects rejected. Supply an explicit HTTPS origin or
 HTTP loopback origin without credentials/path/query. Do not embed credentials in
-the URL. Browser applications need appropriate server CORS. Custom fetch must
+the URL. Shipyard's public catalog and blockchain observation endpoints accept
+credential-free browser reads from another origin. An address in a balance
+lookup is sent to the service and its configured blockchain RPC. Custom fetch must
 honor abort, credential and redirect options. Responses are limited to 256 KiB;
 the configured timeout is 1 through 30000 ms, default 15000 ms.
 
