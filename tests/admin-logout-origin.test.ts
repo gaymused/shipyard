@@ -1,8 +1,12 @@
 import { NextRequest } from 'next/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { POST } from '@/app/api/admin/logout/route'
 
 describe('legacy admin logout HTTP boundary', () => {
+  it('exposes a required Request to the framework validator', () => {
+    expectTypeOf<Parameters<typeof POST>[0]>().toEqualTypeOf<Request>()
+  })
+
   it.each([undefined, 'https://example.com', 'null'])('rejects Origin %s without changing cookies', async (origin) => {
     const response = await POST(new NextRequest('https://genshipyard.com/api/admin/logout', {
       method: 'POST', headers: origin === undefined ? {} : { origin }
