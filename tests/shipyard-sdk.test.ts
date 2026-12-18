@@ -15,6 +15,25 @@ const client = (value: unknown) => createShipyardClient({ baseUrl: 'https://ship
   fetch: vi.fn(async () => Response.json(value)) as typeof fetch })
 
 describe('unpublished read-only SDK', () => {
+  it('exposes truthful module status without signing or invented settlement', async () => {
+    const sdk = client(getProductCatalog())
+    expect(await sdk.faucet.directory()).toEqual((await sdk.products()).faucets)
+    for (const productModule of ['faucet', 'guardian', 'bridge', 'crossChain', 'interoperability', 'settlement'] as const) {
+      expect(await sdk[productModule].status()).toMatchObject({ module: productModule, availability: 'unavailable',
+        executionEnabled: false, provenance: 'validated-catalog-policy' })
+      expect(sdk[productModule]).not.toHaveProperty('execute')
+      expect(sdk[productModule]).not.toHaveProperty('sign')
+    }
+  })
+  it('rejects promoted or unavailable backing catalogs through every module', async () => {
+    const promoted = getProductCatalog()
+    const sdk = client({ ...promoted, executionEnabled: true })
+    for (const productModule of ['faucet', 'guardian', 'bridge', 'crossChain', 'interoperability', 'settlement'] as const)
+      await expect(sdk[productModule].status()).rejects.toMatchObject({ code: 'RESPONSE' })
+    const offline = createShipyardClient({ baseUrl: 'https://shipyard.example',
+      fetch: vi.fn(async () => new Response(null, { status: 503 })) as typeof fetch })
+    await expect(offline.bridge.status()).rejects.toMatchObject({ code: 'HTTP', status: 503 })
+  })
   it('projects the authoritative external directory and explicit unavailable execution', async () => {
     const projected = getProductCatalog()
     const response = GET()

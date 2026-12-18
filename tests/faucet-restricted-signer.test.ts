@@ -1,0 +1,82 @@
+import { expect, it, vi } from 'vitest'
+import { privateKeyToAccount } from 'viem/accounts'
+import { keccak256 } from 'viem'
+import { restrictedFaucetSigner, type FaucetSigningRecord } from '@/lib/faucets/restricted-signer'
+
+// Public test fixture only; never funded or connected to a network.
+const account = privateKeyToAccount(`0x${'11'.repeat(32)}`)
+const policy = { id: 'fixture', version: '1', chainId: 4221, genesisHash: `0x${'33'.repeat(32)}`, treasuryAddress: account.address, amountBaseUnits: '1', dailyCapBaseUnits: '10' }
+function fixture() {
+  let state: FaucetSigningRecord = { stage: 'reserved', intent: { reservation: '00000000-0000-4000-8000-000000000001', policyVersion: '1', chainId: 4221, genesisHash: policy.genesisHash,
+    sender: account.address, recipient: `0x${'22'.repeat(20)}`, amountBaseUnits: '1', nonce: 0, expiresAt: 301000, maxGas: 21000n, maxFeePerGas: 100n } }
+  const authorize = vi.fn(async () => true)
+  const signNativeTestClaim = vi.fn(async (i: typeof state.intent) => account.signTransaction({ type: 'eip1559', chainId: i.chainId, nonce: i.nonce, to: i.recipient, value: BigInt(i.amountBaseUnits), gas: 21000n, maxFeePerGas: 100n, maxPriorityFeePerGas: 1n }))
+  const broadcastSignedClaim = vi.fn(async (raw: `0x${string}`) => keccak256(raw))
+  const journal = { read: async () => structuredClone(state), replace: async (previous: FaucetSigningRecord, next: FaucetSigningRecord) => {
+    if (previous.stage !== state.stage) return false
+    state = structuredClone(next); return true
+  } }
+  const service = restrictedFaucetSigner(policy, journal, { authorize, signNativeTestClaim, broadcastSignedClaim, now: () => 1000 })
+  return { service, authorize, signNativeTestClaim, broadcastSignedClaim, journal, state: () => state, id: state.intent.reservation }
+}
+it('journals original signed hash before broadcast and forbids repeated signing or broadcast', async () => {
+  const f = fixture(), hash = await f.service.signOnce(f.id)
+  expect(hash).toMatch(/^0x[0-9a-f]{64}$/)
+  expect(f.state().stage).toBe('signed')
+  expect(await f.service.signOnce(f.id)).toBeNull()
+  expect(await f.service.broadcastOnce(f.id)).toBe(hash)
+  expect(await f.service.broadcastOnce(f.id)).toBeNull()
+  expect(await f.service.recovery(f.id)).toEqual({ stage: 'broadcast', hash })
+  expect(f.signNativeTestClaim).toHaveBeenCalledTimes(1)
+  expect(f.broadcastSignedClaim).toHaveBeenCalledTimes(1)
+})
+it('retains original hash after ambiguous broadcast and recovery never resends', async () => {
+  const f = fixture(), hash = await f.service.signOnce(f.id)
+  f.broadcastSignedClaim.mockRejectedValueOnce(new Error('timeout after possible send'))
+  expect(await f.service.broadcastOnce(f.id)).toBeNull()
+  expect(await f.service.broadcastOnce(f.id)).toBeNull()
+  expect(await f.service.recovery(f.id)).toEqual({ stage: 'broadcasting', hash })
+  expect(f.broadcastSignedClaim).toHaveBeenCalledTimes(1)
+})
+it('holds uncertain signing without retry and fails closed on pause', async () => {
+  const f = fixture()
+  f.signNativeTestClaim.mockRejectedValueOnce(new Error('signer crash'))
+  expect(await f.service.signOnce(f.id)).toBeNull()
+  expect(await f.service.signOnce(f.id)).toBeNull()
+  expect(f.signNativeTestClaim).toHaveBeenCalledTimes(1)
+  const paused = fixture(); paused.authorize.mockResolvedValue(false)
+  expect(await paused.service.signOnce(paused.id)).toBeNull()
+  expect(paused.signNativeTestClaim).not.toHaveBeenCalled()
+})
+it('rejects wrong recipient signed output before persisting a usable signature', async () => {
+  const f = fixture()
+  f.signNativeTestClaim.mockImplementationOnce(async i => account.signTransaction({ type: 'eip1559', chainId: i.chainId, nonce: i.nonce, to: account.address, value: 1n, gas: 21000n, maxFeePerGas: 100n, maxPriorityFeePerGas: 1n }))
+  expect(await f.service.signOnce(f.id)).toBeNull()
+  expect(f.state().stage).toBe('signing')
+  expect(f.broadcastSignedClaim).not.toHaveBeenCalled()
+})
+it('rejects Mainnet policy and altered reservation identity', async () => {
+  const f = fixture()
+  expect(() => restrictedFaucetSigner({ ...policy, chainId: 42424242 }, f.journal, { authorize: f.authorize, signNativeTestClaim: f.signNativeTestClaim, broadcastSignedClaim: f.broadcastSignedClaim })).toThrow()
+  expect(await f.service.signOnce('00000000-0000-4000-8000-000000000002')).toBeNull()
+})
+it('requires explicit durable CAS success before signing or broadcasting', async () => {
+  for (const malformed of ['conflict', 'false', {}, 1, undefined]) {
+    const unsigned = fixture()
+    unsigned.journal.replace = async () => malformed as unknown as boolean
+    expect(await unsigned.service.signOnce(unsigned.id)).toBeNull()
+    expect(unsigned.signNativeTestClaim).not.toHaveBeenCalled()
+    const signed = fixture()
+    expect(await signed.service.signOnce(signed.id)).toMatch(/^0x[0-9a-f]{64}$/)
+    signed.journal.replace = async () => malformed as unknown as boolean
+    expect(await signed.service.broadcastOnce(signed.id)).toBeNull()
+    expect(signed.broadcastSignedClaim).not.toHaveBeenCalled()
+  }
+})
+it('broadcasts the validated snapshot when a storage adapter exposes a mutable reference', async () => {
+  const f = fixture(), hash = await f.service.signOnce(f.id), expectedRaw = f.state().raw
+  f.journal.read = async () => f.state()
+  f.authorize.mockImplementationOnce(async () => { f.state().raw = '0x00'; return true })
+  expect(await f.service.broadcastOnce(f.id)).toBe(hash)
+  expect(f.broadcastSignedClaim).toHaveBeenCalledWith(expectedRaw)
+})

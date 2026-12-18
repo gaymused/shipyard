@@ -69,9 +69,25 @@ HTTP errors retain status, while upstream bodies and transport text are omitted.
 Input, output identities and atomic values are checked at runtime. Unknown fields
 are discarded. Never use this client to infer a trusted transaction authorization.
 
-Faucet, Guardian, bridge, cross-chain and interoperability SDK methods remain out
-of scope until their backing contracts and services are qualified. They are not
-fake methods that report success. Breaking protocol changes require versioned
+The `faucet`, `guardian`, `bridge`, `crossChain`, `interoperability` and `settlement`
+modules expose `status()`. Each validates the current product catalog and returns
+`availability: 'unavailable'`, `executionEnabled: false`, an explanation and
+`provenance: 'validated-catalog-policy'`. This is SDK policy, not live provider
+health, transaction status, an audit or operational qualification. Missing service
+access throws the normal transport/HTTP error instead of inventing a status.
+`faucet.directory()` returns the same validated external listings as `products()`.
+There are no claim, quote, send, approval, sign, retry or settlement mutation
+methods. Status never implies an executed transaction or live message delivery.
+
+```ts
+const bridge = await client.bridge.status()
+// bridge.availability is 'unavailable'; no execution method is exposed.
+const externalFaucets = await client.faucet.directory()
+```
+
+These additive interfaces preserve version 0.1.0-dev.0's existing methods and
+require no migration. Executable interfaces remain unavailable until their
+backing contracts and services are qualified. Breaking protocol changes require versioned
 validators, tests and migration notes. Production publication, package contents,
 provenance, compatibility and independent review remain separate release gates.
 

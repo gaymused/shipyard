@@ -67,6 +67,22 @@ export interface ProductCatalog {
   capabilities: { faucetDirectory: 'implemented' } & Record<ExecutionCapability, 'unavailable'>
 }
 const executionCapabilities = ['managedClaims', 'bridgeExecution', 'crossChainExecution', 'interoperabilityExecution', 'guardianExecution'] as const
+export type ProductModule = 'faucet' | 'guardian' | 'bridge' | 'crossChain' | 'interoperability' | 'settlement'
+export interface ModuleStatus {
+  module: ProductModule
+  availability: 'unavailable'
+  executionEnabled: false
+  provenance: 'validated-catalog-policy'
+  reason: string
+}
+const moduleReasons: Record<ProductModule, string> = {
+  faucet: 'External discovery only. Managed claims are not operationally qualified.',
+  guardian: 'Local policy components exist. No execution route is qualified.',
+  bridge: 'No qualified executable bridge routes are configured.',
+  crossChain: 'No qualified live messaging transport is configured.',
+  interoperability: 'No qualified executable provider routes are configured.',
+  settlement: 'No live execution or settlement status service is exposed by this SDK.'
+}
 /** Unsupported operations fail locally before transport or wallet access. */
 export function requireExecution(capability: ExecutionCapability): never {
   if (!executionCapabilities.includes(capability)) throw new ShipyardError('INPUT', 'Unknown execution capability.')
@@ -224,11 +240,27 @@ export function createShipyardClient(options: { baseUrl: string; fetch?: typeof 
       throw new ShipyardError('TRANSPORT', 'The service read failed.')
     }
   }
+  async function products(): Promise<ProductCatalog> {
+    try { return parseProducts(await get('/api/products')) }
+    catch (error) { if (error instanceof ShipyardError) throw error; throw invalid() }
+  }
+  async function moduleStatus(module: ProductModule): Promise<ModuleStatus> {
+    // Validate the current service projection. A response can never grant execution.
+    await products()
+    return { module, availability: 'unavailable', executionEnabled: false,
+      provenance: 'validated-catalog-policy', reason: moduleReasons[module] }
+  }
   return {
-    async products(): Promise<ProductCatalog> {
-      try { return parseProducts(await get('/api/products')) }
-      catch (error) { if (error instanceof ShipyardError) throw error; throw invalid() }
+    products,
+    faucet: {
+      directory: async (): Promise<ProductCatalog['faucets']> => (await products()).faucets,
+      status: () => moduleStatus('faucet')
     },
+    guardian: { status: () => moduleStatus('guardian') },
+    bridge: { status: () => moduleStatus('bridge') },
+    crossChain: { status: () => moduleStatus('crossChain') },
+    interoperability: { status: () => moduleStatus('interoperability') },
+    settlement: { status: () => moduleStatus('settlement') },
     async networks(): Promise<NetworkCatalog> {
       try { return parseCatalog(await get('/api/networks')) }
       catch (error) { if (error instanceof ShipyardError) throw error; throw invalid() }

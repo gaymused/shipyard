@@ -1,6 +1,6 @@
 import { isAddress, keccak256 } from 'viem'
 
-export const GUARDIAN_POLICY_VERSION = '1.0.0'
+export const GUARDIAN_POLICY_VERSION = '1.1.0'
 export type ChainIdentity = { chainId: number; genesisHash: string }
 export type UnsignedTransaction = { chainId: number; from: string; to: string; data: string; value: string }
 export type RouteEvidence = {
@@ -22,6 +22,7 @@ export type RoutePolicy = {
   id: string
   version: string
   enabled: boolean
+  providerId?: string
   source: ChainIdentity
   destination: ChainIdentity
   target: string
@@ -51,6 +52,10 @@ export type EmergencyPolicy = {
   disableAll: boolean
   disabledRoutes: readonly string[]
   disabledChains: readonly number[]
+  disabledProviders?: readonly string[]
+  disabledContracts?: readonly { chainId: number; address: string }[]
+  disableManagedClaims?: boolean
+  disableNewMessages?: boolean
 }
 export type GuardianDecision = {
   allowed: boolean
@@ -77,13 +82,52 @@ const permittedTestChainIds = new Set([4221, 61999, 61997, 61127, 11155111, 8453
 
 function validEmergencyPolicy(emergency: EmergencyPolicy) {
   return Boolean(emergency && typeof emergency.disableAll === 'boolean' && Array.isArray(emergency.disabledRoutes) &&
-    Array.isArray(emergency.disabledChains) && emergency.disabledRoutes.every(value => typeof value === 'string') &&
-    emergency.disabledChains.every(value => Number.isSafeInteger(value)))
+    Array.isArray(emergency.disabledChains) && emergency.disabledRoutes.every(value => typeof value === 'string' && value.trim()) &&
+    emergency.disabledChains.every(value => Number.isSafeInteger(value) && value > 0) &&
+    (emergency.disabledProviders === undefined || (Array.isArray(emergency.disabledProviders) &&
+      emergency.disabledProviders.every(value => typeof value === 'string' && value.trim()))) &&
+    (emergency.disabledContracts === undefined || (Array.isArray(emergency.disabledContracts) &&
+      emergency.disabledContracts.every(value => value && Number.isSafeInteger(value.chainId) && value.chainId > 0 &&
+        typeof value.address === 'string' && isAddress(value.address)))) &&
+    (emergency.disableManagedClaims === undefined || typeof emergency.disableManagedClaims === 'boolean') &&
+    (emergency.disableNewMessages === undefined || typeof emergency.disableNewMessages === 'boolean'))
+}
+
+export type EmergencyOperation = {
+  kind: 'transaction' | 'managed-claim' | 'new-message'
+  chainIds: readonly number[]
+  routeId?: string
+  providerId?: string
+  contracts: readonly { chainId: number; address: string }[]
+}
+
+/** Initiation check only. This never authorizes signing or disables read-only recovery.
+ * Managed claims and new messages require an explicit scoped policy even with legacy configuration.
+ * Callers supply trusted configuration, then recheck immediately before initiating work. */
+export function canInitiateOperation(operation: EmergencyOperation, emergency: EmergencyPolicy): boolean {
+  try {
+    if (!validEmergencyPolicy(emergency) || emergency.disableAll ||
+        !['transaction', 'managed-claim', 'new-message'].includes(operation.kind) ||
+        !Array.isArray(operation.chainIds) || operation.chainIds.length === 0 ||
+        !operation.chainIds.every(id => Number.isSafeInteger(id) && id > 0 && permittedTestChainIds.has(id)) ||
+        !Array.isArray(operation.contracts) || !operation.contracts.every(contract => contract &&
+          operation.chainIds.includes(contract.chainId) && typeof contract.address === 'string' && isAddress(contract.address))) return false
+    if (operation.kind === 'managed-claim' && emergency.disableManagedClaims !== false) return false
+    if (operation.kind === 'new-message' && emergency.disableNewMessages !== false) return false
+    if (operation.chainIds.some(id => emergency.disabledChains.includes(id))) return false
+    if (emergency.disabledRoutes.length && (!operation.routeId || emergency.disabledRoutes.includes(operation.routeId))) return false
+    if (emergency.disabledProviders?.length && (!operation.providerId || emergency.disabledProviders.includes(operation.providerId))) return false
+    if (emergency.disabledContracts?.length && (operation.contracts.length === 0 || operation.contracts.some(contract =>
+      emergency.disabledContracts!.some(blocked => blocked.chainId === contract.chainId &&
+        blocked.address.toLowerCase() === contract.address.toLowerCase())))) return false
+    return true
+  } catch { return false }
 }
 
 function emergencyBlocksRoute(route: RoutePolicy, emergency: EmergencyPolicy) {
-  return emergency.disableAll || emergency.disabledRoutes.includes(route.id) ||
-    emergency.disabledChains.includes(route.source.chainId) || emergency.disabledChains.includes(route.destination.chainId)
+  return !canInitiateOperation({ kind: 'transaction', routeId: route.id, providerId: route.providerId,
+    chainIds: [route.source.chainId, route.destination.chainId],
+    contracts: [{ chainId: route.source.chainId, address: route.target }] }, emergency)
 }
 
 function permittedRouteChains(route: RoutePolicy) {

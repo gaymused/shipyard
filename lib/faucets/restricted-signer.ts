@@ -1,0 +1,99 @@
+import 'server-only'
+import { isAddress, keccak256, parseTransaction, recoverTransactionAddress, type Hex, type TransactionSerializedEIP1559 } from 'viem'
+import type { ManagedFaucetPolicy } from './managed-claims'
+
+/** Local integration contract only. No runtime key binding or payment endpoint. */
+export interface FaucetSigningReservation {
+  reservation: string
+  policyVersion: string
+  chainId: number
+  genesisHash: string
+  sender: Hex
+  recipient: Hex
+  amountBaseUnits: string
+  nonce: number
+  expiresAt: number
+  maxGas: bigint
+  maxFeePerGas: bigint
+}
+export interface FaucetSigningRecord {
+  intent: FaucetSigningReservation
+  stage: 'reserved' | 'signing' | 'signed' | 'broadcasting' | 'broadcast' | 'unknown'
+  raw?: Hex
+  hash?: Hex
+}
+export interface FaucetSigningJournal {
+  /** Durable, serialized source tied to the managed claim's active reservation. */
+  read(reservation: string): Promise<FaucetSigningRecord | null>
+  /** Atomic compare and replace; ambiguous errors must never cause retries. */
+  replace(expected: FaucetSigningRecord, next: FaucetSigningRecord): Promise<boolean>
+}
+export function restrictedFaucetSigner(policy: ManagedFaucetPolicy, journal: FaucetSigningJournal, adapter: {
+  authorize: (intent: Readonly<FaucetSigningReservation>) => Promise<boolean>
+  signNativeTestClaim: (intent: Readonly<FaucetSigningReservation>) => Promise<Hex>
+  broadcastSignedClaim: (raw: Hex) => Promise<Hex>
+  now?: () => number
+}) {
+  const p = structuredClone(policy), now = adapter.now ?? Date.now
+  if (![4221, 61999, 61997, 11155111, 84532, 421614, 97].includes(p.chainId) ||
+    !isAddress(p.treasuryAddress) || !/^0x[0-9a-f]{64}$/.test(p.genesisHash) || /^0x0+$/.test(p.genesisHash) ||
+    !/^[1-9][0-9]{0,77}$/.test(p.amountBaseUnits) || BigInt(p.amountBaseUnits) >= 2n ** 256n) throw new Error('Invalid restricted faucet policy.')
+  function eligible(i: FaucetSigningReservation) {
+    const time = now()
+    return Number.isSafeInteger(time) && Number.isSafeInteger(i.expiresAt) && i.expiresAt > time && i.expiresAt - time <= 300000 &&
+      /^[0-9a-f-]{36}$/.test(i.reservation) && i.policyVersion === p.version && i.chainId === p.chainId && i.genesisHash === p.genesisHash &&
+      i.sender.toLowerCase() === p.treasuryAddress.toLowerCase() && isAddress(i.recipient) && !/^0x0{40}$/i.test(i.recipient) &&
+      i.amountBaseUnits === p.amountBaseUnits && Number.isSafeInteger(i.nonce) && i.nonce >= 0 &&
+      typeof i.maxGas === 'bigint' && i.maxGas >= 21000n && i.maxGas <= 100000n &&
+      typeof i.maxFeePerGas === 'bigint' && i.maxFeePerGas > 0n && i.maxFeePerGas <= 1000000000000n
+  }
+  async function validateRaw(raw: Hex, i: FaucetSigningReservation) {
+    if (typeof raw !== 'string' || !/^0x[0-9a-fA-F]+$/.test(raw) || raw.length > 4096) throw new Error('Invalid signed claim.')
+    const tx = parseTransaction(raw)
+    if (tx.type !== 'eip1559' || tx.chainId !== i.chainId || tx.nonce !== i.nonce ||
+      tx.to?.toLowerCase() !== i.recipient.toLowerCase() || tx.value !== BigInt(i.amountBaseUnits) ||
+      (tx.data !== undefined && tx.data !== '0x') || !tx.gas || tx.gas > i.maxGas || tx.gas < 21000n ||
+      !tx.maxFeePerGas || tx.maxFeePerGas > i.maxFeePerGas || tx.maxPriorityFeePerGas === undefined ||
+      tx.maxPriorityFeePerGas > tx.maxFeePerGas || (tx.accessList?.length ?? 0) !== 0 ||
+      (await recoverTransactionAddress({ serializedTransaction: raw as TransactionSerializedEIP1559 })).toLowerCase() !== i.sender.toLowerCase()) throw new Error('Signed claim violates policy.')
+    return keccak256(raw)
+  }
+  return {
+    async signOnce(reservation: string): Promise<Hex | null> {
+      try {
+        const record = structuredClone(await journal.read(reservation))
+        if (!record || record.intent.reservation !== reservation || record.stage !== 'reserved' || record.raw || record.hash || !eligible(record.intent)) return null
+        const intent = Object.freeze(structuredClone(record.intent))
+        if (await adapter.authorize(intent) !== true) return null
+        const signing: FaucetSigningRecord = { intent: structuredClone(intent), stage: 'signing' }
+        if (await journal.replace(record, signing) !== true) return null
+        // Never retry a signing/unknown record, even if the signer throws.
+        if (await adapter.authorize(intent) !== true || !eligible(intent)) return null
+        const raw = await adapter.signNativeTestClaim(intent), hash = await validateRaw(raw, intent)
+        return await journal.replace(signing, { intent: structuredClone(intent), stage: 'signed', raw, hash }) === true ? hash : null
+      } catch { return null }
+    },
+    async broadcastOnce(reservation: string): Promise<Hex | null> {
+      try {
+        const record = structuredClone(await journal.read(reservation))
+        if (!record || record.intent.reservation !== reservation || record.stage !== 'signed' || !record.raw || !record.hash || !eligible(record.intent)) return null
+        const intent = Object.freeze(structuredClone(record.intent))
+        if (await validateRaw(record.raw, intent) !== record.hash || await adapter.authorize(intent) !== true) return null
+        const broadcasting: FaucetSigningRecord = { ...record, stage: 'broadcasting' }
+        if (await journal.replace(record, broadcasting) !== true) return null
+        if (await adapter.authorize(intent) !== true || !eligible(intent)) return null
+        const reported = await adapter.broadcastSignedClaim(record.raw)
+        if (reported !== record.hash) return null
+        return await journal.replace(broadcasting, { ...broadcasting, stage: 'broadcast' }) === true ? record.hash : null
+      } catch { return null }
+    },
+    /** Recovery inspects the persisted original hash; it never signs or resends. */
+    async recovery(reservation: string): Promise<{ stage: FaucetSigningRecord['stage']; hash: Hex | null } | null> {
+      try {
+        const record = structuredClone(await journal.read(reservation))
+        if (!record || record.intent.reservation !== reservation) return null
+        return { stage: record.stage, hash: record.raw && record.hash && await validateRaw(record.raw, record.intent) === record.hash ? record.hash : null }
+      } catch { return null }
+    }
+  }
+}
