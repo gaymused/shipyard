@@ -68,7 +68,13 @@ export const BLOCKCHAINS = {
     chainId: 4221, rpcUrl: chainRpcUrl, explorerUrl,
     nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 }, genesisHash,
     genesisProvenance: 'official-and-observed', source: 'https://docs.genlayer.com/developers/networks',
-    settlementCheckpoint: null,
+    settlementCheckpoint: {
+      height: '0x111597',
+      hash: '0xfdb3d6ccc93debc40e4339dceec8482052169ca29c8d74a59a13280f76cc58e4',
+      sendRoot: '0xc1fcb6771259485608277b8d24e20ce81a0e17aa106bf8ada75f608875d49db5',
+      verifiedAt: '2026-12-18',
+      confirmationUrl: 'https://sepolia.etherscan.io/tx/0x7abe48bbf8cb237fe44c45fae4f5fbfc2e2f801e4c339066169ad93e6c7b7b58',
+    },
   },
   'genlayer-mainnet': {
     id: 'genlayer-mainnet', name: 'GenLayer Chain mainnet', environment: 'mainnet',
@@ -109,8 +115,8 @@ export function getPublicNetworkCatalog() {
       executionEnabled: false, evidenceDate: '2026-12-16',
       walletMetadata: chain.id === 'genlayer-mainnet' ? mainnetWalletMetadata() : null,
       limitations: chain.environment === 'mainnet'
-        ? 'Read observations use an independently corroborated Ethereum settlement checkpoint. The genesis hash remains an endpoint observation. Mainnet execution is disabled.'
-        : 'Read observations do not qualify Intelligent Contract execution.',
+        ? 'The RPC must match an independently corroborated historical Ethereum checkpoint. Genesis and current balances remain endpoint observations. Mainnet execution is disabled.'
+        : 'The RPC must match a corroborated historical Ethereum Sepolia checkpoint. Current balances remain endpoint observations. Intelligent Contract execution is disabled.',
     })),
     deployments: getAllNetworks().map(network => ({
       id: network.id, name: network.name, chainId: network.chainId,

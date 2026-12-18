@@ -56,7 +56,7 @@ export default function NetworksDirectory({ catalog }: { catalog: Catalog }) {
       <p>{chain.limitations}</p>
       {chain.settlementCheckpoint && (
         <p><a className="sy-text-link" href={chain.settlementCheckpoint.confirmationUrl} target="_blank" rel="noreferrer">
-          View Ethereum settlement confirmation
+          View {chain.environment === 'mainnet' ? 'Ethereum' : 'Ethereum Sepolia'} settlement confirmation
         </a>. Checkpoint corroborated <time dateTime={chain.settlementCheckpoint.verifiedAt}>{chain.settlementCheckpoint.verifiedAt}</time>.</p>
       )}
       <div className="sy-inline-actions"><a className="sy-text-link" href={chain.source} target="_blank" rel="noreferrer">Official reference</a><a className="sy-text-link" href={chain.explorerUrl} target="_blank" rel="noreferrer">Blockchain explorer</a></div>

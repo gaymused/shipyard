@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readBlockchainNetwork } from '@/lib/genlayer/blockchain-read'
-import { BLOCKCHAINS } from '@/lib/genlayer/networks'
+import { BLOCKCHAINS, type BlockchainId } from '@/lib/genlayer/networks'
 
 const address = '0x1111111111111111111111111111111111111111'
-const id = 'genlayer-mainnet'
-const network = BLOCKCHAINS[id]
-const checkpoint = network.settlementCheckpoint
 
-function mockEndpoint(override: Record<string, unknown> | null = {}, height = '0xb760') {
+function mockEndpoint(id: BlockchainId, override: Record<string, unknown> | null, delta: 1n | -1n) {
+  const network = BLOCKCHAINS[id]
+  const checkpoint = network.settlementCheckpoint
+  if (!checkpoint) throw new Error('Expected a pinned settlement checkpoint.')
+  const height = `0x${(BigInt(checkpoint.height) + delta).toString(16)}`
   const methods: string[] = []
   const fetcher = vi.fn(async (url: string, init: RequestInit) => {
     expect(url).toBe(network.rpcUrl)
@@ -29,11 +30,11 @@ function mockEndpoint(override: Record<string, unknown> | null = {}, height = '0
   return methods
 }
 
-describe('Mainnet L1 settlement checkpoint', () => {
+describe.each(['genlayer-mainnet', 'genlayer-testnet'] as const)('%s L1 settlement checkpoint', id => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('requires the exact checkpoint and keeps the latest balance as a read observation', async () => {
-    const methods = mockEndpoint()
+    const methods = mockEndpoint(id, {}, 1n)
     expect(await readBlockchainNetwork(id, address)).toMatchObject({
       balanceBaseUnits: '1000000000000000000',
       independentlyVerified: false,
@@ -43,13 +44,13 @@ describe('Mainnet L1 settlement checkpoint', () => {
   })
 
   it.each([
-    [{ hash: `0x${'2'.repeat(64)}` }, '0xb760'],
-    [{ sendRoot: `0x${'2'.repeat(64)}` }, '0xb760'],
-    [{ number: '0xb758' }, '0xb760'],
-    [null, '0xb760'],
-    [{}, '0xb758'],
-  ] as const)('rejects missing or inconsistent checkpoint evidence before an account read', async (data, height) => {
-    const methods = mockEndpoint(data, height)
+    [{ hash: `0x${'2'.repeat(64)}` }, 1n],
+    [{ sendRoot: `0x${'2'.repeat(64)}` }, 1n],
+    [{ number: '0x0' }, 1n],
+    [null, 1n],
+    [{}, -1n],
+  ] as const)('rejects missing or inconsistent checkpoint evidence before an account read', async (data, delta) => {
+    const methods = mockEndpoint(id, data, delta)
     await expect(readBlockchainNetwork(id, address)).rejects.toThrow('checkpoint')
     expect(methods).not.toContain('eth_getBalance')
   })
