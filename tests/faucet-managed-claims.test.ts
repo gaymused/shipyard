@@ -1,22 +1,25 @@
 import { expect, it, vi } from 'vitest'
 import { keccak256, toHex } from 'viem'
-import { initialManagedLedger, managedClaims, MANAGED_CLAIM_SCRIPT, type ManagedFaucetPolicy, type ReconciledClaim } from '@/lib/faucets/managed-claims'
+import { initialManagedLedger, managedClaims, managedFaucetPolicyDigest, MANAGED_CLAIM_SCRIPT, type ManagedFaucetPolicy, type ReconciledClaim } from '@/lib/faucets/managed-claims'
+import type { FaucetSigningRecord, FaucetSigningReservation } from '@/lib/faucets/restricted-signer'
+import type { Hex } from 'viem'
 const policy: ManagedFaucetPolicy = { id: 'synthetic-only', version: '1', chainId: 4221, genesisHash: `0x${'a'.repeat(64)}`, treasuryAddress: `0x${'3'.repeat(40)}`, amountBaseUnits: '9007199254740993', dailyCapBaseUnits: '18014398509481986' }
 const identity = { requestId: 'request_1234567890', recipient: `0x${'1'.repeat(40)}` }
 // Synthetic atomic store exercises API contracts; real Lua semantics require a
 // separately isolated Redis integration. No network or provider is used here.
-function store() {
-  let state = JSON.parse(initialManagedLedger(policy))
+function store(configuration = policy) {
+  let state = JSON.parse(initialManagedLedger(configuration))
   state.enabled = true // Explicit synthetic operator review; production default is disabled.
   const evalScript = vi.fn(async (_script: string, _keys: string[], args: string[]): Promise<unknown> => {
     if (!state || state.policy !== args[0]) return 'disabled'
+    if ((state.journalRequired === true) !== (args[11] === 'required')) return 'disabled'
     const claim = state.claims[args[2]]
     if (args[1] === 'reserve') {
       if (state.enabled !== true) return 'disabled'
       if (state.count && state.lastTime > Number(args[9])) return 'disabled'
       if (claim) return claim.recipient === args[6] ? 'duplicate' : 'conflict'
       if (state.active !== false) return 'busy'
-      if (state.count >= 4096) return 'capacity'
+      if (state.count >= Number(args[10] ?? 4096)) return 'capacity'
       if (Object.values(state.claims).some(previous => {
         const entry = previous as {recipient: string; time: number}
         return entry.recipient === args[6] && Number(args[9]) - entry.time < 604800000
@@ -26,10 +29,22 @@ function store() {
       state.lastTime = Number(args[9]); state.count++
       state.claims[args[2]] = { token: args[5], recipient: args[6], status: 'uncertain', time: Number(args[9]) }
       state.active = args[2]
+    } else if (args[1].startsWith('sign-')) {
+      if (!claim || claim.token !== args[5] || claim.recipient !== args[6] || state.active !== args[2]) return 'disabled'
+      if (args[1] === 'sign-read') return claim.signing ?? 'disabled'
+      if (!state.enabled) return 'disabled'
+      if ((claim.signing ?? '') !== args[7]) return 'conflict'
+      claim.signing = args[8]
     } else {
       if (!claim || claim.token !== args[5] || claim.recipient !== args[6] || claim.status !== 'uncertain' || state.active !== args[2]) return 'disabled'
+      if (state.journalRequired === true && (!claim.signing || claim.signing !== args[12])) return 'conflict'
+      if (claim.signing) {
+        const signing = JSON.parse(claim.signing)
+        if (signing.hash !== args[8] || !['broadcasting', 'broadcast', 'unknown'].includes(signing.stage)) return 'conflict'
+      }
       if (Object.entries(state.claims).some(([id, previous]) => id !== args[2] && (previous as {transactionHash?: string}).transactionHash === args[8])) return 'conflict'
       claim.status = args[7]; claim.transactionHash = args[8]; state.active = false
+      delete claim.signing
     }
     return 'accepted'
   })
@@ -84,6 +99,94 @@ it('binds fixed server amount and cap without Lua big-integer arithmetic; missin
   expect(() => managedClaims({ ...policy, chainId: 1 }, redis)).toThrow()
   expect(() => managedClaims({ ...policy, dailyCapBaseUnits: '1' }, redis)).toThrow()
   expect(JSON.parse(initialManagedLedger(policy)).enabled).toBe(false)
+})
+it('atomically attaches and advances a signing journal for the exact active reservation', async () => {
+  const redis = store(), claims = managedClaims(policy, redis, () => 1000)
+  const reserved = await claims.reserve(identity)
+  if (reserved.status !== 'reserved') throw Error('Expected reservation.')
+  const journal = claims.signingJournal(identity, reserved.reservation)
+  const intent: FaucetSigningReservation = { reservation: reserved.reservation, policyDigest: managedFaucetPolicyDigest(policy),
+    chainId: policy.chainId, genesisHash: policy.genesisHash, sender: policy.treasuryAddress as Hex, recipient: identity.recipient as Hex,
+    amountBaseUnits: policy.amountBaseUnits, nonce: 5, expiresAt: 2000, maxGas: 21000n, maxFeePerGas: 100n }
+  expect(await journal.prepare({ ...intent, chainId: 42424242 })).toBe(false)
+  expect(await journal.prepare(intent)).toBe(true)
+  expect(await journal.prepare(intent)).toBe(false)
+  const record = await journal.read(reserved.reservation)
+  expect(record).toEqual({ intent, stage: 'reserved' })
+  const signing: FaucetSigningRecord = { intent, stage: 'signing' }
+  const results = await Promise.all([journal.replace(record!, signing), journal.replace(record!, signing)])
+  expect(results.filter(Boolean)).toHaveLength(1)
+  expect(await journal.replace(signing, { ...signing, intent: { ...intent, nonce: 6 }, stage: 'signed' })).toBe(false)
+  const raw = '0x1234' as Hex, hash = keccak256(raw)
+  const signed: FaucetSigningRecord = { ...signing, stage: 'signed', raw, hash }
+  expect(await journal.replace(signing, signed)).toBe(true)
+  expect(await claims.reconcile(identity, {}, async () => ({ ...proof(reserved.reservation), transactionHash: hash }))).toBe('denied')
+  const broadcasting: FaucetSigningRecord = { ...signed, stage: 'broadcasting' }
+  expect(await journal.replace(signed, broadcasting)).toBe(true)
+  redis.get().enabled = false
+  expect(await journal.replace(broadcasting, { ...signed, stage: 'broadcast' })).toBe(false)
+  expect(await journal.read(reserved.reservation)).toEqual(broadcasting)
+  expect(await claims.reconcile(identity, {}, async () => proof(reserved.reservation))).toBe('denied')
+  expect(await claims.reconcile(identity, {}, async () => ({ ...proof(reserved.reservation), transactionHash: hash }))).toBe('reconciled')
+  expect(await journal.read(reserved.reservation)).toBeNull()
+})
+it('retains a whole-trial cap across days and binds it and gas ceilings to the signer policy digest', async () => {
+  const configuration = { ...policy, aggregateCapBaseUnits: policy.amountBaseUnits, maxGasPerClaim: '25200', maxFeePerGasBaseUnits: '20000000' }
+  expect(managedFaucetPolicyDigest(configuration)).not.toBe(managedFaucetPolicyDigest(policy))
+  expect(managedFaucetPolicyDigest({ ...configuration, maxFeePerGasBaseUnits: '20000001' })).not.toBe(managedFaucetPolicyDigest(configuration))
+  expect(() => managedFaucetPolicyDigest({ ...configuration, maxGasPerClaim: '20000' })).toThrow()
+  let clock = 1000
+  const redis = store(configuration), claims = managedClaims(configuration, redis, () => clock)
+  const reservation = await claims.reserve(identity)
+  if (reservation.status !== 'reserved') throw Error('Expected reservation.')
+  expect(await claims.reconcile(identity, {}, async () => proof(reservation.reservation))).toBe('denied')
+  const journal = claims.signingJournal(identity, reservation.reservation)
+  const intent: FaucetSigningReservation = { reservation: reservation.reservation, policyDigest: managedFaucetPolicyDigest(configuration),
+    chainId: configuration.chainId, genesisHash: configuration.genesisHash, sender: configuration.treasuryAddress as Hex,
+    recipient: identity.recipient as Hex, amountBaseUnits: configuration.amountBaseUnits, nonce: 0, expiresAt: 2000, maxGas: 21000n, maxFeePerGas: 10000000n }
+  expect(await journal.prepare(intent)).toBe(true)
+  const reserved: FaucetSigningRecord = { intent, stage: 'reserved' }
+  const signing: FaucetSigningRecord = { intent, stage: 'signing' }
+  const raw = '0x1234', hash = keccak256(raw)
+  const signed: FaucetSigningRecord = { intent, stage: 'signed', raw, hash }
+  const broadcasting: FaucetSigningRecord = { ...signed, stage: 'broadcasting' }
+  expect(await journal.replace(reserved, signing)).toBe(true)
+  expect(await journal.replace(signing, signed)).toBe(true)
+  expect(await journal.replace(signed, broadcasting)).toBe(true)
+  const claim = redis.get().claims[redis.get().active]
+  const canonical = claim.signing
+  claim.signing = JSON.stringify({ stage: 'broadcast', hash })
+  expect(await claims.reconcile(identity, {}, async () => ({ ...proof(reservation.reservation), transactionHash: hash }))).toBe('denied')
+  claim.signing = canonical
+  const evalScript = redis.eval.getMockImplementation()!
+  redis.eval.mockImplementationOnce(async (...args) => {
+    const result = await evalScript(...args)
+    // Change the record after the read; exact compare-and-reconcile must deny it.
+    claim.signing = JSON.stringify({ stage: 'broadcast', hash })
+    return result
+  })
+  expect(await claims.reconcile(identity, {}, async () => ({ ...proof(reservation.reservation), transactionHash: hash }))).toBe('denied')
+  claim.signing = canonical
+  expect(await claims.reconcile(identity, {}, async () => ({ ...proof(reservation.reservation), transactionHash: hash }))).toBe('reconciled')
+  clock += 86400000
+  expect((await claims.reserve({ requestId: 'request_second_12345', recipient: `0x${'2'.repeat(40)}` })).status).toBe('capacity')
+})
+it('rejects malformed persisted signing stages and mismatched raw hash', async () => {
+  const redis = store(), claims = managedClaims(policy, redis, () => 1000)
+  const result = await claims.reserve(identity)
+  if (result.status !== 'reserved') throw Error('Expected reservation.')
+  const journal = claims.signingJournal(identity, result.reservation)
+  const intent: FaucetSigningReservation = { reservation: result.reservation, policyDigest: managedFaucetPolicyDigest(policy),
+    chainId: policy.chainId, genesisHash: policy.genesisHash, sender: policy.treasuryAddress as Hex, recipient: identity.recipient as Hex,
+    amountBaseUnits: policy.amountBaseUnits, nonce: 0, expiresAt: 2000, maxGas: 21000n, maxFeePerGas: 100n }
+  expect(await journal.prepare(intent)).toBe(true)
+  const claim = redis.get().claims[redis.get().active]
+  const prepared = JSON.parse(claim.signing)
+  for (const altered of [{ ...prepared, stage: 'invented' }, { ...prepared, stage: 'signed', raw: '0x1234', hash: '0x00' },
+    { ...prepared, stage: 'reserved', raw: '0x1234' }, '{malformed']) {
+    claim.signing = typeof altered === 'string' ? altered : JSON.stringify(altered)
+    expect(await journal.read(result.reservation)).toBeNull()
+  }
 })
 it('denies backwards/out-of-range clocks and retains an exact millisecond cooldown', async () => {
   let clock = 86399999

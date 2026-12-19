@@ -46,7 +46,9 @@ export function restrictedFaucetSigner(policy: ManagedFaucetPolicy, journal: Fau
       /^[0-9a-f-]{36}$/.test(i.reservation) && matchesPolicy(i) && isAddress(i.recipient) && !/^0x0{40}$/i.test(i.recipient) &&
       Number.isSafeInteger(i.nonce) && i.nonce >= 0 &&
       typeof i.maxGas === 'bigint' && i.maxGas >= 21000n && i.maxGas <= 100000n &&
-      typeof i.maxFeePerGas === 'bigint' && i.maxFeePerGas > 0n && i.maxFeePerGas <= 1000000000000n
+      typeof i.maxFeePerGas === 'bigint' && i.maxFeePerGas > 0n && i.maxFeePerGas <= 1000000000000n &&
+      (p.maxGasPerClaim === undefined || i.maxGas <= BigInt(p.maxGasPerClaim)) &&
+      (p.maxFeePerGasBaseUnits === undefined || i.maxFeePerGas <= BigInt(p.maxFeePerGasBaseUnits))
   }
   async function validateRaw(raw: Hex, i: FaucetSigningReservation) {
     if (typeof raw !== 'string' || !/^0x[0-9a-fA-F]+$/.test(raw) || raw.length > 4096) throw new Error('Invalid signed claim.')

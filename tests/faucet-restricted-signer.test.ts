@@ -7,8 +7,8 @@ import { managedFaucetPolicyDigest } from '@/lib/faucets/managed-claims'
 // Public test fixture only; never funded or connected to a network.
 const account = privateKeyToAccount(`0x${'11'.repeat(32)}`)
 const policy = { id: 'fixture', version: '1', chainId: 4221, genesisHash: `0x${'33'.repeat(32)}`, treasuryAddress: account.address, amountBaseUnits: '1', dailyCapBaseUnits: '10' }
-function fixture() {
-  let state: FaucetSigningRecord = { stage: 'reserved', intent: { reservation: '00000000-0000-4000-8000-000000000001', policyDigest: managedFaucetPolicyDigest(policy), chainId: 4221, genesisHash: policy.genesisHash,
+function fixture(selectedPolicy = policy) {
+  let state: FaucetSigningRecord = { stage: 'reserved', intent: { reservation: '00000000-0000-4000-8000-000000000001', policyDigest: managedFaucetPolicyDigest(selectedPolicy), chainId: 4221, genesisHash: policy.genesisHash,
     sender: account.address, recipient: `0x${'22'.repeat(20)}`, amountBaseUnits: '1', nonce: 0, expiresAt: 301000, maxGas: 21000n, maxFeePerGas: 100n } }
   const authorize = vi.fn(async () => true)
   const signNativeTestClaim = vi.fn(async (i: typeof state.intent) => account.signTransaction({ type: 'eip1559', chainId: i.chainId, nonce: i.nonce, to: i.recipient, value: BigInt(i.amountBaseUnits), gas: 21000n, maxFeePerGas: 100n, maxPriorityFeePerGas: 1n }))
@@ -17,9 +17,21 @@ function fixture() {
     if (previous.stage !== state.stage) return false
     state = structuredClone(next); return true
   } }
-  const service = restrictedFaucetSigner(policy, journal, { authorize, signNativeTestClaim, broadcastSignedClaim, now: () => 1000 })
+  const service = restrictedFaucetSigner(selectedPolicy, journal, { authorize, signNativeTestClaim, broadcastSignedClaim, now: () => 1000 })
   return { service, authorize, signNativeTestClaim, broadcastSignedClaim, journal, state: () => state, id: state.intent.reservation }
 }
+it('enforces the exact trial gas and price ceilings before asking the signer', async () => {
+  const boundedPolicy = { ...policy, aggregateCapBaseUnits: '1', maxGasPerClaim: '21000', maxFeePerGasBaseUnits: '100' }
+  const eligible = fixture(boundedPolicy)
+  expect(await eligible.service.signOnce(eligible.id)).toMatch(/^0x[0-9a-f]{64}$/)
+  for (const excess of [{ maxGas: 21001n }, { maxFeePerGas: 101n }]) {
+    const f = fixture(boundedPolicy)
+    Object.assign(f.state().intent, excess)
+    expect(await f.service.signOnce(f.id)).toBeNull()
+    expect(f.authorize).not.toHaveBeenCalled()
+    expect(f.signNativeTestClaim).not.toHaveBeenCalled()
+  }
+})
 it.each([{...policy, id: 'other-faucet'}, {...policy, dailyCapBaseUnits: '11'}])(
   'does not use a reservation under a different allocation policy', async foreignPolicy => {
     const f = fixture()
