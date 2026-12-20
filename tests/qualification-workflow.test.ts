@@ -10,6 +10,7 @@ it('registers manual build-only staging qualification without deployment credent
   expect(workflow).not.toMatch(/secrets\.|environment:|id-token:|CLOUDFLARE_API_TOKEN|CLOUDFLARE_API_KEY/)
   expect(workflow).toContain('CLOUDFLARE_ENV: staging')
   expect(workflow).toContain('DEPLOYMENT_ENV: staging')
+  expect(workflow.split('    steps:')[0]).not.toMatch(/DEPLOYMENT_ENV:|CLOUDFLARE_ENV:/)
   expect(workflow).toContain('npm run build:staging')
   expect(workflow).not.toContain('npm run build:vinext')
   expect(workflow).toContain("assert.equal(c.name,'shipyard-staging')")
