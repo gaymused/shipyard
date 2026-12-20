@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { privateKeyToAccount } from 'viem/accounts'
-import { keccak256 } from 'viem'
-import { restrictedFaucetSigner, type FaucetSigningRecord } from '@/lib/faucets/restricted-signer'
+import { fromRlp, keccak256, toRlp, type Hex } from 'viem'
+import { restrictedFaucetSigner, type FaucetSigningRecord, type FaucetSigningReservation } from '@/lib/faucets/restricted-signer'
 import { managedFaucetPolicyDigest, type ManagedFaucetPolicy } from '@/lib/faucets/managed-claims'
 
 // Public test fixture only; never funded or connected to a network.
@@ -62,6 +62,27 @@ it('journals original signed hash before broadcast and forbids repeated signing 
   expect(await f.service.recovery(f.id)).toEqual({ stage: 'broadcast', hash })
   expect(f.signNativeTestClaim).toHaveBeenCalledTimes(1)
   expect(f.broadcastSignedClaim).toHaveBeenCalledTimes(1)
+})
+it('accepts canonical zero priority fee and rejects malformed priority fee encoding', async () => {
+  const f = fixture()
+  const signZeroPriority = (i: FaucetSigningReservation) => account.signTransaction({ type: 'eip1559', chainId: i.chainId, nonce: i.nonce, to: i.recipient, value: BigInt(i.amountBaseUnits), gas: 21000n, maxFeePerGas: 100n, maxPriorityFeePerGas: 0n })
+  f.signNativeTestClaim.mockImplementationOnce(signZeroPriority)
+  const hash = await f.service.signOnce(f.id)
+  expect(hash).toMatch(/^0x[0-9a-f]{64}$/)
+  expect(await f.service.broadcastOnce(f.id)).toBe(hash)
+  for (const [index, field] of [[2, []], [7, []], [8, '0x']] as const) {
+    const malformed = fixture()
+    malformed.signNativeTestClaim.mockImplementationOnce(async i => {
+      const raw = await signZeroPriority(i)
+      const fields = fromRlp(`0x${raw.slice(4)}`)
+      if (!Array.isArray(fields)) throw new Error('Expected signed transaction list')
+      fields[index] = typeof field === 'string' ? field : []
+      return `0x02${toRlp(fields).slice(2)}` as Hex
+    })
+    expect(await malformed.service.signOnce(malformed.id)).toBeNull()
+    expect(malformed.state().stage).toBe('signing')
+    expect(malformed.broadcastSignedClaim).not.toHaveBeenCalled()
+  }
 })
 it('does not report recovery for a mislabeled journal record', async () => {
   const f = fixture()

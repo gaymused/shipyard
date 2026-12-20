@@ -1,5 +1,5 @@
 import 'server-only'
-import { isAddress, keccak256, parseTransaction, recoverTransactionAddress, type Hex, type TransactionSerializedEIP1559 } from 'viem'
+import { fromRlp, isAddress, keccak256, parseTransaction, recoverTransactionAddress, toRlp, type Hex, type TransactionSerializedEIP1559 } from 'viem'
 import { managedFaucetPolicyDigest, type ManagedFaucetPolicy } from './managed-claims'
 
 /** Local integration contract only. No runtime key binding or payment endpoint. */
@@ -54,11 +54,19 @@ export function restrictedFaucetSigner(policy: ManagedFaucetPolicy, journal: Fau
   async function validateRaw(raw: Hex, i: FaucetSigningReservation) {
     if (typeof raw !== 'string' || !/^0x[0-9a-fA-F]+$/.test(raw) || raw.length > 4096) throw new Error('Invalid signed claim.')
     const tx = parseTransaction(raw)
+    if (!raw.startsWith('0x02')) throw new Error('Invalid signed claim type.')
+    const payload: Hex = `0x${raw.slice(4)}`
+    const fields = fromRlp(payload)
+    if (!Array.isArray(fields) || fields.length !== 12 || fields.some((field, index) => index !== 8 && typeof field !== 'string') ||
+      fields[7] !== '0x' || !Array.isArray(fields[8]) || fields[8].length !== 0 ||
+      toRlp(fields) !== payload.toLowerCase()) throw new Error('Invalid signed claim encoding.')
+    // Viem omits the decoded property for canonical RLP integer zero.
+    const priorityFee = tx.type === 'eip1559' ? tx.maxPriorityFeePerGas ?? (fields[2] === '0x' ? 0n : undefined) : undefined
     if (tx.type !== 'eip1559' || tx.chainId !== i.chainId || tx.nonce !== i.nonce ||
       tx.to?.toLowerCase() !== i.recipient.toLowerCase() || tx.value !== BigInt(i.amountBaseUnits) ||
       (tx.data !== undefined && tx.data !== '0x') || !tx.gas || tx.gas > i.maxGas || tx.gas < 21000n ||
-      !tx.maxFeePerGas || tx.maxFeePerGas > i.maxFeePerGas || tx.maxPriorityFeePerGas === undefined ||
-      tx.maxPriorityFeePerGas > tx.maxFeePerGas || (tx.accessList?.length ?? 0) !== 0 ||
+      !tx.maxFeePerGas || tx.maxFeePerGas > i.maxFeePerGas || priorityFee === undefined ||
+      priorityFee > tx.maxFeePerGas || (tx.accessList?.length ?? 0) !== 0 ||
       (await recoverTransactionAddress({ serializedTransaction: raw as TransactionSerializedEIP1559 })).toLowerCase() !== i.sender.toLowerCase()) throw new Error('Signed claim violates policy.')
     return keccak256(raw)
   }
