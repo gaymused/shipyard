@@ -108,3 +108,20 @@ it('bounds outstanding quote handles and rejects disabled/Mainnet before provide
   expect(await other.coordinator.quote(other.f.request)).toBeNull()
   expect(other.f.adapters[0].propose).not.toHaveBeenCalled()
 })
+
+it('rejects current wallet or recipient mutation during the asynchronous emergency recheck', async () => {
+  for (const field of ['account', 'recipient', 'amount', 'sourceAsset'] as const) {
+    const { f, coordinator } = local()
+    const quote = await coordinator.quote(f.request)
+    expect(quote).not.toBeNull()
+    const current = structuredClone(f.request)
+    f.emergency = async () => {
+      if (field === 'account' || field === 'recipient') current[field] = target
+      else if (field === 'amount') current.amount = '11'
+      else current.sourceAsset = 'substituted-asset'
+      return { disableAll: false, disabledChains: [], disabledRoutes: [] }
+    }
+    expect(await coordinator.buildTransactions(quote!.handle, current)).toBeNull()
+    expect(await coordinator.buildTransactions(quote!.handle, f.request)).toBeNull()
+  }
+})

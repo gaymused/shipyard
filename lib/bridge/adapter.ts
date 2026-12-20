@@ -78,13 +78,15 @@ export function bridgeAdapter(input: {
     async buildTransactions(handle: string, currentRequest: RouteRequest) {
       try {
         prune()
+        const reviewedRequest = structuredClone(currentRequest)
+        const requestFingerprint = JSON.stringify(reviewedRequest)
         const saved = handles.get(handle)
         // A handle is consumed even when review fails. It is never signing authority.
         handles.delete(handle)
         if (!saved || saved.configuration !== configuration() ||
-            JSON.stringify(saved.proposal.request) !== JSON.stringify(currentRequest)) return null
+            JSON.stringify(saved.proposal.request) !== requestFingerprint) return null
         const emergency = await policy()
-        if (saved.configuration !== configuration()) return null
+        if (saved.configuration !== configuration() || JSON.stringify(currentRequest) !== requestFingerprint) return null
         const p = saved.proposal, request = p.request
         const decision = evaluateTransaction({ route: structuredClone(input.adapter.route),
           evidence: structuredClone(input.adapter.evidence), quote: p.quote, transaction: p.transaction,

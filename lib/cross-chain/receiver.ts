@@ -88,6 +88,8 @@ export async function receiveMessage(
     // destination and exact payload using its real encoding/proof rules.
     const authenticated = await dependencies.authenticate(raw)
     if (!authenticated) return reject('unauthenticated-message')
+    // Preserve the validated authority across asynchronous emergency checks.
+    const authenticatedBy = authenticated.authenticatedBy
     const input = authenticated.message
     const message: MessageEnvelope = {
       version: input.version, sourceChain: input.sourceChain, sourceDeployment: input.sourceDeployment,
@@ -97,7 +99,7 @@ export async function receiveMessage(
     }
     const payload = authenticated.payload instanceof Uint8Array && authenticated.payload.length <= policy.maxPayloadBytes
       ? authenticated.payload.slice() : null
-    if (message.version !== 1 || !label(authenticated.authenticatedBy) || !payload ||
+    if (message.version !== 1 || !label(authenticatedBy) || !payload ||
       payload.length > policy.maxPayloadBytes || !hash(message.payloadHash) ||
       keccak256(payload).toLowerCase() !== message.payloadHash.toLowerCase() ||
       typeof message.nonce !== 'string' || !/^(0|[1-9][0-9]{0,77})$/.test(message.nonce) ||
@@ -122,7 +124,7 @@ export async function receiveMessage(
     const digest = keccak256(toHex(JSON.stringify([message.version, ...keys.map(key => message[key]),
       message.nonce, message.payloadHash.toLowerCase(), message.expiresAt])))
     const record: InboxRecord = { replayKey, digest, policyId: policy.id, policyVersion: policy.version,
-      message: Object.freeze(message), payloadHex: toHex(payload), authenticatedBy: authenticated.authenticatedBy, admittedAt: admissionTime }
+      message: Object.freeze(message), payloadHex: toHex(payload), authenticatedBy, admittedAt: admissionTime }
     const outcome = await dependencies.inbox.admit(record)
     if (outcome === 'accepted' || outcome === 'duplicate') return { status: outcome, reason: 'authenticated-inbox-record-only' }
     return reject(outcome === 'conflict' ? 'nonce-conflict' : outcome === 'disabled' ? 'receiver-disabled' : 'invalid-store-result')

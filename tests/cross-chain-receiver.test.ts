@@ -85,3 +85,21 @@ describe('authenticated bounded inbox receiver groundwork', () => {
     }
   })
 })
+
+
+it('retains the validated adapter authority when a caller mutates its object during the emergency check', async () => {
+  const f = fixture()
+  const authenticated = { message: f.message, payload: f.payload, authenticatedBy: 'original-reviewed-adapter' }
+  f.dependencies.authenticate.mockResolvedValue(authenticated)
+  f.dependencies.permitted.mockImplementation(async () => {
+    authenticated.authenticatedBy = 'unreviewed-authority'
+    authenticated.message.sourceDeployment = 'mutated-after-validation'
+    authenticated.payload.fill(99)
+    return true
+  })
+  expect((await receiveMessage({}, f.dependencies)).status).toBe('accepted')
+  const recorded = [...f.records.values()][0]
+  expect(recorded.authenticatedBy).toBe('original-reviewed-adapter')
+  expect(recorded.message.sourceDeployment).toBe('consensus-a')
+  expect(recorded.payloadHex).toBe('0x010203')
+})
