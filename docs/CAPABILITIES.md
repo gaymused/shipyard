@@ -32,6 +32,7 @@ every rolling 168 hours; the separate configurable global daily quota remains
 | Faucet ownership interface | Local engineering and source-review branch | Explicit-click wallet panel; hosted OAuth and Turnstile prerequisites unavailable in the inspected staging configuration | Exact message binding, identity-change invalidation and server enforcement reviewed. Live browser, callback and CAPTCHA qualification remain open. |
 | Public admission, reservation and signing preparation | Local engineering and source-review branch | Internal preparation only; public payouts disabled | Synthetic isolated Redis concurrency, one-use admission, original-hash retention and recovery passed. Synthetic provider and chain observations are not live payout evidence. |
 | Checkpoint-backed native claim verification | Isolated reviewed implementation; source-review candidate a49f0503775ede5b06be3337bec18547a30cda39 | Inactive internal verifier; no public route, signer or automatic RPC acquisition | Twenty-two focused tests and historical-packet verification passed. Fresh trusted checkpoint acquisition, governance policy, identity invalidation and hosted integration remain unqualified. Existing two-operator reader is unchanged. |
+| Checkpoint acquisition | Isolated reviewed implementation; source-review candidate 19329cf37f9bf6925805093d80c7cf04f8bdec21 | Internal observed candidates only; no trusted-policy installation or execution activation | Twenty-six focused cases include real Guardian composition. Clean CI passed 913 tests with 79 skipped and zero vulnerabilities. Strict live provider identity access, accepted governance and durable reference controls remain separate gates. |
 | Clarke and Bradbury SDK compatibility | Existing deployment-bound routing retained | Fixed reviewed contract reads available; general execution disabled | Isolated SDK 2.2.0/2.2.1 exact source/schema/getter comparisons passed. No dependency upgrade or Transaction Kit adoption. Endpoint publication and synchronization do not authenticate runtime or authorize signing. |
 | Bridge alternatives | Existing local adapters and Guardian retained | Zero independently eligible execution providers | Current official registry discovery provides no accepted alternative. Proposed routes, quotes and local simulations do not qualify authority, transfers or settlement. |
 | Product and release candidate | Eight compiled product routes and immutable local production artifact verified | Existing production unchanged; release on hold | Server rendering, builds, packaging and local denial checks passed. Browser interaction, hosted authorization, tenant isolation, provider restore and owner-overlay disposition remain separate gates. |
@@ -43,6 +44,11 @@ a49f0503775ede5b06be3337bec18547a30cda39 passed manual build-only run
 50663959161: 886 tests passed, 79 skipped, zero dependency vulnerabilities,
 lint, TypeScript, optimized Next build, staging Worker build and packaging dry
 run. This is source qualification only.
+The acquisition and refreshed read-only testnet checkpoint candidate
+19329cf37f9bf6925805093d80c7cf04f8bdec21 subsequently passed run 50686588331:
+913 tests passed, 79 skipped, zero vulnerabilities and the same full check,
+build and staging-packaging scope. The old testnet checkpoint is retained as
+historical evidence; Mainnet and all execution restrictions are unchanged.
 The owner-overlay checkout, clean review branch and immutable production build
 are different source artifacts. No local test result establishes deployment.
 
