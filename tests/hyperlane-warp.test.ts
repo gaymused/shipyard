@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { encodeAbiParameters, zeroAddress, type Address, type Hex } from 'viem'
-import { draftHyperlaneWarpTransfer, hyperlaneWarpQuoteCall, matchesHyperlaneWarpTransfer } from '@/lib/bridge/hyperlane-warp'
+import { decodeFunctionData, encodeAbiParameters, encodeFunctionResult, erc20Abi, zeroAddress, type Address, type Hex } from 'viem'
+import { draftHyperlaneWarpTransfer, hyperlaneWarpAllowanceCall, hyperlaneWarpQuoteCall, matchesHyperlaneWarpTransfer, reviewHyperlaneWarpAllowance } from '@/lib/bridge/hyperlane-warp'
 
 const address = (value: string): Address => `0x${value.repeat(40)}`
 const hash = (value: string): Hex => `0x${value.repeat(64)}`
@@ -38,6 +38,30 @@ describe('disabled Hyperlane testnet draft', () => {
       allowanceRequired: { token: destination.token, spender: destination.router, amount: floorQuote },
       transaction: { chainId: 84532, value: '0' } })
     expect(matchesHyperlaneWarpTransfer(input, { ...draft.transaction, to: address('7') })).toBe(false)
+  })
+
+  it('only drafts an exact approval when the pinned collateral allowance is zero', () => {
+    const input = fixture(true)
+    const call = hyperlaneWarpAllowanceCall(input.intent)!
+    expect(hyperlaneWarpAllowanceCall(fixture().intent)).toBeNull()
+    expect(decodeFunctionData({ abi: erc20Abi, data: call.data })).toEqual({ functionName: 'allowance', args: [input.intent.account, destination.router] })
+    const observe = (result: bigint) => ({ ...input.observation, ...call,
+      result: encodeFunctionResult({ abi: erc20Abi, functionName: 'allowance', result }) })
+    const review = reviewHyperlaneWarpAllowance(input, observe(0n))
+    expect(review).toMatchObject({ status: 'approval-required', executionAllowed: false,
+      approval: { chainId: 84532, from: input.intent.account, to: destination.token, value: '0' } })
+    expect(decodeFunctionData({ abi: erc20Abi, data: review.approval!.data as Hex })).toEqual({ functionName: 'approve', args: [destination.router, floorQuote] })
+    expect(reviewHyperlaneWarpAllowance(input, observe(floorQuote))).toEqual({ status: 'exact', approval: null, executionAllowed: false })
+    for (const value of [1n, floorQuote + 1n, (1n << 256n) - 1n]) {
+      expect(reviewHyperlaneWarpAllowance(input, observe(value))).toEqual({ status: 'reconciliation-required', approval: null, executionAllowed: false })
+    }
+    for (const altered of [{ blockHash: hash('9') }, { from: address('9') }, { to: address('9') },
+      { data: '0x' as Hex }, { result: '0x' as Hex }, { chainId: 4221 }, { observedAt: 999 }, { observedAt: 1_002 }]) {
+      expect(() => reviewHyperlaneWarpAllowance(input, { ...observe(0n), ...altered })).toThrow('Unbound collateral allowance')
+    }
+    const unlimited = (1n << 256n) - 1n
+    expect(() => reviewHyperlaneWarpAllowance({ ...input, maxSourceDebit: unlimited,
+      observation: { ...input.observation, result: encode(destination.token, unlimited) } }, observe(0n))).toThrow('Unlimited collateral approval')
   })
 
   it('enforces both reviewed ceilings and rejects unobserved quote components', () => {

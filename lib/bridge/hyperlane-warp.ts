@@ -1,5 +1,5 @@
 import 'server-only'
-import { decodeFunctionResult, encodeFunctionData, encodeFunctionResult, isAddress, padHex, parseAbi,
+import { decodeFunctionResult, encodeFunctionData, encodeFunctionResult, erc20Abi, isAddress, padHex, parseAbi,
   zeroAddress, type Address, type Hex } from 'viem'
 import type { UnsignedTransaction } from '@/lib/guardian/policy'
 
@@ -117,4 +117,34 @@ export function matchesHyperlaneWarpTransfer(input: DraftInput, candidate: Unsig
       candidate.from.toLowerCase() === transaction.from.toLowerCase() && candidate.to.toLowerCase() === transaction.to.toLowerCase() &&
       candidate.data.toLowerCase() === transaction.data.toLowerCase() && candidate.value === transaction.value
   } catch { return false }
+}
+
+/** Exact collateral allowance read for the same owner, token and router as the quote. */
+export function hyperlaneWarpAllowanceCall(intent: TransferIntent) {
+  hyperlaneWarpQuoteCall(intent)
+  const { account, source } = intent
+  if (source.token.toLowerCase() === zeroAddress) return null
+  return { chainId: source.chainId, from: account, to: source.token,
+    data: encodeFunctionData({ abi: erc20Abi, functionName: 'allowance', args: [account, source.router] }) }
+}
+
+/** An approval draft requires an observed zero allowance. An exact existing
+ * allowance needs no approval. Other allowances require separate reconciliation. */
+export function reviewHyperlaneWarpAllowance(input: DraftInput, observation: QuoteObservation) {
+  const call = hyperlaneWarpAllowanceCall(input.intent)
+  const { allowanceRequired } = draftHyperlaneWarpTransfer(input)
+  if (!call || !allowanceRequired) throw new Error('Native transfers have no token allowance.')
+  if (allowanceRequired.amount === maxUint256) throw new Error('Unlimited collateral approval is unsupported.')
+  const { blockHash, genesisHash, observedAt } = input.observation
+  if (observation.chainId !== call.chainId || observation.genesisHash.toLowerCase() !== genesisHash.toLowerCase() ||
+      observation.blockHash.toLowerCase() !== blockHash.toLowerCase() || observation.from.toLowerCase() !== call.from.toLowerCase() ||
+      observation.to.toLowerCase() !== call.to.toLowerCase() || observation.data.toLowerCase() !== call.data.toLowerCase() ||
+      !Number.isSafeInteger(observation.observedAt) || observation.observedAt < observedAt || observation.observedAt > input.now ||
+      !/^0x[0-9a-f]{64}$/i.test(observation.result)) throw new Error('Unbound collateral allowance observation.')
+  const allowance = decodeFunctionResult({ abi: erc20Abi, functionName: 'allowance', data: observation.result })
+  if (allowance === allowanceRequired.amount) return { status: 'exact', approval: null, executionAllowed: false } as const
+  if (allowance !== 0n) return { status: 'reconciliation-required', approval: null, executionAllowed: false } as const
+  const approval: UnsignedTransaction = { chainId: call.chainId, from: call.from, to: call.to, value: '0',
+    data: encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [allowanceRequired.spender, allowanceRequired.amount] }) }
+  return { status: 'approval-required', approval, executionAllowed: false } as const
 }
