@@ -22,6 +22,8 @@ export interface Network {
     | 'localnet'
   status: 'active' | 'preview' | 'unavailable' | 'retired' | 'local'
   writeEnabled: boolean
+  /** Allows the main application to attempt a runtime-verified contract read. */
+  appContractReadsEnabled?: boolean
   unavailableReason?: string
   deploymentId: string
   addressManager?: `0x${string}`

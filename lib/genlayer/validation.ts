@@ -55,36 +55,40 @@ export type RuntimeValidation = {
   warnings: string[]
   schema?: RuntimeSchema
 }
+
+async function checkRuntimeSchema(network: NetworkId, code: string | Uint8Array) {
+  let client: GenLayerClient
+  try {
+    client = await createReadClient(network)
+  } catch (cause) {
+    return { status: 'unavailable', error: cause instanceof Error ? cause.message : 'The selected runtime could not be verified.' } as const
+  }
+  try {
+    return { status: 'schema-checked', schema: checkedRuntimeSchema(await client.getContractSchemaForCode(code)) } as const
+  } catch (cause) {
+    const error = cause instanceof Error ? cause.message : 'The runtime schema check did not complete.'
+    const unavailable = /timeout|timed out|fetch failed|network|unavailable|HTTP (?:429|5\d\d)/i.test(error)
+    return { status: unavailable ? 'unavailable' : 'rejected', error } as const
+  }
+}
+
 export async function validateRuntimePackage(
   bytes: Uint8Array,
   network: NetworkId
 ): Promise<RuntimeValidation> {
   const base = { network, checkedAt: new Date().toISOString(), sourceHash: keccak256(toHex(bytes)) }
+  let pkg: ReturnType<typeof inspectContractPackage>
   try {
-    const pkg = inspectContractPackage(bytes)
-    const schema = checkedRuntimeSchema(
-      await (await createReadClient(network)).getContractSchemaForCode(pkg.bytes)
-    )
-    return {
-      ...base,
-      status: 'schema-checked',
-      schema,
-      errors: [],
-      warnings: [
-        'Package schema acceptance does not prove execution behavior, security, or fee coverage.'
-      ]
-    }
+    pkg = inspectContractPackage(bytes)
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : 'The package check did not complete.'
-    return {
-      ...base,
-      status: /timeout|timed out|fetch failed|network|unavailable|HTTP (?:429|5\d\d)/i.test(message)
-        ? 'unavailable'
-        : 'rejected',
-      errors: [message.slice(0, 2000)],
-      warnings: []
-    }
+    return { ...base, status: 'rejected', errors: [message.slice(0, 2000)], warnings: [] }
   }
+  const result = await checkRuntimeSchema(network, pkg.bytes)
+  if (result.status !== 'schema-checked') return { ...base, status: result.status, errors: [result.error.slice(0, 2000)], warnings: [] }
+  return { ...base, ...result, errors: [], warnings: [
+    'Package schema acceptance does not prove execution behavior, security, or fee coverage.'
+  ] }
 }
 export async function validateRuntimeSource(
   source: string,
@@ -105,29 +109,9 @@ export async function validateRuntimeSource(
   const outline = validateContract(source)
   if (!outline.valid)
     return { ...base, status: 'rejected', errors: outline.errors, warnings: outline.warnings }
-  try {
-    const schema = checkedRuntimeSchema(
-      await (await createReadClient(network)).getContractSchemaForCode(source)
-    )
-    return {
-      ...base,
-      status: 'schema-checked',
-      schema,
-      errors: [],
-      warnings: [
-        ...outline.warnings,
-        'Schema acceptance does not prove execution behavior, security, or fee coverage.'
-      ]
-    }
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : 'The runtime check did not complete.'
-    const unavailable =
-      /timeout|timed out|fetch failed|network|unavailable|HTTP (?:429|5\d\d)/i.test(message)
-    return {
-      ...base,
-      status: unavailable ? 'unavailable' : 'rejected',
-      errors: [message.slice(0, 2000)],
-      warnings: outline.warnings
-    }
-  }
+  const result = await checkRuntimeSchema(network, source)
+  if (result.status !== 'schema-checked') return { ...base, status: result.status, errors: [result.error.slice(0, 2000)], warnings: outline.warnings }
+  return { ...base, ...result, errors: [], warnings: [
+    ...outline.warnings, 'Schema acceptance does not prove execution behavior, security, or fee coverage.'
+  ] }
 }

@@ -1,9 +1,16 @@
 'use client'
 
-import { getAllNetworks } from '@/lib/genlayer/networks'
+import Link from 'next/link'
+import { contractReadBlocker, getAllNetworks } from '@/lib/genlayer/networks'
 import { useDeployStore } from '@/hooks/useDeployStore'
-import { useNetworkHealth } from '@/hooks/useNetworkHealth'
+import { useNetworkHealth, type HealthStatus } from '@/hooks/useNetworkHealth'
 import { track } from '@/lib/analytics'
+
+const healthLabels: Record<HealthStatus, string> = {
+  idle: 'Select to check your local instance', loading: 'Checking runtime compatibility',
+  down: 'Runtime check failed', slow: 'Verified, responding slowly', up: 'Runtime verified',
+  unqualified: 'Contract runtime approval pending',
+}
 
 export default function NetworkSelector() {
   const { selectedNetwork, setSelectedNetwork } = useDeployStore()
@@ -17,13 +24,14 @@ export default function NetworkSelector() {
             <span className="sy-inline-actions">
               <input type="radio" name="deployment-environment" value={network.id} checked={selectedNetwork === network.id} onChange={() => { setSelectedNetwork(network.id); track('network_selected', { network: network.id }) }} />
               <span>{network.name}</span>
-              <span className="sy-caption">{!network.writeEnabled ? 'Execution unavailable' : health[network.id] === 'idle' ? 'Select to check your local instance' : health[network.id] === 'loading' ? 'Checking compatibility' : health[network.id] === 'down' ? 'Unavailable or incompatible' : health[network.id] === 'slow' ? 'Verified, responding slowly' : 'Verified'}</span>
+              <span className="sy-caption">{healthLabels[health[network.id]]}</span>
             </span>
-            <span className="sy-caption">{network.writeEnabled ? network.description : network.unavailableReason}</span>
+            <span className="sy-caption">{contractReadBlocker(network) ?? network.description}</span>
+            {!network.writeEnabled && <span className="sy-caption">{network.unavailableReason}</span>}
           </label>
         ))}
       </div>
-      <p className="sy-caption">Shared chain IDs do not identify consensus deployments. Identity and fees are checked again before signing.</p>
+      <p className="sy-caption">Shared chain IDs do not identify consensus deployments. Identity and fees are checked again before signing. <Link href="/networks">View chain balances and explorers</Link>.</p>
     </fieldset>
   )
 }

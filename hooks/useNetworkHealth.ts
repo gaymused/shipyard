@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import type { NetworkId } from '@/types'
-import { getAllNetworks } from '@/lib/genlayer/networks'
+import { getAllNetworks, getContractReadNetworks } from '@/lib/genlayer/networks'
 import { verifyNetwork } from '@/lib/genlayer/capabilities'
 import { useDeployStore } from './useDeployStore'
 
-export type HealthStatus = 'idle' | 'loading' | 'up' | 'slow' | 'down'
-const initial = () => Object.fromEntries(getAllNetworks().map(network => [network.id, network.id === 'localnet' ? 'idle' : network.writeEnabled ? 'loading' : 'down'])) as Record<NetworkId, HealthStatus>
+export type HealthStatus = 'idle' | 'loading' | 'up' | 'slow' | 'down' | 'unqualified'
+const initial = () => {
+  const eligible = new Set(getContractReadNetworks().map(network => network.id))
+  return Object.fromEntries(getAllNetworks().map(network => [network.id, !eligible.has(network.id) ? 'unqualified' : network.id === 'localnet' ? 'idle' : 'loading'])) as Record<NetworkId, HealthStatus>
+}
 export function useNetworkHealth(): Record<NetworkId, HealthStatus> {
   const selectedNetwork = useDeployStore(state => state.selectedNetwork)
   const [health, setHealth] = useState(initial)
@@ -20,7 +23,7 @@ export function useNetworkHealth(): Record<NetworkId, HealthStatus> {
       running = true
       try {
       // Local services are contacted only after the user selects Localnet.
-      await Promise.all(getAllNetworks().filter(network => network.writeEnabled && (network.id !== 'localnet' || selectedNetwork === 'localnet')).map(async network => {
+      await Promise.all(getContractReadNetworks().filter(network => network.id !== 'localnet' || selectedNetwork === 'localnet').map(async network => {
         const started = Date.now()
         let status: HealthStatus
         try { await verifyNetwork(network.id, controller.signal); status = Date.now() - started > 2000 ? 'slow' : 'up' }

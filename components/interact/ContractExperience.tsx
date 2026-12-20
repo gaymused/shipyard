@@ -16,7 +16,7 @@ import { checkedRuntimeSchema, type RuntimeSchema } from '@/lib/genlayer/validat
 import { encodeFormInvocation } from '@/lib/genlayer/form-values'
 import { parseContract } from '@/lib/genlayer/parser'
 import { readCachedSource } from '@/lib/genlayer/source-cache'
-import { NETWORKS } from '@/lib/genlayer/networks'
+import { contractReadBlocker, NETWORKS } from '@/lib/genlayer/networks'
 import type { NetworkId } from '@/types'
 import {
   Badge,
@@ -119,13 +119,15 @@ function MethodCard({
           hint="Separate from the protocol fee deposit and wallet gas. Enter 0 for no transferred value."
         />
       )}
-      {!method.readonly && !isConnected ? (
+      {!method.readonly && !NETWORKS[network].writeEnabled ? (
+        <Notice title="Contract writes are disabled">{NETWORKS[network].unavailableReason}</Notice>
+      ) : !method.readonly && !isConnected ? (
         <ConnectButton chainStatus="none" />
       ) : (
         <Button
           variant={method.readonly ? 'secondary' : 'primary'}
           onClick={execute}
-          disabled={busy || (!method.readonly && !NETWORKS[network].writeEnabled)}
+          disabled={busy}
         >
           {busy
             ? method.readonly
@@ -214,8 +216,9 @@ export default function ContractExperience({
       setLoading(false)
       return () => controller.abort()
     }
-    if (!NETWORKS[networkId].writeEnabled) {
-      setError(NETWORKS[networkId].unavailableReason ?? 'The current runtime is unavailable.')
+    const blocker = contractReadBlocker(NETWORKS[networkId])
+    if (blocker) {
+      setError(blocker)
       setLoading(false)
       return () => controller.abort()
     }

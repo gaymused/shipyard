@@ -25,21 +25,21 @@ export const NETWORKS: Record<NetworkId, Network> = {
     id: 'studionet', name: 'Studionet', sdkPreset: 'studionet', chainId: 61999,
     rpcUrl: 'https://studio.genlayer.com/api', chainRpcUrl: 'https://studio.genlayer.com/api',
     explorerUrl: 'https://explorer-studio.genlayer.com', status: 'active', isLive: true,
-    writeEnabled: true, deploymentId: 'studionet:consensus-v0.6', resetsExpected: true,
+    writeEnabled: true, appContractReadsEnabled: true, deploymentId: 'studionet:consensus-v0.6', resetsExpected: true,
     faucetUrl: 'https://studio.genlayer.com', description: 'Hosted development. Fees and compatibility are checked before signing.',
   },
   'studio-dev': {
     id: 'studio-dev', name: 'Studio development preview', sdkPreset: 'studioDevnet', chainId: 61997,
     rpcUrl: 'https://studio-dev.genlayer.com/api', chainRpcUrl: 'https://studio-dev.genlayer.com/api',
     explorerUrl: 'https://explorer-studio-dev.genlayer.com',
-    status: 'preview', isLive: true, writeEnabled: true, deploymentId: 'studio-dev:consensus-v0.6',
+    status: 'preview', isLive: true, writeEnabled: true, appContractReadsEnabled: true, deploymentId: 'studio-dev:consensus-v0.6',
     resetsExpected: true, faucetUrl: 'https://studio-dev.genlayer.com',
     description: 'Release preview with separate state. Resets and availability changes are expected.',
   },
   localnet: {
     id: 'localnet', name: 'Localnet', sdkPreset: 'localnet', chainId: 61127,
     rpcUrl: 'http://127.0.0.1:4000/api', chainRpcUrl: 'http://127.0.0.1:4000/api',
-    explorerUrl: 'http://localhost:8080', status: 'local', isLive: false, writeEnabled: true,
+    explorerUrl: 'http://localhost:8080', status: 'local', isLive: false, writeEnabled: true, appContractReadsEnabled: true,
     deploymentId: 'localnet:consensus-v0.6', resetsExpected: true, faucetUrl: 'http://localhost:8080',
     description: 'A local v0.6-compatible Studio instance. Start and manage it on your computer.',
   },
@@ -49,7 +49,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     addressManager: '0xA79dA7c238905fD0F10298cD579B0733ad1B1d0E',
     status: 'unavailable', isLive: false, writeEnabled: false,
     deploymentId: '4221:0xa79da7c238905fd0f10298cd579b0733ad1b1d0e', resetsExpected: false,
-    unavailableReason: 'Clarke execution requires deployment and wallet qualification.',
+    unavailableReason: 'Clarke deployment, fee review and writes require separately qualified runtime, wallet and settlement evidence.',
     description: 'Persistent contract testing on its own consensus deployment, sharing the GenLayer L2.',
   },
   'testnet-bradbury': {
@@ -58,7 +58,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     addressManager: '0x0192C6C9482251790965B7136352B26234d81d79',
     status: 'unavailable', isLive: false, writeEnabled: false,
     deploymentId: '4221:0x0192c6c9482251790965b7136352b26234d81d79', resetsExpected: false,
-    unavailableReason: 'Bradbury Phase 3 execution requires deployment and wallet qualification.',
+    unavailableReason: 'Bradbury Phase 3 deployment, fee review and writes require runtime, wallet and settlement qualification plus browser-compatible node access.',
     description: 'Protocol preview. Its deployment identity must be verified independently of chain ID.',
   },
   'testnet-asimov': {
@@ -156,6 +156,15 @@ export function assertExecutionNetwork(id: unknown): asserts id is NetworkId {
 }
 export const getNetwork = (id: NetworkId): Network => NETWORKS[id]
 export const getAllNetworks = (): Network[] => Object.values(NETWORKS)
+export const getContractReadNetworks = (): Network[] => getAllNetworks().filter(network => !contractReadBlocker(network))
+export function contractReadBlocker(network: Network): string | null {
+  if (network.status === 'retired') return network.unavailableReason ?? 'This environment is retained for historical records.'
+  if (network.addressManager) {
+    try { assertBoundNodeEndpoint(network) }
+    catch { return `${network.name} contract reads require an approved deployment-specific Intelligent Contract endpoint. Shared-chain balances and explorer links are available from Networks.` }
+  }
+  return network.appContractReadsEnabled === true ? null : `${network.name} contract reads are pending runtime qualification.`
+}
 export const getSelectableNetworks = (): Network[] => getAllNetworks().filter(network => network.writeEnabled)
 export const getLiveNetworks = (): Network[] => getSelectableNetworks().filter(network => network.isLive)
 export const getRegistryNetworks = (): Network[] => getAllNetworks().filter(network => network.id !== 'localnet')

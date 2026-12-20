@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { isAddress } from 'viem'
-import { getSelectableNetworks, DEFAULT_NETWORK } from '@/lib/genlayer/networks'
+import { getContractReadNetworks, DEFAULT_NETWORK } from '@/lib/genlayer/networks'
 import { createReadClient } from '@/lib/genlayer/client'
 import type { NetworkId } from '@/types'
 
@@ -78,7 +78,7 @@ export default function OpenContractForm() {
         value={network}
         onChange={(event) => setNetwork(event.target.value as NetworkId)}
       >
-        {getSelectableNetworks().map((item) => (
+        {getContractReadNetworks().map((item) => (
           <option value={item.id} key={item.id}>
             {item.name}
           </option>

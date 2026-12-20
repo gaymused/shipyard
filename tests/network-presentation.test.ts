@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_NETWORK, getSelectableNetworks, getRegistryNetworks, isNetworkId, NETWORKS, TOTAL_NETWORK_COUNT } from '@/lib/genlayer/networks'
+import { contractReadBlocker, DEFAULT_NETWORK, getContractReadNetworks, getSelectableNetworks, getRegistryNetworks, isNetworkId, NETWORKS, TEST_DEPLOYMENT_NODE_URLS, TOTAL_NETWORK_COUNT } from '@/lib/genlayer/networks'
 import { prepareWallet } from '@/lib/genlayer/transactions'
 import { vi } from 'vitest'
 
@@ -21,6 +21,17 @@ describe('environment registry', () => {
     expect(NETWORKS['testnet-clarke'].chainId).toBe(NETWORKS['testnet-bradbury'].chainId)
     expect(NETWORKS['testnet-clarke'].deploymentId).not.toBe(NETWORKS['testnet-bradbury'].deploymentId)
     expect(NETWORKS['testnet-clarke'].addressManager).not.toBe(NETWORKS['testnet-bradbury'].addressManager)
+  })
+  it('distinguishes missing node configuration from deployment-specific read qualification', () => {
+    expect(getContractReadNetworks().map(network => network.id)).toEqual(['studionet', 'studio-dev', 'localnet'])
+    for (const id of ['testnet-clarke', 'testnet-bradbury'] as const) {
+      const network = NETWORKS[id]
+      expect(contractReadBlocker({ ...network, rpcUrl: network.chainRpcUrl })).toContain('deployment-specific Intelligent Contract endpoint')
+      const configured = { ...network, rpcUrl: TEST_DEPLOYMENT_NODE_URLS[id] }
+      expect(contractReadBlocker(configured)).toContain('pending runtime qualification')
+      expect(contractReadBlocker({ ...configured, appContractReadsEnabled: true })).toBeNull()
+      expect(configured.writeEnabled).toBe(false)
+    }
   })
   it('uses explicit preview identity and excludes unconfigured targets from supported counts', () => {
     expect(DEFAULT_NETWORK).toBe('studionet')
