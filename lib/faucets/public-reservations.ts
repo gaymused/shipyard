@@ -1,0 +1,151 @@
+import 'server-only'
+import { isAddress, keccak256, toHex } from 'viem'
+import { checkedPublicPolicy, type PublicFaucetPolicy } from './public-policy'
+import { COMPARE_SETTLEMENT_JOURNAL } from '@/lib/settlement/journal'
+
+export interface FaucetControlStore {
+  get(key: string): Promise<unknown>
+  eval(script: string, keys: string[], args: string[]): Promise<unknown>
+}
+export interface VerifiedFaucetApplicant {
+  /** Keyed digest derived from a server-verified immutable GitHub numeric ID. */
+  accountDigest: string
+  wallet: string
+  githubCreatedAt: number
+}
+type Claim = {
+  id: string; accountDigest: string; wallet: string; reservedAt: number; amount: string; maximumFee: string
+  status: 'reserved' | 'broadcast' | 'confirmed' | 'failed'
+  transactionHash?: string; finalizedAt?: number
+}
+type Audit = { at: number; actor: string; action: 'pause' | 'configure'; previousPolicy: string; nextPolicy: string; paused: boolean }
+export type PublicFaucetLedger = { version: 1; paused: boolean; policy: PublicFaucetPolicy; claims: Claim[]; audit: Audit[] }
+export const PUBLIC_FAUCET_LEDGER_KEY = 'shipyard:public-faucet:controls:v1'
+const hash = (value: string) => typeof value === 'string' && /^0x[0-9a-f]{64}$/.test(value) && !/^0x0+$/.test(value)
+const requestId = (value: string) => typeof value === 'string' && /^[a-zA-Z0-9_-]{16,128}$/.test(value)
+const time = (value: number) => Number.isSafeInteger(value) && value >= 0
+const quantity = (value: string) => typeof value === 'string' && /^(0|[1-9][0-9]{0,77})$/.test(value) && BigInt(value) < 2n ** 256n
+
+export function decodePublicFaucetLedger(raw: unknown): PublicFaucetLedger {
+  if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > 2 * 1024 * 1024) throw new Error('Faucet controls unavailable.')
+  const ledger = JSON.parse(raw) as PublicFaucetLedger
+  if (ledger.version !== 1 || typeof ledger.paused !== 'boolean' || !Array.isArray(ledger.claims) || ledger.claims.length > 4096 ||
+      !Array.isArray(ledger.audit) || ledger.audit.length > 4096) throw new Error('Invalid faucet ledger.')
+  checkedPublicPolicy(ledger.policy)
+  const ids = new Set<string>(), transactions = new Set<string>(), activeAccounts = new Set<string>(), activeWallets = new Set<string>()
+  let previous = 0
+  for (const claim of ledger.claims) {
+    if (!requestId(claim.id) || ids.has(claim.id) || !hash(claim.accountDigest) ||
+        !isAddress(claim.wallet) || /^0x0{40}$/i.test(claim.wallet) || claim.wallet !== claim.wallet.toLowerCase() ||
+        !time(claim.reservedAt) || claim.reservedAt < previous || !quantity(claim.amount) || BigInt(claim.amount) === 0n || !quantity(claim.maximumFee))
+      throw new Error('Invalid faucet claim record.')
+    ids.add(claim.id); previous = claim.reservedAt
+    if (!['reserved', 'broadcast', 'confirmed', 'failed'].includes(claim.status)) throw new Error('Invalid faucet claim state.')
+    if (claim.status === 'reserved' && (claim.transactionHash !== undefined || claim.finalizedAt !== undefined)) throw new Error('Invalid reservation.')
+    if (claim.status !== 'reserved') {
+      if (!claim.transactionHash || !hash(claim.transactionHash) || transactions.has(claim.transactionHash)) throw new Error('Invalid transaction identity.')
+      transactions.add(claim.transactionHash)
+    }
+    if (claim.status === 'broadcast' && claim.finalizedAt !== undefined) throw new Error('Invalid broadcast state.')
+    if (claim.status === 'confirmed' || claim.status === 'failed') {
+      if (!time(claim.finalizedAt!) || claim.finalizedAt! < claim.reservedAt) throw new Error('Invalid settlement time.')
+    } else {
+      if (activeAccounts.has(claim.accountDigest) || activeWallets.has(claim.wallet)) throw new Error('Conflicting reservations.')
+      activeAccounts.add(claim.accountDigest); activeWallets.add(claim.wallet)
+    }
+  }
+  for (const entry of ledger.audit) if (!time(entry.at) || !hash(entry.actor) || !hash(entry.previousPolicy) || !hash(entry.nextPolicy) ||
+      typeof entry.paused !== 'boolean' || !['pause', 'configure'].includes(entry.action)) throw new Error('Invalid faucet audit record.')
+  return ledger
+}
+
+/** A preprovisioned ledger is mandatory. Ambiguous CAS outcomes are never retried. */
+export function publicFaucetReservations(store: FaucetControlStore, dependencies: {
+  authorizeApplicant: (proof: unknown) => Promise<VerifiedFaucetApplicant | null>
+  authorizeOperator: (proof: unknown) => Promise<string | null>
+  executionQualified: () => Promise<boolean>
+  now?: () => number
+}) {
+  const now = dependencies.now ?? Date.now
+  async function snapshot() {
+    const raw = await store.get(PUBLIC_FAUCET_LEDGER_KEY)
+    return { raw: raw as string, ledger: decodePublicFaucetLedger(raw) }
+  }
+  const replace = async (raw: string, ledger: PublicFaucetLedger) => {
+    const next = JSON.stringify(ledger)
+    decodePublicFaucetLedger(next)
+    return await store.eval(COMPARE_SETTLEMENT_JOURNAL, [PUBLIC_FAUCET_LEDGER_KEY], [raw, next]) === 'stored'
+  }
+  return {
+    async reserve(id: string, proof: unknown, treasuryBalance: bigint, maximumFee: bigint) {
+      try {
+        if (!requestId(id) || await dependencies.executionQualified() !== true) return { status: 'unavailable' } as const
+        const identity = structuredClone(await dependencies.authorizeApplicant(proof)), at = now()
+        if (!identity || !hash(identity.accountDigest) || !isAddress(identity.wallet) || /^0x0{40}$/i.test(identity.wallet) ||
+            !time(at) || !time(identity.githubCreatedAt) || typeof treasuryBalance !== 'bigint' || treasuryBalance < 0n || treasuryBalance >= 2n ** 256n ||
+            typeof maximumFee !== 'bigint' || maximumFee < 0n || maximumFee >= 2n ** 256n)
+          return { status: 'denied' } as const
+        const wallet = identity.wallet.toLowerCase()
+        const { raw, ledger } = await snapshot(), policy = ledger.policy
+        const previous = ledger.claims.find(claim => claim.id === id)
+        if (previous) return { status: previous.accountDigest === identity.accountDigest && previous.wallet === wallet ? 'duplicate' : 'denied' } as const
+        if (ledger.paused || ledger.claims.length >= 4096) return { status: 'unavailable' } as const
+        if (at - identity.githubCreatedAt < policy.minimumGithubAgeMs || ledger.claims.some(claim =>
+          claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) return { status: 'denied' } as const
+        const amount = BigInt(policy.amountBaseUnits), day = Math.floor(at / 86400000)
+        if (ledger.claims.some(claim => claim.accountDigest === identity.accountDigest || claim.wallet === wallet ?
+          ['reserved', 'broadcast'].includes(claim.status) || at - (claim.finalizedAt ?? claim.reservedAt) < policy.cooldownMs : false))
+          return { status: 'cooldown' } as const
+        // Every unresolved payout remains exposure in each current window,
+        // including reservations delayed across UTC days or rolling weeks.
+        const daily = ledger.claims.filter(claim => claim.finalizedAt === undefined || Math.floor(claim.finalizedAt / 86400000) === day)
+        const weekly = ledger.claims.filter(claim => claim.finalizedAt === undefined || at - claim.finalizedAt < 7 * 86400000)
+        if (daily.length >= policy.dailyClaims || daily.reduce((sum, claim) => sum + BigInt(claim.amount), amount) > BigInt(policy.dailyAmountBaseUnits) ||
+            weekly.reduce((sum, claim) => sum + BigInt(claim.amount), amount) > BigInt(policy.weeklyAmountBaseUnits)) return { status: 'quota' } as const
+        const outstanding = ledger.claims.filter(claim => claim.status === 'reserved' || claim.status === 'broadcast')
+          .reduce((sum, claim) => sum + BigInt(claim.amount) + BigInt(claim.maximumFee), 0n)
+        if (treasuryBalance < BigInt(policy.reserveBaseUnits) + outstanding + amount + maximumFee) return { status: 'treasury' } as const
+        ledger.claims.push({ id, accountDigest: identity.accountDigest, wallet, reservedAt: at, amount: amount.toString(), maximumFee: maximumFee.toString(), status: 'reserved' })
+        if (await dependencies.executionQualified() !== true) return { status: 'unavailable' } as const
+        return { status: await replace(raw, ledger) ? 'reserved' : 'conflict' } as const
+      } catch { return { status: 'unknown' } as const }
+    },
+    async configure(proof: unknown, policy: PublicFaucetPolicy, paused: boolean) {
+      try {
+        const requestedPolicy = structuredClone(policy)
+        const actor = await dependencies.authorizeOperator(proof), at = now()
+        if (!actor || !hash(actor) || !time(at) || typeof paused !== 'boolean' || (!paused && await dependencies.executionQualified() !== true)) return false
+        const checked = checkedPublicPolicy(requestedPolicy), { raw, ledger } = await snapshot()
+        if (ledger.audit.length >= 4096 || ledger.audit.some(entry => entry.at > at)) return false
+        const changed = JSON.stringify(checked) !== JSON.stringify(ledger.policy)
+        if (ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) return false
+        if (changed && ledger.claims.some(claim => claim.finalizedAt === undefined)) return false
+        const daily = ledger.claims.filter(claim => claim.finalizedAt === undefined || Math.floor(claim.finalizedAt / 86400000) === Math.floor(at / 86400000))
+        const weekly = ledger.claims.filter(claim => claim.finalizedAt === undefined || at - claim.finalizedAt < 7 * 86400000)
+        if (changed && (daily.length > checked.dailyClaims ||
+          daily.reduce((sum, claim) => sum + BigInt(claim.amount), 0n) > BigInt(checked.dailyAmountBaseUnits) ||
+          weekly.reduce((sum, claim) => sum + BigInt(claim.amount), 0n) > BigInt(checked.weeklyAmountBaseUnits))) return false
+        ledger.audit.push({ at, actor, action: JSON.stringify(checked) === JSON.stringify(ledger.policy) ? 'pause' : 'configure',
+          previousPolicy: keccak256(toHex(JSON.stringify(ledger.policy))), nextPolicy: keccak256(toHex(JSON.stringify(checked))), paused })
+        ledger.policy = checked; ledger.paused = paused
+        return await replace(raw, ledger)
+      } catch { return false }
+    },
+    /** Exposes no mutable identity material in public accounting. */
+    async publicSummary() {
+      const { ledger } = await snapshot(), at = now()
+      if (!time(at) || ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) throw new Error('Invalid faucet clock.')
+      const confirmed = ledger.claims.filter(claim => claim.status === 'confirmed')
+      return { paused: ledger.paused, totalBaseUnits: confirmed.reduce((sum, claim) => sum + BigInt(claim.amount), 0n).toString(),
+        recipients: new Set(confirmed.map(claim => claim.wallet)).size,
+        recent: [...confirmed].sort((a, b) => b.finalizedAt! - a.finalizedAt!).slice(0, 10)
+          .map(claim => ({ transactionHash: claim.transactionHash!, amount: claim.amount, finalizedAt: claim.finalizedAt! })),
+        daily: Array.from({ length: 7 }, (_, index) => {
+          const day = Math.floor(at / 86400000) - 6 + index
+          return { day, amountBaseUnits: confirmed.filter(claim => Math.floor(claim.finalizedAt! / 86400000) === day)
+            .reduce((sum, claim) => sum + BigInt(claim.amount), 0n).toString() }
+        }),
+        policyDigest: keccak256(toHex(JSON.stringify(ledger.policy))) }
+    },
+  }
+}

@@ -1,0 +1,19 @@
+.px-product .sy-faucet-intro { display:grid; grid-template-columns:1.2fr 1fr; gap:64px; align-items:start; }
+.px-product .sy-faucet-intro p { color:var(--px-muted); font-size:18px; line-height:1.7; max-width:540px; }
+.px-product .sy-claim-panel { border:1px solid var(--px-line); padding:32px; background:var(--px-panel); border-radius:16px; }
+.px-product .sy-claim-panel strong { display:block; font-size:56px; letter-spacing:-2px; font-weight:600; }
+.px-product .sy-claim-panel button { width:100%; cursor:not-allowed; opacity:.65; }
+.px-product .sy-faucet-metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin:56px 0; padding:32px 0; border-block:1px solid var(--px-line); }
+.px-product .sy-faucet-metrics dt { font-size:14px; color:var(--px-muted); }
+.px-product .sy-faucet-metrics dd { font-size:22px; font-weight:500; margin:14px 0; overflow-wrap:anywhere; }
+.px-product .sy-faucet-metrics small { color:var(--px-muted); font-size:13px; line-height:1.6; }
+.px-product .sy-faucet-history { display:grid; grid-template-columns:1.3fr 1fr; gap:56px; }
+.px-product .sy-faucet-history h3 { font-size:28px; font-weight:500; }
+.px-product .sy-faucet-history p,.px-product .sy-managed-faucet details { color:var(--px-muted); font-size:16px; line-height:1.7; }
+.px-product .sy-faucet-chart-empty { display:grid; place-items:center; min-height:180px; border-block:1px solid var(--px-line); color:var(--px-muted); }
+.px-product .sy-faucet-history dl { display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:14px; line-height:1.6; }
+.px-product .sy-faucet-history dd { margin:0; }
+.px-product .sy-managed-faucet details { margin-top:40px; }
+.px-product .sy-managed-faucet summary { cursor:pointer; padding:16px 0; }
+@media(max-width:768px) { .px-product .sy-faucet-intro,.px-product .sy-faucet-history { grid-template-columns:1fr; gap:28px; } .px-product .sy-faucet-metrics { grid-template-columns:1fr 1fr; } }
+@media(max-width:390px) { .px-product .sy-faucet-metrics { grid-template-columns:1fr; } .px-product .sy-claim-panel { padding:24px; } }
