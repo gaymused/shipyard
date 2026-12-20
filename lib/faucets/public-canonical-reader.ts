@@ -97,6 +97,6 @@ export function publicCanonicalClaimReader(providers: readonly QualifiedClaimRpc
       if (normalized(receipts[0]) !== normalized(receipts[1])) return null
       receipts[0].observation.finalizedHeight = receipts[0].observation.finalizedHeight < receipts[1].observation.finalizedHeight ? receipts[0].observation.finalizedHeight : receipts[1].observation.finalizedHeight
       return receipts[0]
-    } catch { return null } finally { clearTimeout(deadline) }
+    } catch { return null } finally { controller.abort(); clearTimeout(deadline) }
   }
 }

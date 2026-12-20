@@ -44,6 +44,18 @@ it('returns null for provider failures and mainnet intents', async () => {
   expect(await run({ authority: 'two', request: async () => { throw Error() } })).toBeNull()
   expect(await publicCanonicalClaimReader([provider('one'), provider('two')], { maximumFinalizedAgeMs: 10000 })({ requestId: 'test', record: { ...record, intent: { ...record.intent, chainId: 42424242 } } })).toBeNull()
 })
+it('aborts a pending sibling transport after immediate provider failure', async () => {
+  let signalSeen: AbortSignal | undefined, aborted = 0, cleaned = false
+  const waiting = { authority: 'one', request: async (_method: string, _params: unknown[], signal: AbortSignal) => {
+    signalSeen = signal
+    try { return await new Promise((_resolve, reject) => signal.addEventListener('abort', () => { aborted++; reject(Error('Cancelled sibling')) }, { once: true })) }
+    finally { cleaned = true }
+  } }
+  const failed = { authority: 'two', request: async () => { throw Error('Unavailable peer') } }
+  expect(await publicCanonicalClaimReader([waiting, failed], { now: () => 1002000, maximumFinalizedAgeMs: 10000 })({ requestId: 'synthetic-request', record })).toBeNull()
+  await Promise.resolve(); await Promise.resolve()
+  expect(signalSeen?.aborted).toBe(true); expect(aborted).toBe(5); expect(cleaned).toBe(true)
+})
 
 it('rejects divergent finalized hashes at the same height even when payout agrees', async () => {
   expect(await run(provider('two', (method, params, result) => method === 'eth_getBlockByNumber' && ['finalized', '0xc'].includes(String(params[0])) ? { ...result as object, hash: h('e') } : result))).toBeNull()

@@ -154,3 +154,14 @@ it('bounds a hung upstream transport with the same shared acquisition deadline',
   await vi.advanceTimersByTimeAsync(30001)
   expect(await pending).toBeNull()
 })
+it('aborts an outstanding sibling transport when another peer fails immediately', async () => {
+  const x = setup(); let signalSeen: AbortSignal | undefined, aborted = 0, cleaned = false, calls = 0
+  const providers = [{ authority: 'one', request: async (_method: string, _params: unknown[], signal: AbortSignal) => {
+    signalSeen = signal; calls++
+    try { return await new Promise((_resolve, reject) => signal.addEventListener('abort', () => { aborted++; reject(Error('Cancelled sibling')) }, { once: true })) }
+    finally { cleaned = true }
+  } }, { authority: 'two', request: async () => { throw Error('Unavailable peer') } }]
+  expect(await checkpointAcquisition({ ...x.config, providers })(x.prior)).toBeNull()
+  await Promise.resolve(); await Promise.resolve()
+  expect(signalSeen?.aborted).toBe(true); expect(aborted).toBe(1); expect(cleaned).toBe(true); expect(calls).toBe(1)
+})

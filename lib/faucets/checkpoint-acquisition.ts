@@ -170,6 +170,6 @@ export function checkpointAcquisition(config: {
       return { status: 'observed-candidate' as const, executionEnabled: false as const, checkedAt: finishedAt, calls,
         policyDigest: expectedDigest, header, confirmation,
         nextReference: { number: String(header.number), hash: String(header.hash), l1Number: hex(head), l1Hash: String(views[0].block.hash) } }
-    } catch { return null } finally { clearTimeout(timeout) }
+    } catch { return null } finally { controller.abort(); clearTimeout(timeout) }
   }
 }
