@@ -136,3 +136,45 @@ it('recovers the original signing reference and exposes only jointly authenticat
   expect((await f.service.personalHistory('wallet-switch')).claims).toEqual([])
   expect((await f.service.publicSummary()).totalBaseUnits).toBe(FAUCET_PUBLIC_DEFAULTS.amountBaseUnits)
 })
+
+it('reserves one unsplit 50 GEN payout only at the full treasury funding floor', async () => {
+  const gen = 10n ** 18n, fee = 100n
+  const short = fixture()
+  expect(await short.service.reserve('full-payout-short-01', 'verified', 60n * gen + fee - 1n, fee)).toEqual({ status: 'treasury' })
+  expect(JSON.parse(short.read()).claims).toHaveLength(0)
+  expect(await short.service.reserve('full-payout-exact-01', 'verified', 60n * gen + fee, fee)).toEqual({ status: 'reserved' })
+  expect(JSON.parse(short.read()).claims).toMatchObject([{ amount: (50n * gen).toString(), maximumFee: '100' }])
+})
+it('holds both identity cooldowns until exactly 168 rolling hours after settlement', async () => {
+  const f = fixture()
+  expect(await f.service.reserve('rolling-original-01', 'verified', budget, 100n)).toEqual({ status: 'reserved' })
+  expect(await f.service.recordBroadcast('rolling-original-01', 'signer-journal')).toBe(true)
+  expect(await f.service.reconcile('rolling-original-01', 'final-receipt')).toBe(true)
+  f.advance(57 * day - 1)
+  expect(await f.service.reserve('rolling-wallet-switch', 'wallet-switch', budget, 100n)).toEqual({ status: 'cooldown' })
+  expect(await f.service.reserve('rolling-account-switch', 'account-switch', budget, 100n)).toEqual({ status: 'cooldown' })
+  f.advance(57 * day)
+  expect(await f.service.reserve('rolling-exact-boundary', 'verified', budget, 100n)).toEqual({ status: 'reserved' })
+})
+it('includes unresolved full payouts and fees in the next treasury floor', async () => {
+  const f = fixture(), ledger = JSON.parse(f.read()), gen = 10n ** 18n
+  ledger.policy.dailyAmountBaseUnits = (100n * gen).toString()
+  f.write(JSON.stringify(ledger))
+  expect(await f.service.reserve('outstanding-first-01', 'verified', budget, 200n)).toEqual({ status: 'reserved' })
+  expect(await f.service.reserve('outstanding-second-01', 'second', 110n * gen + 299n, 100n)).toEqual({ status: 'treasury' })
+  expect(await f.service.reserve('outstanding-second-01', 'second', 110n * gen + 300n, 100n)).toEqual({ status: 'reserved' })
+})
+
+it('reports conservative whole-claim capacity and reserve from the verified ledger', async () => {
+  const f = fixture(), gen = 10n ** 18n
+  expect(await f.service.publicSummary()).toMatchObject({ dailyClaimsRemaining: 50, wholeClaimCapacity: 1,
+    dailyAmountRemainingBaseUnits: (50n * gen).toString(), weeklyAmountRemainingBaseUnits: (350n * gen).toString(),
+    outstandingReservedBaseUnits: '0', requiredBeforeNextFeeBaseUnits: (60n * gen).toString(),
+    policy: { amountBaseUnits: (50n * gen).toString() } })
+  expect(await f.service.reserve('summary-full-payout-01', 'verified', budget, 100n)).toEqual({ status: 'reserved' })
+  expect(await f.service.publicSummary()).toMatchObject({ totalBaseUnits: '0', dailyClaimsRemaining: 49, wholeClaimCapacity: 0,
+    dailyAmountRemainingBaseUnits: '0', weeklyAmountRemainingBaseUnits: (300n * gen).toString(),
+    outstandingReservedBaseUnits: (50n * gen + 100n).toString(), requiredBeforeNextFeeBaseUnits: (110n * gen + 100n).toString() })
+  f.advance(100 * day)
+  expect(await f.service.publicSummary()).toMatchObject({ wholeClaimCapacity: 0, dailyAmountRemainingBaseUnits: '0' })
+})

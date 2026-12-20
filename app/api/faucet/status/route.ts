@@ -17,6 +17,6 @@ export async function GET(request: Request) {
     try { balance = await readBlockchainNetwork('genlayer-testnet', treasury, request.signal) } catch { /* No stale balance. */ }
   }
   return NextResponse.json({ claimsEnabled: false, status: 'unavailable', treasury, balance,
-    distribution, policy: FAUCET_PUBLIC_DEFAULTS,
+    distribution, policy: distribution?.policy ?? FAUCET_PUBLIC_DEFAULTS,
     requirements: ['GitHub OAuth', 'Wallet ownership verification', 'Turnstile', 'Hosted durable journal', 'Restricted signer qualification'] }, { headers })
 }

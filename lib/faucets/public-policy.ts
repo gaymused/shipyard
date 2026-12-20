@@ -3,11 +3,11 @@ import { isAddress } from 'viem'
 export const FAUCET_PUBLIC_DEFAULTS = Object.freeze({
   chainId: 4221,
   genesisHash: '0x17d89764d4f4f963158fc4c5e8f2cb670c2837740b35f37081c12860c3df97e4',
-  amountBaseUnits: '1000000000000000000',
+  amountBaseUnits: '50000000000000000000',
   dailyClaims: 50,
   dailyAmountBaseUnits: '50000000000000000000',
   weeklyAmountBaseUnits: '350000000000000000000',
-  cooldownMs: 7 * 86400000,
+  cooldownMs: 168 * 60 * 60 * 1000,
   minimumGithubAgeMs: 30 * 86400000,
   reserveBaseUnits: '10000000000000000000',
   automaticRefill: false,
@@ -34,4 +34,16 @@ export function checkedPublicPolicy(value: PublicFaucetPolicy): PublicFaucetPoli
 export function configuredFaucetTreasury() {
   const value = process.env.SHIPYARD_PUBLIC_FAUCET_TREASURY?.trim()
   return value && isAddress(value) && !/^0x0{40}$/i.test(value) ? value : null
+}
+
+/** Exact treasury floor: retained reserve plus one complete payout and all fee obligations.
+ * Global limits remain independent; default daily amount allows one 50 GEN claim.
+ */
+export function publicFaucetFundingRequirement(policy: PublicFaucetPolicy, maximumFee: bigint, outstanding: bigint = 0n): bigint {
+  const checked = checkedPublicPolicy(policy)
+  if (typeof maximumFee !== 'bigint' || typeof outstanding !== 'bigint' || maximumFee < 0n || outstanding < 0n ||
+      maximumFee >= 2n ** 256n || outstanding >= 2n ** 256n) throw new Error('Invalid faucet funding requirement.')
+  const required = BigInt(checked.reserveBaseUnits) + BigInt(checked.amountBaseUnits) + maximumFee + outstanding
+  if (required >= 2n ** 256n) throw new Error('Invalid faucet funding requirement.')
+  return required
 }

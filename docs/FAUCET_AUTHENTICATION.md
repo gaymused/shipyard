@@ -28,3 +28,14 @@ The public allocation ledger preserves seven-day account and wallet cooldowns, d
 The adapter requires an authenticated canonical reader and retained hosted signing journal. Local injected tests do not qualify those hosted dependencies. Public journal reads and ownership activation have separate disabled-by-default gates; no flag alone qualifies a payout service. Hosted isolation, restore, ingress and signer authorization must pass before any future public claim endpoint or execution activation.
 
 The source-review branch intentionally excludes owner modifications. It is not the previously packaged owner-overlay production artifact and is not production release approval.
+
+
+## Current distribution policy
+
+The owner-corrected default is 50 testnet GEN in exactly one native transaction per eligible account and recipient wallet. Both identities have independent rolling 168-hour cooldowns. Switching either identity cannot reset the other identity's cooldown. GitHub account age, authenticated wallet ownership and server-side Turnstile remain mandatory.
+
+Global quotas remain separately configurable. Existing defaults are 50 claims per day, 50 GEN per day and 350 GEN per rolling week. With a 50 GEN entitlement, the default daily amount quota permits at most one full claim, even though the count quota is higher. Raising either quota requires an authorized audited policy update; the claim amount must never be divided to fit a remaining quota.
+
+The treasury must retain its configured reserve after accounting for every unresolved reservation and its maximum fee, plus the next complete 50 GEN entitlement and maximum transaction fee. With the proposed 10 GEN reserve and no pending obligations, minimum spendable funding is 60 GEN plus the next transaction's verified maximum fee. Outstanding principal and gas obligations are added, never ignored across daily or weekly boundaries. Reserve, claim amount and daily/weekly amount limits use exact integer base units.
+
+The restricted signing policy and reservation must bind the same complete amount. An old one-GEN public policy is obsolete and must not be activated. Existing signed or ambiguous reservations retain their original immutable policy, amount, nonce and hash; do not rewrite historical canary evidence or resubmit it. Public policy changes remain paused and cannot alter a policy while unresolved obligations exist. There is no new transaction authorization or public activation in this policy update.

@@ -1,6 +1,6 @@
 import 'server-only'
 import { isAddress, keccak256, toHex } from 'viem'
-import { checkedPublicPolicy, type PublicFaucetPolicy } from './public-policy'
+import { checkedPublicPolicy, publicFaucetFundingRequirement, type PublicFaucetPolicy } from './public-policy'
 import { COMPARE_SETTLEMENT_JOURNAL } from '@/lib/settlement/journal'
 
 export interface FaucetControlStore {
@@ -145,7 +145,7 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
             weekly.reduce((sum, claim) => sum + BigInt(claim.amount), amount) > BigInt(policy.weeklyAmountBaseUnits)) return { status: 'quota' } as const
         const outstanding = ledger.claims.filter(claim => claim.status === 'reserved' || claim.status === 'broadcast')
           .reduce((sum, claim) => sum + BigInt(claim.amount) + BigInt(claim.maximumFee), 0n)
-        if (treasuryBalance < BigInt(policy.reserveBaseUnits) + outstanding + amount + maximumFee) return { status: 'treasury' } as const
+        if (treasuryBalance < publicFaucetFundingRequirement(policy, maximumFee, outstanding)) return { status: 'treasury' } as const
         ledger.claims.push({ id, accountDigest: identity.accountDigest, wallet, reservedAt: at, amount: amount.toString(), maximumFee: maximumFee.toString(), status: 'reserved' })
         if (await dependencies.executionQualified() !== true) return { status: 'unavailable' } as const
         return { status: await replace(raw, ledger) ? 'reserved' : 'conflict' } as const
@@ -177,7 +177,23 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
       const { ledger } = await snapshot(), at = now()
       if (!time(at) || ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) throw new Error('Invalid faucet clock.')
       const confirmed = ledger.claims.filter(claim => claim.status === 'confirmed')
-      return { paused: ledger.paused, totalBaseUnits: confirmed.reduce((sum, claim) => sum + BigInt(claim.amount), 0n).toString(),
+      // The same conservative windows used by reservation admission. Unresolved
+      // claims remain budget exposure even after a UTC day or rolling week ends.
+      const daily = ledger.claims.filter(claim => claim.finalizedAt === undefined || Math.floor(claim.finalizedAt / 86400000) === Math.floor(at / 86400000))
+      const weekly = ledger.claims.filter(claim => claim.finalizedAt === undefined || at - claim.finalizedAt < 7 * 86400000)
+      const dailyUsed = daily.reduce((sum, claim) => sum + BigInt(claim.amount), 0n)
+      const weeklyUsed = weekly.reduce((sum, claim) => sum + BigInt(claim.amount), 0n)
+      const dailyRemaining = BigInt(ledger.policy.dailyAmountBaseUnits) > dailyUsed ? BigInt(ledger.policy.dailyAmountBaseUnits) - dailyUsed : 0n
+      const weeklyRemaining = BigInt(ledger.policy.weeklyAmountBaseUnits) > weeklyUsed ? BigInt(ledger.policy.weeklyAmountBaseUnits) - weeklyUsed : 0n
+      const dailyClaimsRemaining = Math.max(0, ledger.policy.dailyClaims - daily.length)
+      const wholeAmountCapacity = (dailyRemaining < weeklyRemaining ? dailyRemaining : weeklyRemaining) / BigInt(ledger.policy.amountBaseUnits)
+      const outstanding = ledger.claims.filter(claim => claim.status === 'reserved' || claim.status === 'broadcast')
+        .reduce((sum, claim) => sum + BigInt(claim.amount) + BigInt(claim.maximumFee), 0n)
+      return { policy: structuredClone(ledger.policy), dailyClaimsRemaining, dailyAmountRemainingBaseUnits: dailyRemaining.toString(),
+        weeklyAmountRemainingBaseUnits: weeklyRemaining.toString(),
+        wholeClaimCapacity: Number(wholeAmountCapacity < BigInt(dailyClaimsRemaining) ? wholeAmountCapacity : BigInt(dailyClaimsRemaining)),
+        outstandingReservedBaseUnits: outstanding.toString(), requiredBeforeNextFeeBaseUnits: publicFaucetFundingRequirement(ledger.policy, 0n, outstanding).toString(),
+        paused: ledger.paused, totalBaseUnits: confirmed.reduce((sum, claim) => sum + BigInt(claim.amount), 0n).toString(),
         recipients: new Set(confirmed.map(claim => claim.wallet)).size,
         recent: [...confirmed].sort((a, b) => b.finalizedAt! - a.finalizedAt!).slice(0, 10)
           .map(claim => ({ transactionHash: claim.transactionHash!, amount: claim.amount, finalizedAt: claim.finalizedAt! })),

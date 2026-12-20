@@ -71,7 +71,7 @@ An SDK 2.2.0 fee sample on 2026-12-18 resolved each deployment's expected FeeMan
 
 ## 2026-12-20 hosted qualification checkpoint
 
-The controlled faucet criterion2.4 is passed for its separately finalized and reconciled0.001testGEN canary. That historical controlled scope does not enable public claims. The proposed public one-GEN service remains disabled, with real statistics unavailable until its distinct public journal and hosted controls are qualified.
+The controlled faucet criterion2.4 is passed for its separately finalized and reconciled0.001testGEN canary. That historical controlled scope does not enable public claims. The proposed public 50-GEN single-transaction service remains disabled, with real statistics unavailable until its distinct public journal and hosted controls are qualified.
 
 The clean source-review candidate `fefd72d3e5021cdb5f7202fd91f8a72aadd37714` passed [manual GitHub qualification](https://github.com/gaymused/shipyard/actions/runs/50632746865):805tests passed,79skipped,zero failures; audit,copy,credential checks,lint,typecheck,optimizedNext,stagingWorker,target assertions and packaging dry-run passed. The workflow driver is main `50ac9fd94f8dada4418bda1479416854d1f84131`; its explicit checkout is the review candidate. Workflow-only main updates did not merge engineering application changes or deploy an application.
 
