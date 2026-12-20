@@ -1,0 +1,59 @@
+name: Qualification build only
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full reviewed commit SHA already present in this repository
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-${{ inputs.candidate }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'gaymused/shipyard' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate }}
+      WRANGLER_SEND_METRICS: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+      DEPLOYMENT_ENV: staging
+      CLOUDFLARE_ENV: staging
+    steps:
+      - name: Validate revision
+        shell: bash
+        run: '[[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+      - run: test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run check:copy
+      - run: npm run check:secrets
+      - run: npm run lint
+      - run: npm test
+      - run: npm run typecheck
+      - run: npx next build --webpack
+      - run: npm run build:staging
+      - name: Verify staging package identity
+        run: >-
+          node --input-type=module -e
+          "import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const c=JSON.parse(fs.readFileSync('dist/server/wrangler.json','utf8'));
+          assert.equal(c.name,'shipyard-staging');
+          assert.equal(c.vars?.DEPLOYMENT_ENV,'staging');
+          assert.equal(c.triggers?.crons?.length ?? 0,0);"
+      # Package only. The owner-overlay release manifest is intentionally not published.
+      - run: npx wrangler deploy --dry-run --config dist/server/wrangler.json
