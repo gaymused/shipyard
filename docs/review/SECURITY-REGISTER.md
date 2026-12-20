@@ -16,3 +16,5 @@ This projection records the status and remaining release gates for each issue. I
 | S10 | Evidence freshness | Local deployment-bound evidence checks and historical labeling. Live runtime and operational evidence remain gated. |
 
 Managed payout, bridge execution, live messaging and Mainnet signing remain disabled. Independent internal review is scoped to the recorded code and evidence.
+
+The 2026-12-20 isolated faucet signer compatibility finding was remediated by canonical signed transaction validation. Independent source review and targeted regressions passed. The original uncertain signing reservation remains paused; automatic retries and public claims remain prohibited. Operational qualification remains open.
