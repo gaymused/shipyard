@@ -200,4 +200,3 @@ export function checkpointClaimReader(configuration: {
     } catch { return null }
   }
 }
-
