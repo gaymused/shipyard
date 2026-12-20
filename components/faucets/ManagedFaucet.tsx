@@ -1,8 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { FAUCET_PUBLIC_DEFAULTS, type PublicFaucetPolicy } from '@/lib/faucets/public-policy'
 import './managed.css'
+
+const FaucetOwnership = dynamic(() => import('./FaucetOwnership'), { ssr: false, loading: () => <p role="status">Loading wallet verification…</p> })
 
 type Distribution = { policy: PublicFaucetPolicy; wholeClaimCapacity: number; dailyAmountRemainingBaseUnits: string; requiredBeforeNextFeeBaseUnits: string; totalBaseUnits: string; recipients: number; daily: { day: number; amountBaseUnits: string }[];
   recent: { transactionHash: string; amount: string; finalizedAt: number }[] }
@@ -15,6 +18,7 @@ const gen = (amount: string) => {
 export default function ManagedFaucet() {
   const [observation, setObservation] = useState<Observation | null>(null)
   const [loading, setLoading] = useState(false)
+  const [ownershipOpen, setOwnershipOpen] = useState(false)
   const [authMessage, setAuthMessage] = useState('')
   const [clock, setClock] = useState<number | null>(null)
   useEffect(() => {
@@ -81,6 +85,8 @@ export default function ManagedFaucet() {
       <div><h3>Your claims</h3><p>GitHub sign-in and a verified receiving wallet are required for your history.</p>
         <button className="px-button" type="button" onClick={() => void signIn()}>Sign in with GitHub</button>
         <button className="px-button" type="button" onClick={() => void loadHistory()}>Load my history</button>
+        <button className="px-button" type="button" aria-expanded={ownershipOpen} onClick={() => setOwnershipOpen(value => !value)}>{ownershipOpen ? 'Close wallet verification' : 'Verify receiving wallet'}</button>
+        {ownershipOpen && <FaucetOwnership />}
         <p role="status">{authMessage}</p>
         <dl><dt>Next eligible claim</dt><dd>{history ? history.pending ? 'Pending settlement' : history.nextEligibleAt ? remainingMinutes > 0 ? `${Math.floor(remainingMinutes / 1440)}d ${Math.floor(remainingMinutes % 1440 / 60)}h ${remainingMinutes % 60}m remaining` : 'Cooldown elapsed; eligibility checks still apply' : 'Available after eligibility verification' : 'Authentication required'}</dd><dt>Personal claim history</dt><dd>{history ? `${history.claims.length} claims` : 'Unavailable'}</dd><dt>Network</dt><dd>GenLayer Chain Testnet · 4221</dd><dt>Treasury health</dt><dd>{balance ? distribution && BigInt(balance.balanceBaseUnits) < BigInt(distribution.requiredBeforeNextFeeBaseUnits) ? 'Low balance: full payout, reserve and outstanding obligations are not covered' : 'Balance observed; fee and payout gates still required' : 'Unavailable'}</dd></dl>
         {history && <ul>{history.claims.map(claim => <li key={claim.id}>{gen(claim.amount)} GEN · {claim.status}{claim.transactionHash && <a href={`https://scan.testnet-chain.genlayer.com/tx/${claim.transactionHash}`} target="_blank" rel="noreferrer"> View transaction</a>}</li>)}</ul>}
