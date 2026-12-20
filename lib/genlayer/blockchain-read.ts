@@ -2,6 +2,7 @@ import 'server-only'
 import { isAddress } from 'viem'
 import { BLOCKCHAINS, isBlockchainId } from './networks'
 import { record, rpcRequest } from './rpc'
+import { hashExecutionHeader } from './rollup-header'
 
 export const READ_TTL_MS = 30_000
 function quantity(value: unknown): string {
@@ -25,8 +26,10 @@ export async function readBlockchainNetwork(id: unknown, address?: string, signa
   const blockNumber = quantity(height)
   if (anchor) {
     const observed = record(checkpoint)
-    if (observed.number !== anchor.height || observed.hash !== anchor.hash ||
-        observed.sendRoot !== anchor.sendRoot || BigInt(blockNumber) < BigInt(anchor.height))
+    let reconstructedHash: string | undefined
+    try { reconstructedHash = hashExecutionHeader(observed) } catch { /* Invalid or unsupported header fails closed below. */ }
+    if (observed.number !== anchor.height || observed.hash !== anchor.hash || reconstructedHash !== anchor.hash ||
+        observed.sendRoot !== anchor.sendRoot || observed.extraData !== anchor.sendRoot || BigInt(blockNumber) < BigInt(anchor.height))
       throw new Error('Blockchain settlement checkpoint could not be verified.')
   }
   const block = record(await call('eth_getBlockByNumber', [height, false]))

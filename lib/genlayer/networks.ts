@@ -95,11 +95,11 @@ export const BLOCKCHAINS = {
     genesisHash: '0xbd18399bbf15d4021ed40eabc6ef5ff00ee4dd94e0543fd5b653cfc659817b68',
     genesisProvenance: 'observed-awaiting-independent-verification', source: 'https://docs.genlayer.com/gen-token',
     settlementCheckpoint: {
-      height: '0xb759',
-      hash: '0x869115f5e708602148a7c5e25e7c716c336a843f9a3d608b1835165391144fa5',
-      sendRoot: '0x9e19472b52efd4bdc5445fa6de4c3e9cfaaa4b4d2a1d235781271c65513bc1ab',
-      verifiedAt: '2026-12-18',
-      confirmationUrl: 'https://eth.blockscout.com/tx/0x26328f7a6332b65194e7428f13c689db9877b7891038cbbfdf8a5d63fd7c23d8',
+      height: '0xc0f7',
+      hash: '0xe59c37e14646a8e8690ddfa67240b3173da544876c6d6e01195a65d9bb2dd278',
+      sendRoot: '0x427c4ea88b5f1ce802843a6401c24a6fb4c88e356dba93bd0b9695601bdcf39a',
+      verifiedAt: '2026-12-20',
+      confirmationUrl: 'https://etherscan.io/tx/0x8b56a5372aee575e55dd02bae610c0b91fa16af5422c0403b12328c0a51d09f6',
     },
   },
 } as const

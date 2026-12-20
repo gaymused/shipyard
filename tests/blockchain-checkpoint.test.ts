@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readBlockchainNetwork } from '@/lib/genlayer/blockchain-read'
 import { BLOCKCHAINS, type BlockchainId } from '@/lib/genlayer/networks'
+import headers from './fixtures/rollup-checkpoint-headers.json'
 
 const address = '0x1111111111111111111111111111111111111111'
 
@@ -20,7 +21,7 @@ function mockEndpoint(id: BlockchainId, override: Record<string, unknown> | null
     else if (method === 'eth_getBalance') result = '0xde0b6b3a7640000'
     else if (method === 'eth_getBlockByNumber' && params[0] === '0x0') result = { hash: network.genesisHash }
     else if (method === 'eth_getBlockByNumber' && params[0] === checkpoint.height)
-      result = override === null ? null : { number: checkpoint.height, hash: checkpoint.hash, sendRoot: checkpoint.sendRoot, ...override }
+      result = override === null ? null : { ...headers[id], ...override }
     else if (method === 'eth_getBlockByNumber' && params[0] === height)
       result = { number: height, hash: `0x${'1'.repeat(64)}`, timestamp: `0x${Math.floor(Date.now() / 1000).toString(16)}` }
     else throw new Error('Unexpected RPC request.')
@@ -47,6 +48,10 @@ describe.each(['genlayer-mainnet', 'genlayer-testnet'] as const)('%s L1 settleme
     [{ hash: `0x${'2'.repeat(64)}` }, 1n],
     [{ sendRoot: `0x${'2'.repeat(64)}` }, 1n],
     [{ number: '0x0' }, 1n],
+    [{ stateRoot: `0x${'3'.repeat(64)}` }, 1n],
+    [{ extraData: `0x${'4'.repeat(64)}` }, 1n],
+    [{ logsBloom: '0x' }, 1n],
+    [{ requestsHash: `0x${'5'.repeat(64)}` }, 1n],
     [null, 1n],
     [{}, -1n],
   ] as const)('rejects missing or inconsistent checkpoint evidence before an account read', async (data, delta) => {
