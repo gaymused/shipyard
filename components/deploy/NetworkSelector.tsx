@@ -5,6 +5,7 @@ import { contractReadBlocker, getAllNetworks } from '@/lib/genlayer/networks'
 import { useDeployStore } from '@/hooks/useDeployStore'
 import { useNetworkHealth, type HealthStatus } from '@/hooks/useNetworkHealth'
 import { track } from '@/lib/analytics'
+import { finalizedProbeAddress } from '@/lib/genlayer/finalized-read-probes'
 
 const healthLabels: Record<HealthStatus, string> = {
   idle: 'Select to check your local instance', loading: 'Checking runtime compatibility',
@@ -15,6 +16,7 @@ const healthLabels: Record<HealthStatus, string> = {
 export default function NetworkSelector() {
   const { selectedNetwork, setSelectedNetwork } = useDeployStore()
   const health = useNetworkHealth()
+  const probeAddress = finalizedProbeAddress(selectedNetwork)
   return (
     <fieldset className="sy-network-fieldset">
       <legend>02 / Environment</legend>
@@ -31,6 +33,7 @@ export default function NetworkSelector() {
           </label>
         ))}
       </div>
+      {probeAddress && <p className="sy-caption"><Link href={`/interact/${probeAddress}?network=${selectedNetwork}`}>Read the finalized Shipyard test contract</Link></p>}
       <p className="sy-caption">Shared chain IDs do not identify consensus deployments. Identity and fees are checked again before signing. <Link href="/networks">View chain balances and explorers</Link>.</p>
     </fieldset>
   )

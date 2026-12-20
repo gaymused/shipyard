@@ -17,6 +17,8 @@ import { encodeFormInvocation } from '@/lib/genlayer/form-values'
 import { parseContract } from '@/lib/genlayer/parser'
 import { readCachedSource } from '@/lib/genlayer/source-cache'
 import { contractReadBlocker, NETWORKS } from '@/lib/genlayer/networks'
+import { finalizedProbeAddress, isProbeDeployment } from '@/lib/genlayer/finalized-read-probes'
+import FinalizedProbeRead from './FinalizedProbeRead'
 import type { NetworkId } from '@/types'
 import {
   Badge,
@@ -512,6 +514,9 @@ export default function ContractExperience({
         </div>
       </div>
       {loading && <Skeleton label="Loading current runtime schema" />}
+      {isProbeDeployment(networkId) && finalizedProbeAddress(networkId)?.toLowerCase() === address.toLowerCase() && (
+        <FinalizedProbeRead key={networkId} network={networkId} address={finalizedProbeAddress(networkId)!} />
+      )}
       {error && (
         <Notice title="Current contract schema unavailable" error>
           {error}
