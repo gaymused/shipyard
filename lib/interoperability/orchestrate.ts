@@ -89,6 +89,7 @@ async function orchestrateChecked(input: OrchestrationInput): Promise<Orchestrat
       // Snapshot trusted route/evidence before awaiting an untrusted provider.
       const route = structuredClone(adapter.route), evidence = structuredClone(adapter.evidence), providerId = adapter.id
       if ((route.providerId !== undefined && route.providerId !== providerId) ||
+          (providerId.toLowerCase() === 'hyperlane' && route.providerId === undefined) ||
           route.source.chainId === route.destination.chainId || !canRequestQuoteWithEvidence(route, evidence, initialPolicy, input.now()) ||
           !sameRequest({ ...request, source: route.source, destination: route.destination }, request)) return null
       const configDigest = JSON.stringify([route, evidence])

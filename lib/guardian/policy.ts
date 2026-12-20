@@ -1,6 +1,6 @@
 import { isAddress, keccak256 } from 'viem'
 
-export const GUARDIAN_POLICY_VERSION = '1.1.0'
+export const GUARDIAN_POLICY_VERSION = '1.2.0'
 export type ChainIdentity = { chainId: number; genesisHash: string }
 export type UnsignedTransaction = { chainId: number; from: string; to: string; data: string; value: string }
 export type RouteEvidence = {
@@ -16,6 +16,8 @@ export type RouteEvidence = {
   targetRuntimeHash: string
   implementationHash: string | null
   upgradeAuthority: string
+  /** Digest of authority controls observed by the independently qualified verifier. */
+  authorityConfigurationHash?: string
   independentReview: string
 }
 export type RoutePolicy = {
@@ -29,6 +31,8 @@ export type RoutePolicy = {
   runtimeHash: string
   implementationHash: string | null
   upgradeAuthority: string
+  /** Digest of the reviewed validator, ownership, upgrade, and emergency configuration. */
+  authorityConfigurationHash?: string
   selectors: string[]
   maxValue: string
   maxFee: string
@@ -138,10 +142,15 @@ function validRouteChains(route: RoutePolicy) {
   return sameChain(route.source, route.source) && sameChain(route.destination, route.destination)
 }
 
+function requiresAuthorityConfiguration(route: RoutePolicy) {
+  return route.providerId?.toLowerCase() === 'hyperlane' || route.authorityConfigurationHash !== undefined
+}
+
 /** Check eligibility before sharing a quote request with a configured provider. */
 export function canRequestRouteQuote(route: RoutePolicy, emergency: EmergencyPolicy) {
   return route.enabled === true && validEmergencyPolicy(emergency) && permittedRouteChains(route) &&
-    validRouteChains(route) && !emergencyBlocksRoute(route, emergency)
+    validRouteChains(route) && !emergencyBlocksRoute(route, emergency) &&
+    (!requiresAuthorityConfiguration(route) || hash(route.authorityConfigurationHash))
 }
 
 function checkDeploymentEvidence(route: RoutePolicy, evidence: RouteEvidence, now: number, deny: (reason: string) => void) {
@@ -159,6 +168,10 @@ function checkDeploymentEvidence(route: RoutePolicy, evidence: RouteEvidence, no
   if (route.implementationHash !== evidence.implementationHash ||
       (route.implementationHash !== null && !hash(route.implementationHash)) ||
       route.upgradeAuthority !== evidence.upgradeAuthority) deny('implementation-or-authority-changed')
+  if ((requiresAuthorityConfiguration(route) || evidence.authorityConfigurationHash !== undefined) &&
+      (!hash(route.authorityConfigurationHash) || !hash(evidence.authorityConfigurationHash) ||
+       route.authorityConfigurationHash.toLowerCase() !== evidence.authorityConfigurationHash.toLowerCase()))
+    deny('authority-configuration-unverified-or-changed')
 }
 
 /** Local trust checks that must pass before sharing private intent with a provider. */

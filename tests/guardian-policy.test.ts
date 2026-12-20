@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { keccak256 } from 'viem'
-import { evaluateTransaction, QUALIFIED_EXECUTION_ROUTES, type RoutePolicy, type RouteEvidence, type ReviewedQuote } from '@/lib/guardian/policy'
+import { canRequestQuoteWithEvidence, evaluateTransaction, QUALIFIED_EXECUTION_ROUTES, type RoutePolicy, type RouteEvidence, type ReviewedQuote } from '@/lib/guardian/policy'
 
 const h = (digit: string) => `0x${digit.repeat(64)}`
 const account = `0x${'1'.repeat(40)}`, target = `0x${'2'.repeat(40)}`, recipient = `0x${'3'.repeat(40)}`
@@ -17,6 +17,22 @@ function fixture() {
     expectedAccount: account, expectedRecipient: recipient, expectedAmount: '10', emergency: { disableAll: false, disabledRoutes: [] as string[], disabledChains: [] as number[] }, now }
 }
 describe('Guardian unsigned transaction policy', () => {
+  it('requires the independently reviewed Hyperlane authority commitment before quotes or transactions', () => {
+    const f = fixture()
+    f.route.providerId = 'hyperlane'
+    const canQuote = () => canRequestQuoteWithEvidence(f.route, f.evidence, f.emergency, now)
+    expect(canQuote()).toBe(false)
+    expect(evaluateTransaction(f).reasons).toContain('authority-configuration-unverified-or-changed')
+    f.route.authorityConfigurationHash = h('4')
+    for (const value of [undefined, h('0'), h('5')]) {
+      f.evidence.authorityConfigurationHash = value
+      expect(canQuote()).toBe(false)
+      expect(evaluateTransaction(f).allowed).toBe(false)
+    }
+    f.evidence.authorityConfigurationHash = h('4')
+    expect(canQuote()).toBe(true)
+    expect(evaluateTransaction(f).allowed).toBe(true)
+  })
   it('denies malformed runtime input without throwing', () => {
     for (const patch of [{ emergency: undefined }, { emergency: {} },
       { route: { ...fixture().route, source: null } },

@@ -46,6 +46,25 @@ it('reports unsupported when the deployed route evidence expires', async () => {
   expect(await coordinator.quote(f.request)).toBeNull()
   expect(f.adapters[0].propose).not.toHaveBeenCalled()
 })
+it('denies a Hyperlane adapter without an explicit provider-bound authority policy before calling it', async () => {
+  const f = fixture()
+  const adapter = { ...f.adapters[0], id: 'hyperlane' }
+  const coordinator = bridgeAdapter({ adapter, emergency: f.emergency, now: f.now, readSettlement: async identity => beginSettlement(identity) })
+  expect(await coordinator.supports(f.request)).toBe(false)
+  expect(await coordinator.quote(f.request)).toBeNull()
+  expect(adapter.propose).not.toHaveBeenCalled()
+})
+it('invalidates a retained Hyperlane quote if the observed authority changes before build', async () => {
+  const f = fixture()
+  const adapter = f.adapters[0]
+  adapter.id = adapter.route.providerId = 'hyperlane'
+  adapter.route.authorityConfigurationHash = adapter.evidence.authorityConfigurationHash = h('4')
+  const coordinator = bridgeAdapter({ adapter, emergency: f.emergency, now: f.now, readSettlement: async identity => beginSettlement(identity) })
+  const qualified = await coordinator.quote(f.request)
+  expect(qualified).not.toBeNull()
+  adapter.evidence.authorityConfigurationHash = h('5')
+  expect(await coordinator.buildTransactions(qualified!.handle, f.request)).toBeNull()
+})
 it('rejects settlement state when a reader changes the original reference', async () => {
   const { f, coordinator } = local(async identity => {
     identity.messageId = 'different-message'

@@ -53,7 +53,8 @@ export function bridgeAdapter(input: {
         const evidence = structuredClone(input.adapter.evidence)
         const emergency = await policy()
         return configuration() === initialConfiguration && route.source.chainId !== route.destination.chainId &&
-          (route.providerId === undefined || route.providerId === monitoring.providerId) &&
+          (route.providerId === monitoring.providerId ||
+            (route.providerId === undefined && monitoring.providerId.toLowerCase() !== 'hyperlane')) &&
           canRequestQuoteWithEvidence(route, evidence, emergency, input.now()) &&
           JSON.stringify([route.source, route.destination]) === JSON.stringify([request.source, request.destination])
       } catch { return false }
