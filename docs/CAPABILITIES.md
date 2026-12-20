@@ -1,6 +1,6 @@
 # Capability matrix
 
-Reviewed 2026-12-18 against the local working tree and baseline
+Reviewed 2026-12-20 against the local working tree and baseline
 `594dce852be1c85e2167b1f6b75a30a16c4136fd`. This matrix is the current
 capability statement. Earlier phase reports and deployment observations are
 dated evidence, not assertions about this working tree being deployed.
@@ -17,6 +17,35 @@ the stated scope. Deployed requires evidence tying a running artifact to its
 revision. Unavailable means a required capability cannot currently be used.
 Degraded means only part of its declared scope is available. Unknown is not pass.
 Each dimension is independent. A read check never authorizes signing.
+
+## Current qualification delta, 2026-12-20
+
+The original acceptance matrix remains 28 passed, 15 blocked and zero failed.
+The controlled faucet payout is complete within its original isolated scope.
+Public faucet hosting and execution are separately unqualified. The default
+entitlement remains one complete 50 GEN payout per eligible account and wallet
+every rolling 168 hours; the separate configurable global daily quota remains
+50 GEN. No new transaction is authorized by implementation or test results.
+
+| Capability | Implemented | Configured and enabled | Current evidence and limits |
+| --- | --- | --- | --- |
+| Faucet ownership interface | Local engineering and source-review branch | Explicit-click wallet panel; hosted OAuth and Turnstile prerequisites unavailable in the inspected staging configuration | Exact message binding, identity-change invalidation and server enforcement reviewed. Live browser, callback and CAPTCHA qualification remain open. |
+| Public admission, reservation and signing preparation | Local engineering and source-review branch | Internal preparation only; public payouts disabled | Synthetic isolated Redis concurrency, one-use admission, original-hash retention and recovery passed. Synthetic provider and chain observations are not live payout evidence. |
+| Checkpoint-backed native claim verification | Isolated reviewed implementation; source-review candidate a49f0503775ede5b06be3337bec18547a30cda39 | Inactive internal verifier; no public route, signer or automatic RPC acquisition | Twenty-two focused tests and historical-packet verification passed. Fresh trusted checkpoint acquisition, governance policy, identity invalidation and hosted integration remain unqualified. Existing two-operator reader is unchanged. |
+| Clarke and Bradbury SDK compatibility | Existing deployment-bound routing retained | Fixed reviewed contract reads available; general execution disabled | Isolated SDK 2.2.0/2.2.1 exact source/schema/getter comparisons passed. No dependency upgrade or Transaction Kit adoption. Endpoint publication and synchronization do not authenticate runtime or authorize signing. |
+| Bridge alternatives | Existing local adapters and Guardian retained | Zero independently eligible execution providers | Current official registry discovery provides no accepted alternative. Proposed routes, quotes and local simulations do not qualify authority, transfers or settlement. |
+| Product and release candidate | Eight compiled product routes and immutable local production artifact verified | Existing production unchanged; release on hold | Server rendering, builds, packaging and local denial checks passed. Browser interaction, hosted authorization, tenant isolation, provider restore and owner-overlay disposition remain separate gates. |
+
+Clean source-review candidate 9a742c51ce0dc836cf7d77c410bd045479fd81d7 passed
+GitHub qualification run 50653326142 with 864 tests passed, 79 skipped and zero
+dependency vulnerabilities. The newer inactive-reader candidate has a separate
+manual build-only qualification run; no result is inferred before it completes.
+The owner-overlay checkout, clean review branch and immutable production build
+are different source artifacts. No local test result establishes deployment.
+
+The dated sections below retain historical observations. Their earlier counts,
+default policies and infrastructure proposals do not override this current delta
+or the subsequently corrected distribution policy.
 
 ## Current capabilities
 
