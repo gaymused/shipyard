@@ -9,6 +9,7 @@ beforeEach(() => {
   vi.stubEnv('SHIPYARD_FAUCET_GITHUB_CLIENT_ID', 'fixture')
   vi.stubEnv('SHIPYARD_FAUCET_GITHUB_CLIENT_SECRET', 'synthetic-client-secret')
   vi.stubEnv('SHIPYARD_FAUCET_AUTH_SECRET', 'fixture-dedicated-secret-material-32-bytes')
+  vi.stubEnv('SHIPYARD_FAUCET_IDENTITY_SECRET', 'fixture-stable-identity-secret-material-32-bytes')
   getRedis.mockReturnValue({
     set: async (key: string, value: unknown) => { if (values.has(key)) return null; values.set(key, value); return 'OK' },
     get: async (key: string) => values.get(key) ?? null,
@@ -41,6 +42,23 @@ it('denies wrong browser binding and missing durable storage before provider acc
   expect(fetcher).not.toHaveBeenCalled()
   getRedis.mockReturnValue(null)
   await expect(beginFaucetGithubSignIn()).rejects.toThrow('Durable')
+})
+
+it('preserves account identity across session signing secret rotation', async () => {
+  vi.stubGlobal('fetch', async (url: string) => Response.json(url.includes('access_token') ?
+    { access_token: 'synthetic-token', token_type: 'bearer' } : { id: 12345, type: 'User', created_at: '2020-01-01T00:00:00Z' }))
+  async function signIn() {
+    const started = await beginFaucetGithubSignIn()
+    const token = await completeFaucetGithubSignIn('code', new URL(started.url).searchParams.get('state')!, started.browser)
+    return { token, identity: await readFaucetGithubSession(token) }
+  }
+  const first = await signIn()
+  vi.stubEnv('SHIPYARD_FAUCET_AUTH_SECRET', 'fixture-rotated-auth-secret-material-32-bytes')
+  expect(await readFaucetGithubSession(first.token)).toBeNull()
+  const second = await signIn()
+  expect(second.identity).toEqual(first.identity)
+  vi.stubEnv('SHIPYARD_FAUCET_IDENTITY_SECRET', '')
+  await expect(beginFaucetGithubSignIn()).rejects.toThrow('unavailable')
 })
 
 it.each([{ id: '12345', type: 'User', created_at: '2020-01-01T00:00:00Z' },

@@ -12,9 +12,10 @@ function configuration() {
   const clientId = process.env.SHIPYARD_FAUCET_GITHUB_CLIENT_ID ?? ''
   const secret = process.env.SHIPYARD_FAUCET_GITHUB_CLIENT_SECRET ?? ''
   const sessionKey = process.env.SHIPYARD_FAUCET_AUTH_SECRET ?? ''
+  const identityKey = process.env.SHIPYARD_FAUCET_IDENTITY_SECRET ?? ''
   if (url.origin !== origin || url.protocol !== 'https:' || !/^[a-zA-Z0-9_.-]{1,128}$/.test(clientId) ||
-      !secret || /[\r\n]/.test(secret) || sessionKey.length < 32) throw new Error('Faucet sign-in unavailable.')
-  return { origin, clientId, secret, key: new TextEncoder().encode(sessionKey), callback: `${origin}/api/faucet/auth/callback` }
+      !secret || /[\r\n]/.test(secret) || sessionKey.length < 32 || identityKey.length < 32 || identityKey === sessionKey) throw new Error('Faucet sign-in unavailable.')
+  return { origin, clientId, secret, key: new TextEncoder().encode(sessionKey), identityKey: new TextEncoder().encode(identityKey), callback: `${origin}/api/faucet/auth/callback` }
 }
 const random = () => randomBytes(32).toString('hex')
 const digest = (value: string, key: Uint8Array) => createHmac('sha256', key).update(value).digest('hex')
@@ -82,9 +83,9 @@ export async function completeFaucetGithubSignIn(code: string, state: string, br
   const createdAt = typeof user.created_at === 'string' ? Date.parse(user.created_at) : NaN
   if (!Number.isSafeInteger(user.id) || Number(user.id) <= 0 || user.type !== 'User' || !Number.isSafeInteger(createdAt) ||
       createdAt < 0 || createdAt > time || time - createdAt < 30 * 86400000) throw new Error('GitHub account is not eligible.')
-  const identity: FaucetGithubIdentity = { accountDigest: `0x${digest(`github-user:${user.id}`, config.key)}`, githubCreatedAt: createdAt }
+  const identity: FaucetGithubIdentity = { accountDigest: `0x${digest(`github-user:${user.id}`, config.identityKey)}`, githubCreatedAt: createdAt }
   const id = random()
-  const jwt = await new SignJWT(identity).setProtectedHeader({ alg: 'HS256' }).setIssuer('shipyard:faucet')
+  const jwt = await new SignJWT({ ...identity }).setProtectedHeader({ alg: 'HS256' }).setIssuer('shipyard:faucet')
     .setAudience(config.origin).setSubject(identity.accountDigest).setJti(id).setIssuedAt().setExpirationTime(`${lifetime}s`).sign(config.key)
   if (await storage().set(`shipyard:faucet:session:${digest(id, config.key)}`, identity.accountDigest, { nx: true, ex: lifetime }) !== 'OK')
     throw new Error('Durable faucet sign-in storage unavailable.')
