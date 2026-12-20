@@ -1,5 +1,15 @@
 # Third-party notices
 
+## EthereumJS proof verification
+
+The internal native faucet checkpoint verifier uses the unmodified
+`@ethereumjs/mpt` 10.1.3 package, with its EthereumJS RLP and utility dependencies.
+These packages are licensed under the Mozilla Public License 2.0. Their source
+and upstream notices remain available through the distributed dependencies and
+the [EthereumJS monorepo](https://github.com/ethereumjs/ethereumjs-monorepo).
+The Shipyard MIT license does not replace their upstream license. The verifier
+does not modify or vendor their implementation files.
+
 ## Product typography
 
 Inter is used for the interface and social images. The hero heading retains
