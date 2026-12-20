@@ -44,7 +44,7 @@
     "@upstash/redis": "^1.38.0",
     "@wagmi/connectors": "8.2.5",
     "@wagmi/core": "3.6.10",
-    "@walletconnect/ethereum-provider": "2.26.1",
+    "@walletconnect/ethereum-provider": "2.26.2",
     "clsx": "^2.1.1",
     "framer-motion": "^11.1.7",
     "genlayer-js": "2.2.0",
