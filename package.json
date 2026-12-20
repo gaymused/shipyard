@@ -47,7 +47,7 @@
     "@walletconnect/ethereum-provider": "2.26.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.1.7",
-    "genlayer-js": "2.2.0",
+    "genlayer-js": "2.2.1",
     "jose": "^6.2.4",
     "lucide-react": "^0.577.0",
     "lz-string": "^1.5.0",
