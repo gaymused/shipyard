@@ -171,6 +171,17 @@ it('retains a whole-trial cap across days and binds it and gas ceilings to the s
   clock += 86400000
   expect((await claims.reserve({ requestId: 'request_second_12345', recipient: `0x${'2'.repeat(40)}` })).status).toBe('capacity')
 })
+it('rejects another beneficiary before accessing the trial ledger', async () => {
+  const configuration = { ...policy, fixedRecipient: identity.recipient, aggregateCapBaseUnits: policy.amountBaseUnits,
+    maxGasPerClaim: '25200', maxFeePerGasBaseUnits: '20000000' }
+  const redis = store(configuration), claims = managedClaims(configuration, redis, () => 1000)
+  const foreign = { ...identity, recipient: `0x${'2'.repeat(40)}` }
+  expect(() => managedFaucetPolicyDigest({ ...policy, fixedRecipient: identity.recipient })).toThrow()
+  expect(managedFaucetPolicyDigest(configuration)).not.toBe(managedFaucetPolicyDigest({ ...configuration, fixedRecipient: foreign.recipient }))
+  expect(await claims.reserve(foreign)).toEqual({ status: 'disabled' })
+  expect(redis.eval).not.toHaveBeenCalled()
+  expect((await claims.reserve(identity)).status).toBe('reserved')
+})
 it('rejects malformed persisted signing stages and mismatched raw hash', async () => {
   const redis = store(), claims = managedClaims(policy, redis, () => 1000)
   const result = await claims.reserve(identity)

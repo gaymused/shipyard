@@ -2,12 +2,12 @@ import { expect, it, vi } from 'vitest'
 import { privateKeyToAccount } from 'viem/accounts'
 import { keccak256 } from 'viem'
 import { restrictedFaucetSigner, type FaucetSigningRecord } from '@/lib/faucets/restricted-signer'
-import { managedFaucetPolicyDigest } from '@/lib/faucets/managed-claims'
+import { managedFaucetPolicyDigest, type ManagedFaucetPolicy } from '@/lib/faucets/managed-claims'
 
 // Public test fixture only; never funded or connected to a network.
 const account = privateKeyToAccount(`0x${'11'.repeat(32)}`)
 const policy = { id: 'fixture', version: '1', chainId: 4221, genesisHash: `0x${'33'.repeat(32)}`, treasuryAddress: account.address, amountBaseUnits: '1', dailyCapBaseUnits: '10' }
-function fixture(selectedPolicy = policy) {
+function fixture(selectedPolicy: ManagedFaucetPolicy = policy) {
   let state: FaucetSigningRecord = { stage: 'reserved', intent: { reservation: '00000000-0000-4000-8000-000000000001', policyDigest: managedFaucetPolicyDigest(selectedPolicy), chainId: 4221, genesisHash: policy.genesisHash,
     sender: account.address, recipient: `0x${'22'.repeat(20)}`, amountBaseUnits: '1', nonce: 0, expiresAt: 301000, maxGas: 21000n, maxFeePerGas: 100n } }
   const authorize = vi.fn(async () => true)
@@ -31,6 +31,12 @@ it('enforces the exact trial gas and price ceilings before asking the signer', a
     expect(f.authorize).not.toHaveBeenCalled()
     expect(f.signNativeTestClaim).not.toHaveBeenCalled()
   }
+})
+it('enforces the trial beneficiary even when an injected journal points elsewhere', async () => {
+  const f = fixture({ ...policy, aggregateCapBaseUnits: '1', maxGasPerClaim: '21000', maxFeePerGasBaseUnits: '100', fixedRecipient: `0x${'33'.repeat(20)}` })
+  expect(await f.service.signOnce(f.id)).toBeNull()
+  expect(f.authorize).not.toHaveBeenCalled()
+  expect(f.signNativeTestClaim).not.toHaveBeenCalled()
 })
 it.each([{...policy, id: 'other-faucet'}, {...policy, dailyCapBaseUnits: '11'}])(
   'does not use a reservation under a different allocation policy', async foreignPolicy => {

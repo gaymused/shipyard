@@ -38,7 +38,8 @@ export function restrictedFaucetSigner(policy: ManagedFaucetPolicy, journal: Fau
   const policyDigest = managedFaucetPolicyDigest(p)
   function matchesPolicy(i: FaucetSigningReservation) {
     return i.policyDigest === policyDigest && i.chainId === p.chainId && i.genesisHash === p.genesisHash &&
-      i.sender.toLowerCase() === p.treasuryAddress.toLowerCase() && i.amountBaseUnits === p.amountBaseUnits
+      i.sender.toLowerCase() === p.treasuryAddress.toLowerCase() && i.amountBaseUnits === p.amountBaseUnits &&
+      (p.fixedRecipient === undefined || i.recipient.toLowerCase() === p.fixedRecipient.toLowerCase())
   }
   function eligible(i: FaucetSigningReservation) {
     const time = now()

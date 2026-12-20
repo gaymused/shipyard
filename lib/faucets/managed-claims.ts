@@ -15,6 +15,8 @@ export interface ManagedFaucetPolicy {
   aggregateCapBaseUnits?: string
   maxGasPerClaim?: string
   maxFeePerGasBaseUnits?: string
+  /** Exact beneficiary for an isolated, one-recipient operator trial. */
+  fixedRecipient?: string
 }
 export interface ClaimRedis { eval(script: string, keys: string[], args: string[]): Promise<unknown> }
 export interface ClaimIdentity { requestId: string; recipient: string }
@@ -157,6 +159,12 @@ function checked(policy: ManagedFaucetPolicy) {
         BigInt(p.maxFeePerGasBaseUnits!) > 1000000000000n) throw new Error('Invalid managed claim gas ceilings.')
     identity.push(p.maxGasPerClaim!, p.maxFeePerGasBaseUnits!)
   }
+  if (p.fixedRecipient !== undefined) {
+    if (typeof p.fixedRecipient !== 'string' || !isAddress(p.fixedRecipient) || /^0x0{40}$/i.test(p.fixedRecipient) ||
+        p.fixedRecipient.toLowerCase() === p.treasuryAddress.toLowerCase() || p.aggregateCapBaseUnits === undefined ||
+        p.maxGasPerClaim === undefined || p.maxFeePerGasBaseUnits === undefined) throw new Error('Invalid fixed claim beneficiary.')
+    identity.push('fixed-recipient', p.fixedRecipient.toLowerCase())
+  }
   const digest = keccak256(toHex(JSON.stringify(identity)))
   const journalRequired = p.aggregateCapBaseUnits !== undefined || p.maxGasPerClaim !== undefined
   return { p, digest, limit: limit.toString(), aggregate: aggregate.toString(), journalRequired, key: `shipyard:managed-faucet:v1:${p.id}` }
@@ -204,6 +212,8 @@ export function managedClaims(policy: ManagedFaucetPolicy, redis: ClaimRedis, no
     } {
       const recipient = identity.recipient.toLowerCase()
       const request = claimDigest(identity)
+      if (p.fixedRecipient !== undefined && recipient !== p.fixedRecipient.toLowerCase())
+        throw new Error('Recipient is outside the managed claim policy.')
       if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(reservation))
         throw new Error('Invalid signing reservation.')
       const run = (operation: string, previous = '', next = '') => redis.eval(MANAGED_CLAIM_SCRIPT, [key],
@@ -264,6 +274,7 @@ export function managedClaims(policy: ManagedFaucetPolicy, redis: ClaimRedis, no
     async reserve(identity: ClaimIdentity): Promise<ClaimResult> {
       try {
         const request = claimDigest(identity), time = now()
+        if (p.fixedRecipient !== undefined && identity.recipient.toLowerCase() !== p.fixedRecipient.toLowerCase()) return { status: 'disabled' }
         // Thirteen decimal digits survive default Redis cjson 14-digit encoding.
         if (!Number.isSafeInteger(time) || time < 0 || time > 9999999999999) return { status: 'disabled' }
         const day = String(Math.floor(time / 86400000))
