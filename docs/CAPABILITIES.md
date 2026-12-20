@@ -38,8 +38,11 @@ every rolling 168 hours; the separate configurable global daily quota remains
 
 Clean source-review candidate 9a742c51ce0dc836cf7d77c410bd045479fd81d7 passed
 GitHub qualification run 50653326142 with 864 tests passed, 79 skipped and zero
-dependency vulnerabilities. The newer inactive-reader candidate has a separate
-manual build-only qualification run; no result is inferred before it completes.
+dependency vulnerabilities. The newer inactive-reader candidate
+a49f0503775ede5b06be3337bec18547a30cda39 passed manual build-only run
+50663959161: 886 tests passed, 79 skipped, zero dependency vulnerabilities,
+lint, TypeScript, optimized Next build, staging Worker build and packaging dry
+run. This is source qualification only.
 The owner-overlay checkout, clean review branch and immutable production build
 are different source artifacts. No local test result establishes deployment.
 
