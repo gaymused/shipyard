@@ -69,6 +69,20 @@ An SDK 2.2.0 fee sample on 2026-12-18 resolved each deployment's expected FeeMan
 - Full-node preflight verified the v0.6.1 release checksum manifest using trusted Sigstore metadata. Upstream WebSocket authentication and adequate local backing storage remain prerequisites to installing and qualifying the actual node. Clarke and Bradbury application execution remains disabled. Managed faucet, bridge and messaging work remains local or read-only, with no qualified operational claims, transfers or deliveries.
 - Resource-constrained qualification uses the shared official chain HTTPS endpoint for EVM observations and deployment-specific remote IC HTTPS for simulation and IC lifecycle. The local readiness check corroborates the pinned block and deployment registry across both RPCs. Actual remote IC operator and runtime qualification remain open. The selected client path requires no locally installed node or personal Conduit WebSocket key.
 
+## 2026-12-20 hosted qualification checkpoint
+
+The controlled faucet criterion2.4 is passed for its separately finalized and reconciled0.001testGEN canary. That historical controlled scope does not enable public claims. The proposed public one-GEN service remains disabled, with real statistics unavailable until its distinct public journal and hosted controls are qualified.
+
+The clean source-review candidate `fefd72d3e5021cdb5f7202fd91f8a72aadd37714` passed [manual GitHub qualification](https://github.com/gaymused/shipyard/actions/runs/50632746865):805tests passed,79skipped,zero failures; audit,copy,credential checks,lint,typecheck,optimizedNext,stagingWorker,target assertions and packaging dry-run passed. The workflow driver is main `50ac9fd94f8dada4418bda1479416854d1f84131`; its explicit checkout is the review candidate. Workflow-only main updates did not merge engineering application changes or deploy an application.
+
+Local engineering source and its preserved owner overlay are separate evidence. Source `3306018d9e0b467a2e814b141926e3bd4315a649` plus the65path overlay passed isolated Next,stagingWorker and packaging; local tests847passed79skippedzero failures. One reviewed session-registry dependency copy was explicitly approved for the review branch; the other64owner paths remain excluded. The local originals remain unchanged.
+
+Implemented read-only acquisition now checks testnet identity, original transaction, canonical blocks and balances, provider checkpoint agreement and lower ancestry, one bounded deadline and completion-time freshness. Operator authentication and independence must still be established for the actual providers. This code and its tests do not qualify a public signer or a hosted deployment.
+
+Actual isolated free Redis synthetic tests verified one accepted reservation among eight contenders, application snapshot restore into a separate namespace, emergency pause, retained pending identity, reconnect and history isolation. Provider backup/restore, SupabaseRLS and live hosted claimant authentication remain unqualified. Current staging has no faucet OAuth or Turnstile bindings. No existing Supabase project is designated staging.
+
+Original acceptance remains28passed,15blocked,zero failed. Production release,public payouts,unqualified signing,bridge execution and live messaging remain unavailable. Mainnet remains read-only. Independent internal reviews are not a professional external audit. No new payout,transfer,production deployment,Mainnet transaction,grant or monetary expenditure was performed.
+
 ## Maintenance
 
 Update this matrix with dated, scoped evidence when an implementation, setting,
