@@ -2,8 +2,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readBlockchainNetwork } from '@/lib/genlayer/blockchain-read'
 import { BLOCKCHAINS, type BlockchainId } from '@/lib/genlayer/networks'
 import headers from './fixtures/rollup-checkpoint-headers.json'
+import historicalHeaders from './fixtures/rollup-checkpoint-headers-before-testnet-11c21d.json'
+import { hashExecutionHeader } from '@/lib/genlayer/rollup-header'
 
 const address = '0x1111111111111111111111111111111111111111'
+
+it('preserves the older authenticated testnet header as historical, not the active pin', () => {
+  const old = historicalHeaders['genlayer-testnet']
+  expect(hashExecutionHeader(old)).toBe(old.hash)
+  expect(BigInt(BLOCKCHAINS['genlayer-testnet'].settlementCheckpoint.height)).toBeGreaterThan(BigInt(old.number))
+  expect(BLOCKCHAINS['genlayer-testnet'].settlementCheckpoint.hash).not.toBe(old.hash)
+  expect(headers['genlayer-mainnet']).toEqual(historicalHeaders['genlayer-mainnet'])
+})
 
 function mockEndpoint(id: BlockchainId, override: Record<string, unknown> | null, delta: 1n | -1n) {
   const network = BLOCKCHAINS[id]
