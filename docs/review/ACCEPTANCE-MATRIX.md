@@ -1,6 +1,6 @@
 # Shipyard source review acceptance matrix
 
-Engineering source `8125eedd237b79add1865928e6e522be6970df2a`. Public-safe projection of the internal acceptance record. Test execution, operational qualification and release authorization are separate. This branch is for source review.
+Engineering source through `f66202d` (review branch equivalents recorded in Git history). Public-safe projection of the internal acceptance record. Test execution, operational qualification and release authorization are separate. This branch is for source review.
 
 | Phase | Passed | Failed | Blocked | Scope and remaining acceptance |
 | --- | ---: | ---: | ---: | --- |

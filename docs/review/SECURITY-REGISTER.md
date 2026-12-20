@@ -18,3 +18,6 @@ This projection records the status and remaining release gates for each issue. I
 Managed payout, bridge execution, live messaging and Mainnet signing remain disabled. Independent internal review is scoped to the recorded code and evidence.
 
 The 2026-12-20 isolated faucet signer compatibility finding was remediated by canonical signed transaction validation. Independent source review and targeted regressions passed. The original uncertain signing reservation remains paused; automatic retries and public claims remain prohibited. Operational qualification remains open.
+
+
+2026-12-20 authentication and settlement review: internal independent review identified that session-key rotation would change GitHub account cooldown identity. A separate mandatory stable identity HMAC key and regression test resolve that finding. Durable session endpoint limits, OAuth browser/state/PKCE binding, exact Turnstile hostname/action, one-use admission and request/reservation identity binding were reviewed. Read-only settlement validates retained signed transaction identity and canonical account accounting without signing or replay. Hosted canonical-reader, signer, restore and authorization verification remain release gates. No public payout capability was enabled and no external audit certification is implied.
