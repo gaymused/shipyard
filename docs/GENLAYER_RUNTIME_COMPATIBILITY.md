@@ -1,6 +1,6 @@
 # GenLayer runtime compatibility
 
-Updated 10 December 2026. Compatibility is established against a pinned runner
+Updated 20 December 2026. Compatibility is established against a pinned runner
 and a qualified environment. A documentation example, successful import, or
 constructor schema does not establish public-method behavior.
 
@@ -10,6 +10,52 @@ Shipyard pins `genlayer-js` 2.2.0 for browser and server integration. Contract
 examples identify their Python executor through the immutable runner dependency
 in their source header. The reviewed executor 0.4 hashes are maintained in
 `lib/genlayer/runners.ts`. Historical source keeps its original dependency.
+
+### Isolated JavaScript SDK 2.2.1 comparison
+
+The official 2.2.1 release names `https://rpc.clarke.genlayer.com` and
+`https://rpc.bradbury.genlayer.com` as its deployment-specific node endpoints.
+Both presets retain the shared chain RPC as a broadcast fallback. This is newer
+SDK-source evidence of endpoint configuration; older network documentation that
+omits those endpoints is not evidence that the SDK cannot read them. Endpoint
+publication does not authenticate the running operator, release or runtime.
+
+On 20 December, an isolated comparison verified package bytes against the npm
+registry integrity value and source commit
+`29b245363f4786145ac01cd4b40880531b44031e`. Registry signatures and build
+attestations were not independently verified. Both 2.2.0 and 2.2.1 returned the
+exact reviewed contract source, the expected read-only getter schema property
+and the expected finalized getter value on each deployment. Full schema equality
+was not tested. Chain and consensus preset identities were unchanged; one
+unsigned `set_value` calldata fixture matched. These are fixed-contract reads and
+preparation checks, not general runtime or live write qualification.
+
+The newer transport retries `eth_sendRawTransaction` once against the configured
+chain fallback only when the node reports that the method is unavailable.
+Twelve isolated transport cases covered both deployments: method refusal,
+network failure, rate limiting, an already-known transaction, a custom endpoint
+and a non-broadcast method. Only method refusal reached the fallback. These
+offline checks verified request counts and destinations, not every payload or
+error shape. No valid signed transaction was submitted by this comparison.
+Upstream fee and receipt
+modules were unchanged, but actual fee consumption, finality and recovery were
+not qualified merely by that source comparison.
+
+No component or dependency update was adopted. Shipyard already supplies its
+reviewed deployment endpoint explicitly and retains its own deployment, fee,
+submission and recovery checks. A future dependency update must preserve those
+checks and qualify fallback behavior against the exact resolved chain and custom
+provider configuration. It must not turn a failed or ambiguous submission into
+an automatic resend. Transaction Kit adoption remains a separate decision.
+
+The node reference documents `gen_protocolVersion` as deliberately unimplemented
+with error `-32004`. That response is not an outage or runtime attestation.
+The recommended ops health endpoint must actually identify the running release
+before it can contribute provenance evidence. An empty successful health response
+or a synchronized block count is insufficient.
+
+Sources: [official SDK release comparison](https://github.com/genlayerlabs/genlayer-js/compare/v2.2.0...v2.2.1)
+and [node protocol-version reference](https://docs.genlayer.com/api-references/genlayer-node/gen/gen_protocolVersion).
 
 The isolated qualification environment pins `genlayer-test` 0.30.2 and
 `genlayer-py` 0.19.2. The latter is a client package; installing it does not replace
