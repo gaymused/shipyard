@@ -25,6 +25,11 @@ it('only passes the selected fixed deployment and requires durable request quota
   expect(rateLimit).toHaveBeenCalledWith('finalized-contract-probe:global', 30, 60, { requireDurable: true })
 })
 
+it('accepts a zero-length body stream as supplied by the Next adapter', async () => {
+  readFinalizedProbe.mockResolvedValueOnce({ network: 'testnet-bradbury', value: 'fixture' })
+  expect((await POST(request('network=testnet-bradbury', { body: '' }))).status).toBe(200)
+})
+
 it('rejects extra input, caller-provided RPC bodies, cross-origin origins and unrelated networks', async () => {
   for (const query of ['network=genlayer-mainnet', 'network=testnet-clarke&network=testnet-bradbury', 'network=testnet-clarke&address=0x123'])
     expect((await POST(request(query))).status).toBe(400)
