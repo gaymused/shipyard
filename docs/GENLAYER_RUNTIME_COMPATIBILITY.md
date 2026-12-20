@@ -24,19 +24,22 @@ On 20 December, an isolated comparison verified package bytes against the npm
 registry integrity value and source commit
 `29b245363f4786145ac01cd4b40880531b44031e`. Registry signatures and build
 attestations were not independently verified. Both 2.2.0 and 2.2.1 returned the
-exact reviewed contract source, the expected read-only getter schema property
-and the expected finalized getter value on each deployment. Full schema equality
-was not tested. Chain and consensus preset identities were unchanged; one
+exact reviewed contract source, the full reviewed schema and the expected
+finalized getter value on each deployment. A strengthened comparison checked
+complete schema equality against the reviewed fixture and across both SDK
+versions. Chain and consensus preset identities were unchanged; one
 unsigned `set_value` calldata fixture matched. These are fixed-contract reads and
 preparation checks, not general runtime or live write qualification.
 
 The newer transport retries `eth_sendRawTransaction` once against the configured
 chain fallback only when the node reports that the method is unavailable.
-Twelve isolated transport cases covered both deployments: method refusal,
+Fourteen isolated transport cases covered both deployments: method refusal,
 network failure, rate limiting, an already-known transaction, a custom endpoint
-and a non-broadcast method. Only method refusal reached the fallback. These
-offline checks verified request counts and destinations, not every payload or
-error shape. No valid signed transaction was submitted by this comparison.
+and a non-broadcast method, plus failure of the fallback itself. Only method
+refusal reached the fallback; a fallback failure made no further attempt. The
+strengthened checks asserted complete methods, parameters, endpoint sequence,
+returned hash and expected error classification. Prior narrower observations
+were retained separately. No valid signed transaction was submitted by this comparison.
 Upstream fee and receipt
 modules were unchanged, but actual fee consumption, finality and recovery were
 not qualified merely by that source comparison.
