@@ -25,7 +25,7 @@ jobs:
       WRANGLER_SEND_METRICS: 'false'
       NEXT_TELEMETRY_DISABLED: '1'
       DEPLOYMENT_ENV: staging
-      CLOUDFLARE_ENV: production
+      CLOUDFLARE_ENV: staging
     steps:
       - name: Validate revision
         shell: bash
@@ -46,7 +46,14 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npx next build --webpack
-      - run: npm run build:vinext
-      - run: test -f dist/server/wrangler.json
+      - run: npm run build:staging
+      - name: Verify staging package identity
+        run: >-
+          node --input-type=module -e
+          "import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const c=JSON.parse(fs.readFileSync('dist/server/wrangler.json','utf8'));
+          assert.equal(c.name,'shipyard-staging');
+          assert.equal(c.vars?.DEPLOYMENT_ENV,'staging');
+          assert.equal(c.triggers?.crons?.length ?? 0,0);"
       # Package only. The owner-overlay release manifest is intentionally not published.
       - run: npx wrangler deploy --dry-run --config dist/server/wrangler.json

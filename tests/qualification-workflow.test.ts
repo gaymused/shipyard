@@ -1,0 +1,26 @@
+import { expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+
+const workflow = readFileSync('.github/workflows/qualification.yml', 'utf8')
+it('registers manual build-only staging qualification without deployment credentials', () => {
+  expect(workflow).toContain('workflow_dispatch:')
+  expect(workflow).not.toMatch(/^  (push|pull_request|schedule|workflow_run|repository_dispatch):/m)
+  expect(workflow).toContain('contents: read')
+  expect(workflow).not.toContain('contents: write')
+  expect(workflow).not.toMatch(/secrets\.|environment:|id-token:|CLOUDFLARE_API_TOKEN|CLOUDFLARE_API_KEY/)
+  expect(workflow).toContain('CLOUDFLARE_ENV: staging')
+  expect(workflow).toContain('DEPLOYMENT_ENV: staging')
+  expect(workflow).toContain('npm run build:staging')
+  expect(workflow).not.toContain('npm run build:vinext')
+  expect(workflow).toContain("assert.equal(c.name,'shipyard-staging')")
+  expect(workflow).toContain("assert.equal(c.vars?.DEPLOYMENT_ENV,'staging')")
+  expect(workflow).toContain('assert.equal(c.triggers?.crons?.length ?? 0,0)')
+  const uses = [...workflow.matchAll(/uses: ([^\s]+)/g)].map(match => match[1])
+  expect(uses.length).toBe(2)
+  expect(uses.every(action => /@[0-9a-f]{40}$/.test(action))).toBe(true)
+  expect(workflow).toContain('persist-credentials: false')
+  expect(workflow).toContain('^[0-9a-f]{40}$')
+  expect(workflow).toContain('git rev-parse HEAD')
+  const commands = [...workflow.matchAll(/^      - run: (.+)$/gm)].map(match => match[1])
+  expect(commands.filter(command => /deploy/.test(command))).toEqual(['npx wrangler deploy --dry-run --config dist/server/wrangler.json'])
+})
