@@ -1,0 +1,20 @@
+# Shipyard source review implementation and qualification evidence
+
+| Source commit | Verified scope |
+| --- | --- |
+| `aa29d6fa1fb7ac49c8b66996e8d3046dd2c2ca65` | 727 Vitest cases passed and 79 skipped. Two separately enabled public blockchain read tests passed. Optimized Next and Worker builds, Wrangler dry run, product browser checks and private SDK artifact verification passed in the isolated candidate. This earlier compiled candidate preceded the changes below. |
+| `3c4f583` | Shared-chain and deployment-node block observations bracket registry reads. Exact deployment fingerprint and reorganization mismatch tests pass. This corroborates deployment identity without attesting a remote runtime. |
+| `d67eadb54ae0c222b89993caa2e188edf6fef23f` | Fixed-beneficiary managed test faucet policy and receipt accounting. Combined final focused run passed 62 cases across five files. Typecheck, scoped lint, copy and credential-source checks passed. Independent code review rechecked the changes. |
+
+Implementation paths include `lib/genlayer/chains.ts`, `lib/genlayer/capabilities.ts`, `lib/genlayer/blockchain-read.ts`, `lib/faucets/managed-claims.ts`, `lib/faucets/restricted-signer.ts` and `lib/faucets/native-claim-receipt.ts`. The broader [capability matrix](../CAPABILITIES.md) records public status and historical evidence. Mainnet balances remain read-only. The historical checkpoint `0xc0f7` is corroborated by the [Ethereum settlement confirmation](https://etherscan.io/tx/0x8b56a5372aee575e55dd02bae610c0b91fa16af5422c0403b12328c0a51d09f6).
+
+Focused reproduction from an installed checkout:
+
+```text
+npx vitest run tests/network-capabilities.test.ts tests/blockchain-checkpoint.test.ts tests/faucet-managed-claims.test.ts tests/faucet-restricted-signer.test.ts tests/faucet-native-claim-receipt.test.ts --pool=threads --maxWorkers=1
+npx tsc --noEmit --incremental false
+npm run check:copy
+npm run check:secrets
+```
+
+The earlier complete candidate contained an owner working-tree overlay excluded from this review branch. Its evidence applies to that tested source manifest. The review branch adds documentation and does not claim a fresh full build or hosted qualification.
