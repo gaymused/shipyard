@@ -61,8 +61,12 @@ export function decodePublicFaucetLedger(raw: unknown): PublicFaucetLedger {
 
 /** A preprovisioned ledger is mandatory. Ambiguous CAS outcomes are never retried. */
 export function publicFaucetReservations(store: FaucetControlStore, dependencies: {
-  authorizeApplicant: (proof: unknown) => Promise<VerifiedFaucetApplicant | null>
+  authorizeApplicant: (proof: unknown, reservationId?: string) => Promise<VerifiedFaucetApplicant | null>
   authorizeOperator: (proof: unknown) => Promise<string | null>
+  /** Trusted signer-journal lookup. Never derive this result from client JSON. */
+  verifyBroadcast?: (id: string, proof: unknown) => Promise<{ wallet: string; amount: string; transactionHash: string; chainId: number; genesisHash: string } | null>
+  /** Must authenticate canonical finality and exact native receipt accounting. */
+  verifySettlement?: (id: string, proof: unknown) => Promise<{ transactionHash: string; finalizedAt: number; outcome: 'confirmed' | 'failed' } | null>
   executionQualified: () => Promise<boolean>
   now?: () => number
 }) {
@@ -77,10 +81,47 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
     return await store.eval(COMPARE_SETTLEMENT_JOURNAL, [PUBLIC_FAUCET_LEDGER_KEY], [raw, next]) === 'stored'
   }
   return {
+    async personalHistory(proof: unknown) {
+      const identity = structuredClone(await dependencies.authorizeApplicant(proof)), at = now()
+      if (!identity || !hash(identity.accountDigest) || !isAddress(identity.wallet) || !time(at)) throw new Error('Claim authentication required.')
+      const { ledger } = await snapshot()
+      const wallet = identity.wallet.toLowerCase()
+      if (ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) throw new Error('Invalid faucet clock.')
+      const relevant = ledger.claims.filter(claim => claim.accountDigest === identity.accountDigest || claim.wallet === wallet)
+      const pending = relevant.some(claim => claim.status === 'reserved' || claim.status === 'broadcast')
+      const eligibleAt = relevant.reduce((latest, claim) => Math.max(latest, (claim.finalizedAt ?? claim.reservedAt) + ledger.policy.cooldownMs), 0)
+      return { pending, nextEligibleAt: pending ? null : Math.max(eligibleAt, identity.githubCreatedAt + ledger.policy.minimumGithubAgeMs),
+        claims: relevant.filter(claim => claim.accountDigest === identity.accountDigest && claim.wallet === wallet)
+          .map(claim => ({ id: claim.id, amount: claim.amount, status: claim.status, transactionHash: claim.transactionHash, finalizedAt: claim.finalizedAt })) }
+    },
+    async recordBroadcast(id: string, proof: unknown) {
+      try {
+        if (!requestId(id) || !dependencies.verifyBroadcast) return false
+        const verified = structuredClone(await dependencies.verifyBroadcast(id, proof))
+        const { raw, ledger } = await snapshot(), claim = ledger.claims.find(item => item.id === id)
+        if (!claim || !verified || verified.chainId !== ledger.policy.chainId || verified.genesisHash !== ledger.policy.genesisHash ||
+            verified.wallet.toLowerCase() !== claim.wallet || verified.amount !== claim.amount || !hash(verified.transactionHash)) return false
+        if (claim.status !== 'reserved') return claim.transactionHash === verified.transactionHash
+        claim.status = 'broadcast'; claim.transactionHash = verified.transactionHash
+        return await replace(raw, ledger)
+      } catch { return false }
+    },
+    async reconcile(id: string, proof: unknown) {
+      try {
+        if (!requestId(id) || !dependencies.verifySettlement) return false
+        const verified = structuredClone(await dependencies.verifySettlement(id, proof)), at = now()
+        const { raw, ledger } = await snapshot(), claim = ledger.claims.find(item => item.id === id)
+        if (!claim || !verified || !time(at) || !time(verified.finalizedAt) || verified.finalizedAt > at || verified.finalizedAt < claim.reservedAt ||
+            !['confirmed', 'failed'].includes(verified.outcome) || verified.transactionHash !== claim.transactionHash || !hash(verified.transactionHash)) return false
+        if (claim.status !== 'broadcast') return claim.status === verified.outcome && claim.finalizedAt === verified.finalizedAt
+        claim.status = verified.outcome; claim.finalizedAt = verified.finalizedAt
+        return await replace(raw, ledger)
+      } catch { return false }
+    },
     async reserve(id: string, proof: unknown, treasuryBalance: bigint, maximumFee: bigint) {
       try {
         if (!requestId(id) || await dependencies.executionQualified() !== true) return { status: 'unavailable' } as const
-        const identity = structuredClone(await dependencies.authorizeApplicant(proof)), at = now()
+        const identity = structuredClone(await dependencies.authorizeApplicant(proof, id)), at = now()
         if (!identity || !hash(identity.accountDigest) || !isAddress(identity.wallet) || /^0x0{40}$/i.test(identity.wallet) ||
             !time(at) || !time(identity.githubCreatedAt) || typeof treasuryBalance !== 'bigint' || treasuryBalance < 0n || treasuryBalance >= 2n ** 256n ||
             typeof maximumFee !== 'bigint' || maximumFee < 0n || maximumFee >= 2n ** 256n)

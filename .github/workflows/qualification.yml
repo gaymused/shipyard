@@ -47,5 +47,6 @@ jobs:
       - run: npm run typecheck
       - run: npx next build --webpack
       - run: npm run build:vinext
-      - run: node scripts/release-artifact.mjs production
+      - run: test -f dist/server/wrangler.json
+      # Package only. The owner-overlay release manifest is intentionally not published.
       - run: npx wrangler deploy --dry-run --config dist/server/wrangler.json

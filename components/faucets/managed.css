@@ -17,3 +17,11 @@
 .px-product .sy-managed-faucet summary { cursor:pointer; padding:16px 0; }
 @media(max-width:768px) { .px-product .sy-faucet-intro,.px-product .sy-faucet-history { grid-template-columns:1fr; gap:28px; } .px-product .sy-faucet-metrics { grid-template-columns:1fr 1fr; } }
 @media(max-width:390px) { .px-product .sy-faucet-metrics { grid-template-columns:1fr; } .px-product .sy-claim-panel { padding:24px; } }
+
+.px-product .sy-faucet-chart { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; margin:28px 0; }
+.px-product .sy-faucet-bar-track { height:140px; display:flex; align-items:flex-end; border-bottom:1px solid var(--px-line); }
+.px-product .sy-faucet-bar-track span { display:block; width:100%; background:var(--px-accent,#448aff); }
+.px-product .sy-faucet-chart small,.px-product .sy-faucet-chart strong { display:block; overflow-wrap:anywhere; font-size:12px; margin-top:8px; }
+.px-product .sy-faucet-history table { width:100%; text-align:left; border-collapse:collapse; font-size:14px; }
+.px-product .sy-faucet-history th,.px-product .sy-faucet-history td { padding:10px 4px; border-bottom:1px solid var(--px-line); }
+.px-product .sy-faucet-history .px-button { margin:0 12px 12px 0; }

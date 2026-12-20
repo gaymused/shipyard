@@ -14,6 +14,9 @@ function fixture() {
     raw = args[1]; return 'stored'
   } }
   const service = publicFaucetReservations(store, { now: () => at, executionQualified: async () => enabled,
+    verifyBroadcast: async (_id, proof) => proof === 'signer-journal' ? { wallet, amount: FAUCET_PUBLIC_DEFAULTS.amountBaseUnits,
+      chainId: 4221, genesisHash: FAUCET_PUBLIC_DEFAULTS.genesisHash, transactionHash: `0x${'c'.repeat(64)}` } : null,
+    verifySettlement: async (_id, proof) => proof === 'final-receipt' ? { transactionHash: `0x${'c'.repeat(64)}`, finalizedAt: at, outcome: 'confirmed' } : null,
     authorizeOperator: async proof => proof === 'operator' ? account : null,
     authorizeApplicant: async proof => proof === 'second' ? { accountDigest: second, wallet: other, githubCreatedAt: 0 } :
       proof === 'wallet-switch' ? { accountDigest: account, wallet: other, githubCreatedAt: 0 } :
@@ -114,4 +117,22 @@ it('charges delayed reservations to every current window until final reconciliat
   ledger.claims[0].finalizedAt = 51 * day
   f.write(JSON.stringify(ledger))
   expect(await f.service.reserve('future-state-attempt', 'second', budget, 100n)).toEqual({ status: 'denied' })
+})
+it('recovers the original signing reference and exposes only jointly authenticated history', async () => {
+  const f = fixture()
+  await f.service.reserve('original-request-1', 'verified', budget, 100n)
+  expect(await f.service.recordBroadcast('original-request-1', 'client-json')).toBe(false)
+  expect(await f.service.recordBroadcast('original-request-1', 'signer-journal')).toBe(true)
+  expect(await f.service.recordBroadcast('original-request-1', 'signer-journal')).toBe(true)
+  expect(await f.service.reconcile('original-request-1', 'client-json')).toBe(false)
+  expect((await f.service.personalHistory('verified')).pending).toBe(true)
+  f.advance(51 * day)
+  expect(await f.service.reconcile('original-request-1', 'final-receipt')).toBe(true)
+  expect(await f.service.reconcile('original-request-1', 'final-receipt')).toBe(true)
+  const history = await f.service.personalHistory('verified')
+  expect(history.nextEligibleAt).toBe(58 * day)
+  expect(history.claims).toHaveLength(1)
+  expect((await f.service.personalHistory('account-switch')).claims).toEqual([])
+  expect((await f.service.personalHistory('wallet-switch')).claims).toEqual([])
+  expect((await f.service.publicSummary()).totalBaseUnits).toBe(FAUCET_PUBLIC_DEFAULTS.amountBaseUnits)
 })
