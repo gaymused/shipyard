@@ -66,17 +66,26 @@ describe('network readiness', () => {
     let blocksBehind = 1
     let manager = network.addressManager!
     let genesis = network.genesisHash
+    let settlementBlockHash = `0x${'3'.repeat(64)}`
+    let settlementRegistryAddress = `0x${'4'.repeat(40)}`
+    let reorgNodeAfterFirstRead = false
+    let nodeBlockReads = 0
     const address = `0x${'7'.repeat(40)}`
     const snapshots: string[] = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, options: RequestInit) => {
-        expect(url).toBe(TEST_DEPLOYMENT_NODE_URLS[id])
+        expect([TEST_DEPLOYMENT_NODE_URLS[id], network.chainRpcUrl]).toContain(url)
+        const isSettlement = url === network.chainRpcUrl
         const { method, params } = JSON.parse(String(options.body))
+        if (isSettlement) expect(method.startsWith('eth_')).toBe(true)
         let result: unknown
         if (method === 'eth_chainId') result = '0x107d'
         else if (method === 'eth_blockNumber') result = '0x100'
-        else if (method === 'eth_getBlockByNumber') result = { hash: genesis }
+        else if (method === 'eth_getBlockByNumber') result = params[0] === '0x0'
+          ? { hash: isSettlement ? network.genesisHash : genesis }
+          : { number: '0x100', hash: isSettlement ? settlementBlockHash :
+            `0x${(reorgNodeAfterFirstRead && ++nodeBlockReads > 1 ? '9' : '3').repeat(64)}` }
         else if (method === 'eth_getCode') result = '0x1234'
         else if (method === 'gen_getContractCode') {
           expect(params[0].address).toBe(address)
@@ -96,7 +105,7 @@ describe('network readiness', () => {
           snapshots.push(params[1])
           result = encodeAbiParameters(
             [{ type: 'address' }],
-            [registryLookup ? `0x${'4'.repeat(40)}` : (manager as `0x${string}`)]
+            [registryLookup ? ((isSettlement ? settlementRegistryAddress : `0x${'4'.repeat(40)}`) as `0x${string}`) : (manager as `0x${string}`)]
           )
         }
         return Response.json({ jsonrpc: '2.0', id: 1, result })
@@ -110,6 +119,15 @@ describe('network readiness', () => {
     })
     expect(snapshots.every((snapshot) => snapshot === '0x100')).toBe(true)
     await expect(readContractMethod(id, address, 'get_value')).resolves.toBe(id)
+    settlementBlockHash = `0x${'8'.repeat(64)}`
+    await expect(createReadClient(id)).rejects.toThrow('settlement chain snapshot')
+    settlementBlockHash = `0x${'3'.repeat(64)}`
+    settlementRegistryAddress = `0x${'8'.repeat(40)}`
+    await expect(createReadClient(id)).rejects.toThrow('settlement chain')
+    settlementRegistryAddress = `0x${'4'.repeat(40)}`
+    reorgNodeAfterFirstRead = true
+    await expect(createReadClient(id)).rejects.toThrow('snapshot changed')
+    reorgNodeAfterFirstRead = false
     manager = NETWORKS[other].addressManager!
     await expect(createReadClient(id)).rejects.toThrow('different consensus deployment')
     genesis = `0x${'0'.repeat(64)}`

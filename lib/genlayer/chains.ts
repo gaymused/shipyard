@@ -1,8 +1,8 @@
 import { chains } from 'genlayer-js'
-import { assertBoundNodeEndpoint, NETWORKS } from './networks'
+import { assertBoundNodeEndpoint, BLOCKCHAINS, NETWORKS } from './networks'
 import type { NetworkId } from '@/types'
 import { encodeFunctionData, decodeFunctionResult, isAddress, parseAbi, zeroAddress } from 'viem'
-import { rpcRequest } from './rpc'
+import { record, rpcRequest } from './rpc'
 
 export function getSdkChain(networkId: NetworkId) {
   const network = NETWORKS[networkId]
@@ -35,8 +35,9 @@ export async function resolveSdkChain(
   const base = getSdkChain(networkId)
   if (!network.addressManager) return base
   assertBoundNodeEndpoint(network)
+  const useCache = !force && blockTag === 'latest'
   const cached = cache.get(networkId)
-  if (!force && blockTag === 'latest' && cached &&
+  if (useCache && cached &&
       cached.chain.rpcUrls.default.http[0] === network.rpcUrl &&
       Date.now() - cached.checkedAt < 10_000) return cached.chain
   signal = signal
@@ -48,17 +49,29 @@ export async function resolveSdkChain(
       throw new Error('A deployment snapshot could not be established.')
     blockTag = snapshot
   }
+  const resolved = await resolveDeploymentAt(base, network.addressManager, network.rpcUrl, blockTag, signal)
+  if (useCache) cache.set(networkId, { checkedAt: Date.now(), chain: resolved })
+  return resolved
+}
+
+async function resolveDeploymentAt(
+  base: ResolvedChain,
+  addressManager: string,
+  endpoint: string,
+  blockTag: string,
+  signal: AbortSignal,
+): Promise<ResolvedChain> {
   const addresses = {} as Record<keyof typeof registryKeys, `0x${string}`>
   // Resolve deployment addresses at one snapshot. Preserve the matching SDK ABI.
   for (const [field, key] of Object.entries(registryKeys) as Array<
     [keyof typeof registryKeys, string]
   >) {
     const encoded = await rpcRequest(
-      network.rpcUrl,
+      endpoint,
       'eth_call',
       [
         {
-          to: network.addressManager,
+          to: addressManager,
           data: encodeFunctionData({ abi: managerAbi, functionName: 'getAddress', args: [key] }),
         },
         blockTag,
@@ -76,7 +89,7 @@ export async function resolveSdkChain(
       throw new Error(`The selected SDK cannot resolve a compatible ${key} deployment.`)
     addresses[field] = address
   }
-  const resolved = {
+  return {
     ...base,
     consensusMainContract: base.consensusMainContract
       ? { ...base.consensusMainContract, address: addresses.consensusMainContract }
@@ -97,8 +110,55 @@ export async function resolveSdkChain(
       ? { ...base.appealsContract, address: addresses.appealsContract }
       : null,
   }
-  cache.set(networkId, { checkedAt: Date.now(), chain: resolved })
-  return resolved
+}
+
+/** Corroborate the IC node's EVM observations against the fixed chain RPC.
+ * The shared chain ID cannot identify the selected consensus deployment. */
+export async function beginSettlementDeploymentCheck(
+  networkId: NetworkId,
+  blockTag: string,
+  signal: AbortSignal,
+) {
+  const network = NETWORKS[networkId]
+  const settlement = BLOCKCHAINS['genlayer-testnet']
+  if (!network.addressManager || network.chainRpcUrl !== settlement.rpcUrl ||
+      network.chainId !== settlement.chainId || network.genesisHash !== settlement.genesisHash)
+    throw new Error('No matching settlement chain is configured for this deployment.')
+  assertBoundNodeEndpoint(network)
+  const [chainId, genesis, settlementBlock, nodeBlock] = await Promise.all([
+    rpcRequest(settlement.rpcUrl, 'eth_chainId', [], signal),
+    rpcRequest(settlement.rpcUrl, 'eth_getBlockByNumber', ['0x0', false], signal),
+    rpcRequest(settlement.rpcUrl, 'eth_getBlockByNumber', [blockTag, false], signal),
+    rpcRequest(network.rpcUrl, 'eth_getBlockByNumber', [blockTag, false], signal),
+  ])
+  const canonical = record(settlementBlock)
+  const observed = record(nodeBlock)
+  if (chainId !== `0x${settlement.chainId.toString(16)}` || record(genesis).hash !== settlement.genesisHash ||
+      typeof canonical.hash !== 'string' || !/^0x[0-9a-f]{64}$/i.test(canonical.hash) ||
+      /^0x0+$/.test(canonical.hash) || canonical.number !== blockTag || observed.number !== blockTag ||
+      canonical.hash !== observed.hash)
+    throw new Error('The IC node does not agree with the selected settlement chain snapshot.')
+  return canonical.hash
+}
+
+export async function verifySettlementDeployment(
+  networkId: NetworkId,
+  nodeChain: ResolvedChain,
+  blockTag: string,
+  initialHash: string,
+  signal: AbortSignal,
+) {
+  const network = NETWORKS[networkId]
+  const settlement = BLOCKCHAINS['genlayer-testnet']
+  if (!network.addressManager) throw new Error('A consensus deployment is required.')
+  const chain = await resolveDeploymentAt(getSdkChain(networkId), network.addressManager, settlement.rpcUrl, blockTag, signal)
+  if (deploymentFingerprint(chain) !== deploymentFingerprint(nodeChain))
+    throw new Error('The IC node does not agree with the consensus deployment on the settlement chain.')
+  // Recheck the same pinned block after reading the deployment registry.
+  const final = await Promise.all([settlement.rpcUrl, network.rpcUrl].map(async endpoint =>
+    record(await rpcRequest(endpoint, 'eth_getBlockByNumber', [blockTag, false], signal))))
+  if (final.some(block => block.number !== blockTag || block.hash !== initialHash))
+    throw new Error('The settlement chain snapshot changed during deployment verification.')
 }
 
 export function deploymentFingerprint(chain: Pick<ResolvedChain, keyof typeof registryKeys>): string {

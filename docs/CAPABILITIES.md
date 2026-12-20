@@ -67,6 +67,7 @@ An SDK 2.2.0 fee sample on 2026-12-18 resolved each deployment's expected FeeMan
 
 - Independent review approved the evidence for historical Mainnet checkpoint `0xc0f7`, after both providers corroborated the original rollup creation, the finalized canonical confirmation receipt and common finalized head. The prior `0xb759` observation remains historical. Shipyard reconstructs the pinned settlement header before reading current balances on the two shared-chain registry entries. Latest-state proofs and signing qualification remain unavailable.
 - Full-node preflight verified the v0.6.1 release checksum manifest using trusted Sigstore metadata. Upstream WebSocket authentication and adequate local backing storage remain prerequisites to installing and qualifying the actual node. Clarke and Bradbury application execution remains disabled. Managed faucet, bridge and messaging work remains local or read-only, with no qualified operational claims, transfers or deliveries.
+- Resource-constrained qualification uses the shared official chain HTTPS endpoint for EVM observations and deployment-specific remote IC HTTPS for simulation and IC lifecycle. The local readiness check corroborates the pinned block and deployment registry across both RPCs. Actual remote IC operator and runtime qualification remain open. The selected client path requires no locally installed node or personal Conduit WebSocket key.
 
 ## Maintenance
 

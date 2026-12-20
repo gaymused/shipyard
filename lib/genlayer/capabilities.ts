@@ -1,5 +1,5 @@
 import { encodeFunctionData, decodeFunctionResult, isAddress } from 'viem'
-import { getSdkChain, resolveSdkChain, deploymentFingerprint } from './chains'
+import { getSdkChain, resolveSdkChain, deploymentFingerprint, beginSettlementDeploymentCheck, verifySettlementDeployment } from './chains'
 import { assertBoundNodeEndpoint, NETWORKS } from './networks'
 import { record, rpcRequest } from './rpc'
 import type { NetworkId } from '@/types'
@@ -76,6 +76,7 @@ export async function verifyNetwork(
     )
     if (genesis.hash !== network.genesisHash)
       throw new Error('RPC genesis does not match the supported GenLayer chain.')
+    const settlementSnapshot = await beginSettlementDeploymentCheck(networkId, block, signal)
     const chain = await resolveSdkChain(networkId, true, block, signal)
     if (!chain.consensusDataContract?.address)
       throw new Error('The SDK has no consensus deployment for this environment.')
@@ -117,6 +118,7 @@ export async function verifyNetwork(
       throw new Error('The node did not expose a verifiable GenVM sync status.')
     if (syncing.blocksBehind > 0)
       throw new Error('The Intelligent Contract node is still syncing. Retry when it is ready.')
+    await verifySettlementDeployment(networkId, chain, block, settlementSnapshot, signal)
     return {
       networkId,
       deploymentId: network.deploymentId,
