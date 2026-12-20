@@ -12,7 +12,7 @@ Engineering source `d67eadb54ae0c222b89993caa2e188edf6fef23f`. Public-safe proje
 | 5 Cross-Chain | 2 | 0 | 3 | 5.1, 5.2 and 5.4 require authenticated deployed peers, authorized relay, actual delivery and failure recovery. |
 | 6 Interoperability | 3 | 0 | 1 | 6.4 requires qualified routes with observed fees, output and settlement. |
 | 7 SDK | 4 | 0 | 0 | Private artifact and scoped read interfaces verified. |
-| 8 Beta | 2 | 0 | 4 | 8.1, 8.2 and 8.3 require hosted controls and actual end-to-end qualification. 8.6 remains deferred. |
+| 8 Beta | 2 | 0 | 4 | 8.1, 8.2 and 8.3 require hosted controls and actual end-to-end qualification. A temporary hosted synthetic journal test passed within its limited scope. 8.6 remains deferred. |
 | Total | 27 | 0 | 16 | 43 original criteria. |
 
 See [qualification evidence](QUALIFICATION-EVIDENCE.md) and the [security register](SECURITY-REGISTER.md).

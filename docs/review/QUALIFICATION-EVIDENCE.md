@@ -18,3 +18,5 @@ npm run check:secrets
 ```
 
 The earlier complete candidate contained an owner working-tree overlay excluded from this review branch. Its evidence applies to that tested source manifest. The review branch adds documentation and does not claim a fresh full build or hosted qualification.
+
+An additional isolated temporary free-tier hosted Redis qualification exercised the existing strict signing journal with synthetic records. Sixteen competing compare-and-set attempts produced one accepted transition and fifteen conflicts. The original hash, pause behavior, reconnect persistence and aggregate cap checks passed. The database expires and was never used for actual funds, production credentials or a live signing journal. Hosted provider restart and restore, a complete hosted admission run, and durable production-grade qualification remain open. The separately authorized faucet test was still awaiting treasury funding at the last verified preflight.
