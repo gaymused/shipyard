@@ -69,14 +69,16 @@ export async function rpcRequest(
     throw new RpcError('RPC returned invalid JSON.')
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RpcError('RPC returned an invalid envelope.')
-  const envelope = body as { error?: unknown; result?: unknown }
-  if (envelope.error) {
+  const envelope = body as { jsonrpc?: unknown; id?: unknown; error?: unknown; result?: unknown }
+  const hasError = Object.hasOwn(envelope, 'error'), hasResult = Object.hasOwn(envelope, 'result')
+  if (envelope.jsonrpc !== '2.0' || envelope.id !== 1 || hasError === hasResult ||
+      (hasError && (!envelope.error || typeof envelope.error !== 'object' || Array.isArray(envelope.error))))
+    throw new RpcError('RPC returned an invalid envelope.')
+  if (hasError) {
     const remoteCode = record(envelope.error).code
     const code = typeof remoteCode === 'number' && Number.isSafeInteger(remoteCode) ? remoteCode : undefined
     throw new RpcError('RPC request failed. Retry when the endpoint is available.', code)
   }
-  if (!Object.hasOwn(envelope, 'result'))
-    throw new RpcError('RPC response did not contain a result.')
   return envelope.result
 }
 

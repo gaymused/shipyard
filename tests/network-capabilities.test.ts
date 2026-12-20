@@ -46,7 +46,7 @@ describe('network readiness', () => {
   it('does not fall back to a gasless or older Studio after an RPC error', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => Response.json({ error: { code: -32601, message: 'Method not found' } }))
+      vi.fn(async () => Response.json({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'Method not found' } }))
     )
     await expect(verifyNetwork('studionet')).rejects.toMatchObject({
       message: 'RPC request failed. Retry when the endpoint is available.',

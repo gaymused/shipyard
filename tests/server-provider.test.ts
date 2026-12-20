@@ -8,7 +8,7 @@ describe('server-only read connections', () => {
     vi.stubEnv('SHIPYARD_NODE_ALLOWED_HOSTS', 'provider.example')
     vi.stubEnv('SHIPYARD_NODE_EGRESS_QUALIFIED', 'true')
     vi.stubEnv('SHIPYARD_CLARKE_NODE_TOKEN', 'test-token')
-    const fetcher = vi.fn(async () => Response.json({ result: '0x107d' }))
+    const fetcher = vi.fn(async () => Response.json({ jsonrpc: '2.0', id: 1, result: '0x107d' }))
     vi.stubGlobal('fetch', fetcher)
     expect(await readConfiguredNode('testnet-clarke', 'eth_chainId')).toBe('0x107d')
     expect(fetcher).toHaveBeenCalledWith('https://provider.example/private?key=synthetic', expect.objectContaining({
