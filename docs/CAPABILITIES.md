@@ -125,6 +125,8 @@ Original acceptance remains28passed,15blocked,zero failed. Production release,pu
 
 ## Maintenance
 
+Current clarification, 2026-12-21: separate designated staging and scoped hosted database authorization and application-schema restore evidence now exist. This supersedes earlier account-discovery observations; it does not establish provider-level disaster recovery or hosted OAuth/Turnstile qualification. The public claim route remains unbound. An operator-only unsigned disposition now passes isolated hosted Redis race and recovery checks with synthetic records; it cannot release a potentially signed operation. No execution capability is enabled by these changes.
+
 Update this matrix with dated, scoped evidence when an implementation, setting,
 qualification or deployment changes. Preserve historical source, runtime and
 deployment identities. Do not turn missing evidence into a passing state.

@@ -76,6 +76,12 @@ export const MANAGED_CLAIM_SCRIPT = `
       uncertain = uncertain + 1
       active = id
       if previous.transactionHash ~= nil then return 'disabled' end
+    elseif previous.status == 'cancelled-unsigned' then
+      if previous.transactionHash ~= nil or type(previous.cancelledAt) ~= 'number' or previous.cancelledAt < previous.time or previous.cancelledAt > 9999999999999 or previous.cancelledAt % 1 ~= 0 or
+        type(previous.dispositionActor) ~= 'string' or string.len(previous.dispositionActor) ~= 66 or string.sub(previous.dispositionActor, 1, 2) ~= '0x' or string.match(previous.dispositionActor, '^0x0+$') or string.find(string.sub(previous.dispositionActor, 3), '[^0-9a-f]') or
+        type(previous.signing) ~= 'string' then return 'disabled' end
+      local cancelled = cjson.decode(previous.signing)
+      if cancelled.stage ~= 'reserved' or cancelled.raw ~= nil or cancelled.hash ~= nil then return 'disabled' end
     elseif previous.status == 'confirmed' or previous.status == 'failed' then
       local tx = previous.transactionHash
       if type(tx) ~= 'string' or string.len(tx) ~= 66 or string.sub(tx, 1, 2) ~= '0x' or

@@ -10,8 +10,9 @@ export const PUBLIC_PREPARATION_KEY = 'shipyard:public-faucet:preparation:v1'
 type Active = { requestId: string; policyDigest: string; nonce: number; wallet: string; expiresAt: number; maximumFee: string;
   stage: 'allocating' | 'bound' | 'prepared'; reservation?: string; signingSnapshot?: string }
 type Terminal = Active & { reservation: string; transactionHash: string; outcome: 'confirmed' | 'failed' }
-type Control = { version: 1; policyDigest: string; active: Active | null; history: Terminal[] }
-function decode(raw: unknown, digest: string): Control {
+export type UnsignedDisposition = Active & { reservation: string; cancelledAt: number; dispositionActor: string }
+type Control = { unsignedDispositions?: UnsignedDisposition[]; version: 1; policyDigest: string; active: Active | null; history: Terminal[] }
+export function decodePublicPreparation(raw: unknown, digest: string): Control {
   if (typeof raw !== 'string' || raw.length > 2 * 1024 * 1024) throw Error('Preparation control unavailable.')
   const value = JSON.parse(raw) as Control
   if (value.version !== 1 || value.policyDigest !== digest || !('active' in value) || !Array.isArray(value.history) || value.history.length > 4096) throw Error('Invalid preparation control.')
@@ -31,6 +32,18 @@ function decode(raw: unknown, digest: string): Control {
     requests.add(item.requestId); reservations.add(item.reservation); hashes.add(item.transactionHash)
   }
   if (a && (requests.has(a.requestId) || (a.reservation && reservations.has(a.reservation)))) throw Error('Reused preparation binding.')
+  if (value.unsignedDispositions !== undefined) {
+    if (!Array.isArray(value.unsignedDispositions) || value.unsignedDispositions.length > 4096) throw Error('Invalid unsigned history.')
+    for (const item of value.unsignedDispositions) {
+      if (!item || item.stage !== 'prepared' || item.policyDigest !== digest || !/^[a-zA-Z0-9_-]{16,128}$/.test(item.requestId) ||
+        !Number.isSafeInteger(item.nonce) || item.nonce < 0 || !isAddress(item.wallet) || !Number.isSafeInteger(item.expiresAt) ||
+        !Number.isSafeInteger(item.cancelledAt) || item.cancelledAt < item.expiresAt || !/^0x[0-9a-f]{64}$/.test(item.dispositionActor) || /^0x0+$/.test(item.dispositionActor) ||
+        !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(item.reservation) || !/^(0|[1-9][0-9]{0,77})$/.test(item.maximumFee) ||
+        item.signingSnapshot !== undefined || requests.has(item.requestId) || reservations.has(item.reservation) ||
+        a?.requestId === item.requestId || a?.reservation === item.reservation) throw Error('Invalid unsigned binding.')
+      requests.add(item.requestId); reservations.add(item.reservation)
+    }
+  }
   return value
 }
 /** Offline provisioning value only; this function never writes or activates storage. */
@@ -53,13 +66,13 @@ export function publicFaucetPreparation(policy: ManagedFaucetPolicy, store: Fauc
   if (p.chainId !== 4221 || p.genesisHash !== FAUCET_PUBLIC_DEFAULTS.genesisHash || p.amountBaseUnits !== FAUCET_PUBLIC_DEFAULTS.amountBaseUnits ||
     !p.maxGasPerClaim || !p.maxFeePerGasBaseUnits || !p.aggregateCapBaseUnits) throw Error('Bounded fifty GEN managed policy required.')
   const claims = managedClaims(p, store, now)
-  const cas = async (old: string, next: Control) => { decode(JSON.stringify(next), digest); return await store.eval(COMPARE_SETTLEMENT_JOURNAL, [PUBLIC_PREPARATION_KEY], [old, JSON.stringify(next)]) === 'stored' }
+  const cas = async (old: string, next: Control) => { decodePublicPreparation(JSON.stringify(next), digest); return await store.eval(COMPARE_SETTLEMENT_JOURNAL, [PUBLIC_PREPARATION_KEY], [old, JSON.stringify(next)]) === 'stored' }
   return {
     async prepare(requestId: string): Promise<'prepared' | 'locked' | 'denied' | 'unknown'> {
       try {
         if (!/^[a-zA-Z0-9_-]{16,128}$/.test(requestId) || !await dependencies.authorizePreparation(requestId)) return 'denied'
-        const raw = await store.get(PUBLIC_PREPARATION_KEY), control = decode(raw, digest)
-        if (control.history.some(item => item.requestId === requestId) || control.history.length >= 4096) return 'locked'
+        const raw = await store.get(PUBLIC_PREPARATION_KEY), control = decodePublicPreparation(raw, digest)
+        if (control.unsignedDispositions?.some(item => item.requestId === requestId) || control.history.some(item => item.requestId === requestId) || control.history.length >= 4096) return 'locked'
         if (control.active) return 'locked'
         const publicRaw = await store.get(PUBLIC_FAUCET_LEDGER_KEY), ledger = decodePublicFaucetLedger(publicRaw)
         const claim = ledger.claims.find(c => c.id === requestId), at = now()
@@ -92,13 +105,13 @@ export function publicFaucetPreparation(policy: ManagedFaucetPolicy, store: Fauc
     },
     /** Inspection only, never resumes allocation, changes a nonce or releases a lock. */
     async recovery() {
-      try { return structuredClone(decode(await store.get(PUBLIC_PREPARATION_KEY), digest).active) } catch { return null }
+      try { return structuredClone(decodePublicPreparation(await store.get(PUBLIC_PREPARATION_KEY), digest).active) } catch { return null }
     },
     /** Clears only a conclusively terminal lock, retaining its immutable binding forever. */
     async releaseTerminal(requestId: string): Promise<'released' | 'denied' | 'unknown'> {
       try {
         if (!dependencies.verifyFinality || !await dependencies.authorizePreparation(requestId)) return 'denied'
-        let raw = await store.get(PUBLIC_PREPARATION_KEY), control = decode(raw, digest)
+        let raw = await store.get(PUBLIC_PREPARATION_KEY), control = decodePublicPreparation(raw, digest)
         let active = control.active
         if (!active) return control.history.some(item => item.requestId === requestId) ? 'released' : 'denied'
         if (active.requestId !== requestId || active.stage !== 'prepared' || !active.reservation || control.history.length >= 4096) return 'denied'
@@ -145,7 +158,7 @@ export function publicFaucetPreparation(policy: ManagedFaucetPolicy, store: Fauc
       } catch { return 'unknown' }
     },
     async readSigningRecord(reservation: string): Promise<FaucetSigningRecord | null> {
-      try { const control = decode(await store.get(PUBLIC_PREPARATION_KEY), digest)
+      try { const control = decodePublicPreparation(await store.get(PUBLIC_PREPARATION_KEY), digest)
         const binding = control.active?.reservation === reservation ? control.active : control.history.find(item => item.reservation === reservation)
         if (!binding?.signingSnapshot) return null
         const record = JSON.parse(binding.signingSnapshot) as FaucetSigningRecord
@@ -154,7 +167,7 @@ export function publicFaucetPreparation(policy: ManagedFaucetPolicy, store: Fauc
       } catch { return null }
     },
     async readBinding(requestId: string) {
-      try { const control = decode(await store.get(PUBLIC_PREPARATION_KEY), digest)
+      try { const control = decodePublicPreparation(await store.get(PUBLIC_PREPARATION_KEY), digest)
         const active = control.active?.requestId === requestId ? control.active : control.history.find(item => item.requestId === requestId)
         return active?.reservation ? { requestId, reservation: active.reservation } : null
       } catch { return null }

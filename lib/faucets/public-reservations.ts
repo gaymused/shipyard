@@ -15,7 +15,8 @@ export interface VerifiedFaucetApplicant {
 }
 type Claim = {
   id: string; accountDigest: string; wallet: string; reservedAt: number; amount: string; maximumFee: string
-  status: 'reserved' | 'broadcast' | 'confirmed' | 'failed'
+  status: 'reserved' | 'broadcast' | 'confirmed' | 'failed' | 'cancelled-unsigned'
+  cancelledAt?: number; dispositionActor?: string
   transactionHash?: string; finalizedAt?: number
 }
 type Audit = { at: number; actor: string; action: 'pause' | 'configure'; previousPolicy: string; nextPolicy: string; paused: boolean }
@@ -24,6 +25,7 @@ export const PUBLIC_FAUCET_LEDGER_KEY = 'shipyard:public-faucet:controls:v1'
 const hash = (value: string) => typeof value === 'string' && /^0x[0-9a-f]{64}$/.test(value) && !/^0x0+$/.test(value)
 const requestId = (value: string) => typeof value === 'string' && /^[a-zA-Z0-9_-]{16,128}$/.test(value)
 const time = (value: number) => Number.isSafeInteger(value) && value >= 0
+const accountedAt = (claim: Claim) => claim.cancelledAt ?? claim.finalizedAt
 const quantity = (value: string) => typeof value === 'string' && /^(0|[1-9][0-9]{0,77})$/.test(value) && BigInt(value) < 2n ** 256n
 
 export function decodePublicFaucetLedger(raw: unknown): PublicFaucetLedger {
@@ -40,16 +42,18 @@ export function decodePublicFaucetLedger(raw: unknown): PublicFaucetLedger {
         !time(claim.reservedAt) || claim.reservedAt < previous || !quantity(claim.amount) || BigInt(claim.amount) === 0n || !quantity(claim.maximumFee))
       throw new Error('Invalid faucet claim record.')
     ids.add(claim.id); previous = claim.reservedAt
-    if (!['reserved', 'broadcast', 'confirmed', 'failed'].includes(claim.status)) throw new Error('Invalid faucet claim state.')
+    if (!['reserved', 'broadcast', 'confirmed', 'failed', 'cancelled-unsigned'].includes(claim.status)) throw new Error('Invalid faucet claim state.')
     if (claim.status === 'reserved' && (claim.transactionHash !== undefined || claim.finalizedAt !== undefined)) throw new Error('Invalid reservation.')
-    if (claim.status !== 'reserved') {
+    if (claim.status === 'cancelled-unsigned' && (claim.transactionHash !== undefined || claim.finalizedAt !== undefined || !time(claim.cancelledAt!) || claim.cancelledAt! < claim.reservedAt || !hash(claim.dispositionActor!))) throw new Error('Invalid unsigned disposition.')
+    if (claim.status !== 'cancelled-unsigned' && (claim.cancelledAt !== undefined || claim.dispositionActor !== undefined)) throw new Error('Unexpected disposition.')
+    if (claim.status !== 'reserved' && claim.status !== 'cancelled-unsigned') {
       if (!claim.transactionHash || !hash(claim.transactionHash) || transactions.has(claim.transactionHash)) throw new Error('Invalid transaction identity.')
       transactions.add(claim.transactionHash)
     }
     if (claim.status === 'broadcast' && claim.finalizedAt !== undefined) throw new Error('Invalid broadcast state.')
     if (claim.status === 'confirmed' || claim.status === 'failed') {
       if (!time(claim.finalizedAt!) || claim.finalizedAt! < claim.reservedAt) throw new Error('Invalid settlement time.')
-    } else {
+    } else if (claim.status !== 'cancelled-unsigned') {
       if (activeAccounts.has(claim.accountDigest) || activeWallets.has(claim.wallet)) throw new Error('Conflicting reservations.')
       activeAccounts.add(claim.accountDigest); activeWallets.add(claim.wallet)
     }
@@ -86,10 +90,10 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
       if (!identity || !hash(identity.accountDigest) || !isAddress(identity.wallet) || !time(at)) throw new Error('Claim authentication required.')
       const { ledger } = await snapshot()
       const wallet = identity.wallet.toLowerCase()
-      if (ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) throw new Error('Invalid faucet clock.')
+      if (ledger.claims.some(claim => claim.reservedAt > at || (accountedAt(claim) !== undefined && accountedAt(claim)! > at))) throw new Error('Invalid faucet clock.')
       const relevant = ledger.claims.filter(claim => claim.accountDigest === identity.accountDigest || claim.wallet === wallet)
       const pending = relevant.some(claim => claim.status === 'reserved' || claim.status === 'broadcast')
-      const eligibleAt = relevant.reduce((latest, claim) => Math.max(latest, (claim.finalizedAt ?? claim.reservedAt) + ledger.policy.cooldownMs), 0)
+      const eligibleAt = relevant.reduce((latest, claim) => Math.max(latest, (accountedAt(claim) ?? claim.reservedAt) + ledger.policy.cooldownMs), 0)
       return { pending, nextEligibleAt: pending ? null : Math.max(eligibleAt, identity.githubCreatedAt + ledger.policy.minimumGithubAgeMs),
         claims: relevant.filter(claim => claim.accountDigest === identity.accountDigest && claim.wallet === wallet)
           .map(claim => ({ id: claim.id, amount: claim.amount, status: claim.status, transactionHash: claim.transactionHash, finalizedAt: claim.finalizedAt })) }
@@ -132,15 +136,15 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
         if (previous) return { status: previous.accountDigest === identity.accountDigest && previous.wallet === wallet ? 'duplicate' : 'denied' } as const
         if (ledger.paused || ledger.claims.length >= 4096) return { status: 'unavailable' } as const
         if (at - identity.githubCreatedAt < policy.minimumGithubAgeMs || ledger.claims.some(claim =>
-          claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) return { status: 'denied' } as const
+          claim.reservedAt > at || (accountedAt(claim) !== undefined && accountedAt(claim)! > at))) return { status: 'denied' } as const
         const amount = BigInt(policy.amountBaseUnits), day = Math.floor(at / 86400000)
         if (ledger.claims.some(claim => claim.accountDigest === identity.accountDigest || claim.wallet === wallet ?
-          ['reserved', 'broadcast'].includes(claim.status) || at - (claim.finalizedAt ?? claim.reservedAt) < policy.cooldownMs : false))
+          ['reserved', 'broadcast'].includes(claim.status) || at - (accountedAt(claim) ?? claim.reservedAt) < policy.cooldownMs : false))
           return { status: 'cooldown' } as const
         // Every unresolved payout remains exposure in each current window,
         // including reservations delayed across UTC days or rolling weeks.
-        const daily = ledger.claims.filter(claim => claim.finalizedAt === undefined || Math.floor(claim.finalizedAt / 86400000) === day)
-        const weekly = ledger.claims.filter(claim => claim.finalizedAt === undefined || at - claim.finalizedAt < 7 * 86400000)
+        const daily = ledger.claims.filter(claim => accountedAt(claim) === undefined || Math.floor(accountedAt(claim)! / 86400000) === day)
+        const weekly = ledger.claims.filter(claim => accountedAt(claim) === undefined || at - accountedAt(claim)! < 7 * 86400000)
         if (daily.length >= policy.dailyClaims || daily.reduce((sum, claim) => sum + BigInt(claim.amount), amount) > BigInt(policy.dailyAmountBaseUnits) ||
             weekly.reduce((sum, claim) => sum + BigInt(claim.amount), amount) > BigInt(policy.weeklyAmountBaseUnits)) return { status: 'quota' } as const
         const outstanding = ledger.claims.filter(claim => claim.status === 'reserved' || claim.status === 'broadcast')
@@ -159,10 +163,10 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
         const checked = checkedPublicPolicy(requestedPolicy), { raw, ledger } = await snapshot()
         if (ledger.audit.length >= 4096 || ledger.audit.some(entry => entry.at > at)) return false
         const changed = JSON.stringify(checked) !== JSON.stringify(ledger.policy)
-        if (ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) return false
-        if (changed && ledger.claims.some(claim => claim.finalizedAt === undefined)) return false
-        const daily = ledger.claims.filter(claim => claim.finalizedAt === undefined || Math.floor(claim.finalizedAt / 86400000) === Math.floor(at / 86400000))
-        const weekly = ledger.claims.filter(claim => claim.finalizedAt === undefined || at - claim.finalizedAt < 7 * 86400000)
+        if (ledger.claims.some(claim => claim.reservedAt > at || (accountedAt(claim) !== undefined && accountedAt(claim)! > at))) return false
+        if (changed && ledger.claims.some(claim => accountedAt(claim) === undefined)) return false
+        const daily = ledger.claims.filter(claim => accountedAt(claim) === undefined || Math.floor(accountedAt(claim)! / 86400000) === Math.floor(at / 86400000))
+        const weekly = ledger.claims.filter(claim => accountedAt(claim) === undefined || at - accountedAt(claim)! < 7 * 86400000)
         if (changed && (daily.length > checked.dailyClaims ||
           daily.reduce((sum, claim) => sum + BigInt(claim.amount), 0n) > BigInt(checked.dailyAmountBaseUnits) ||
           weekly.reduce((sum, claim) => sum + BigInt(claim.amount), 0n) > BigInt(checked.weeklyAmountBaseUnits))) return false
@@ -175,12 +179,12 @@ export function publicFaucetReservations(store: FaucetControlStore, dependencies
     /** Exposes no mutable identity material in public accounting. */
     async publicSummary() {
       const { ledger } = await snapshot(), at = now()
-      if (!time(at) || ledger.claims.some(claim => claim.reservedAt > at || (claim.finalizedAt !== undefined && claim.finalizedAt > at))) throw new Error('Invalid faucet clock.')
+      if (!time(at) || ledger.claims.some(claim => claim.reservedAt > at || (accountedAt(claim) !== undefined && accountedAt(claim)! > at))) throw new Error('Invalid faucet clock.')
       const confirmed = ledger.claims.filter(claim => claim.status === 'confirmed')
       // The same conservative windows used by reservation admission. Unresolved
       // claims remain budget exposure even after a UTC day or rolling week ends.
-      const daily = ledger.claims.filter(claim => claim.finalizedAt === undefined || Math.floor(claim.finalizedAt / 86400000) === Math.floor(at / 86400000))
-      const weekly = ledger.claims.filter(claim => claim.finalizedAt === undefined || at - claim.finalizedAt < 7 * 86400000)
+      const daily = ledger.claims.filter(claim => accountedAt(claim) === undefined || Math.floor(accountedAt(claim)! / 86400000) === Math.floor(at / 86400000))
+      const weekly = ledger.claims.filter(claim => accountedAt(claim) === undefined || at - accountedAt(claim)! < 7 * 86400000)
       const dailyUsed = daily.reduce((sum, claim) => sum + BigInt(claim.amount), 0n)
       const weeklyUsed = weekly.reduce((sum, claim) => sum + BigInt(claim.amount), 0n)
       const dailyRemaining = BigInt(ledger.policy.dailyAmountBaseUnits) > dailyUsed ? BigInt(ledger.policy.dailyAmountBaseUnits) - dailyUsed : 0n
