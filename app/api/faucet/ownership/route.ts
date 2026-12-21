@@ -15,6 +15,9 @@ import { requestOrigin } from '@/lib/server/origin'
 export async function POST(request: Request) {
   const headers = { 'Cache-Control': 'no-store' }
   if (request.headers.get('origin') !== requestOrigin(request)) return NextResponse.json({ error: 'Invalid origin.' }, { status: 403, headers })
+  // This route's media contract does not depend on the shared host body reader.
+  if (!/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i.test(request.headers.get('content-type')?.trim() ?? ''))
+    return NextResponse.json({ error: 'Use application/json with UTF-8 encoding.' }, { status: 415, headers })
   try {
     const origin = faucetGithubOrigin()
     if (requestOrigin(request) !== origin) throw new Error()

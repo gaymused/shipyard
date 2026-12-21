@@ -12,6 +12,9 @@ import type { PublicFaucetPolicy } from '@/lib/faucets/public-policy'
 export async function POST(request: Request) {
   const headers = { 'Cache-Control': 'no-store' }
   if (request.headers.get('origin') !== requestOrigin(request)) return NextResponse.json({ error: 'Invalid origin.' }, { status: 403, headers })
+  // This route's media contract does not depend on the shared host body reader.
+  if (!/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i.test(request.headers.get('content-type')?.trim() ?? ''))
+    return NextResponse.json({ error: 'Use application/json with UTF-8 encoding.' }, { status: 415, headers })
   try {
     const session = await getSession()
     if (session?.verification !== 'eoa' || !isAdminWalletSession(session)) return NextResponse.json({ error: 'Operator authentication required.' }, { status: 403, headers })

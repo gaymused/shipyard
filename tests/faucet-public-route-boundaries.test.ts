@@ -112,3 +112,30 @@ it('does not report verified ownership when durable admission retention fails', 
   expect(await response.json()).not.toHaveProperty('ownershipVerified')
   expect(m.configure).not.toHaveBeenCalled()
 })
+
+it.each([['admin', admin], ['ownership', ownership]] as const)('enforces %s media before authentication independently of the shared JSON reader', async (route, handler) => {
+  for (const media of [null, 'text/plain', 'application/problem+json', 'application/json; charset=iso-8859-1', 'application/json; charset=utf-8; extra=value']) {
+    const request = post(route, {})
+    if (media === null) request.headers.delete('content-type')
+    else request.headers.set('content-type', media)
+    const response = await handler(request)
+    expect(response.status).toBe(415)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('set-cookie')).toBeNull()
+  }
+  expect(m.session).not.toHaveBeenCalled()
+  expect(m.applicant).not.toHaveBeenCalled()
+  expect(m.rate).not.toHaveBeenCalled()
+  expect(m.redis).not.toHaveBeenCalled()
+  expect(m.admission).not.toHaveBeenCalled()
+  expect(m.configure).not.toHaveBeenCalled()
+})
+it.each(['application/json', 'Application/JSON; charset=UTF-8', ' application/json ; charset = utf-8 '])('accepts supported media %s without changing ownership and paused admin policy behavior', async media => {
+  const own = post('ownership', { action: 'challenge', requestId: 'synthetic-request-01' })
+  own.headers.set('content-type', media)
+  expect((await ownership(own)).status).toBe(200)
+  const update = post('admin', { policy: FAUCET_PUBLIC_DEFAULTS, paused: true })
+  update.headers.set('content-type', media)
+  expect((await admin(update)).status).toBe(200)
+  expect(m.configure).toHaveBeenCalledTimes(1)
+})
