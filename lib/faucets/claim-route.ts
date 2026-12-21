@@ -31,6 +31,11 @@ export function publicFaucetClaimHandler(dependencies: {
       const applicant = await dependencies.applicant()
       if (!applicant)
         return NextResponse.json({ error: 'GitHub and wallet authentication required.' }, { status: 401, headers })
+      // Enforce this route's media contract independently of the host's shared
+      // body-reader implementation, which may only bound and parse JSON.
+      const media = request.headers.get('content-type')?.trim() ?? ''
+      if (!/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i.test(media))
+        throw new RequestError(415, 'Use application/json with UTF-8 encoding.')
       const body = await readJsonBody(request, 1024)
       if (Object.keys(body).length !== 1 || typeof body.requestId !== 'string' || !/^[a-zA-Z0-9_-]{16,128}$/.test(body.requestId))
         return NextResponse.json({ error: 'A claim request identity is required.' }, { status: 400, headers })

@@ -53,3 +53,14 @@ it('rejects non-JSON and oversized input before operation lookup', async () => {
   expect((await f.handler(f.request({ requestId: 'x'.repeat(2048) }))).status).toBe(413)
   expect(f.deps.operation).not.toHaveBeenCalled()
 })
+it.each([null, 'text/plain', 'application/problem+json', 'application/json; charset=iso-8859-1',
+  'application/json; charset=utf-8; extra=value', 'application/json; charset='])('rejects unsupported media %s even with valid JSON', async media => {
+  const f = fixture()
+  const request = new Request(`${origin}/api/faucet/claim`, { method: 'POST',
+    headers: { origin, ...(media === null ? {} : { 'content-type': media }) }, body: JSON.stringify({ requestId: 'valid-json-request-20261221' }) })
+  if (media === null) request.headers.delete('content-type')
+  const response = await f.handler(request)
+  expect(response.status).toBe(415)
+  expect(f.deps.operation).not.toHaveBeenCalled()
+  expect(f.submit).not.toHaveBeenCalled()
+})
